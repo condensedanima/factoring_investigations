@@ -1,0 +1,7 @@
+# Cédric Pilatte: Unconditional correctness of recent quantum algorithms for factoring and computing discrete logarithms
+
+[arXiv:2404.16450v3](https://arxiv.org/abs/2404.16450v3) · [Forum of Mathematics, Pi](https://www.cambridge.org/core/journals/forum-of-mathematics-pi/article/unconditional-correctness-of-recent-quantum-algorithms-for-factoring-and-computing-discrete-logarithms/3077F5BD48D1F62000B1ED800EB86308) · [PDF](pilatte.pdf).
+
+Theorem 1.1: for every composite $N\le2^n$, a randomized classical controller using $O(\sqrt n)$ calls to a quantum circuit of $O(n^{3/2}\log^3 n)$ gates and $O(n\log^3 n)$ qubits finds a proper divisor with constant success probability. This removes the heuristic for a **modified** Regev algorithm, at a logarithmic-factor cost; it is not a deterministic theorem about a fixed list of the smallest primes.
+
+Theorem 3.18: choose $d=\lceil\sqrt{\log N}\rceil$ independent uniform primes from the specified range, excluding divisors of $N$. The relation lattice, with $r$ additional arbitrary unit generators, has a basis of norm $O(e^{42(d+r)})$ with failure probability $O(d^{-d})$. This is an existence statement for a randomly generated implicit lattice. It neither supplies the basis in classical polynomial time nor turns an oracle for testing membership into an oracle for sampling the dual lattice. See §4 and [Regev](regev.md) for where samples or basis recovery are used. A candidate classical replacement must expose a nontrivial sign pattern on the unknown prime factors, not merely a short vector with product 1.

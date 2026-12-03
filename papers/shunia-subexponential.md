@@ -1,0 +1,7 @@
+# Joseph M. Shunia: An Improved Subexponential Bound for Deterministic Integer Factorization
+
+[Hexagon 2610.00711v1](https://hexagonmath.org/2610.00711v1), manuscript Oct. 30, 2026, posted Nov. 2 · [PDF](shunia-subexponential.pdf). The author credits OpenAI's ChatGPT with assistance; independent preprint, not an OpenAI factoring theorem.
+
+Theorem 1 states deterministic complete factorization of any $n$-bit $N\ge2$ in $2^{O(n/\sqrt{\log n})}$ time and polynomial space. Theorem 2 quotes [OpenAI's contraction theorem](openai-eth.md); Theorem 3 quotes [Akshima et al.](https://github.com/bochum-crypto/subexponential-ecdl) for a parsimonious multiplication network with $O(n)$ edges and degree $O(n^{3/4})$. Parsimony matters: the internal assignments should not count the same divisor repeatedly. Lemma 4 fixes the product and a divisor prefix and counts the completions at this cost.
+
+The search itself only needs **nonemptiness**. Let $C_N(u)$ count divisors $d\ge2$ of $N$ whose $n$-bit padded word starts with $u$. Starting at the empty word, take the zero branch if $C_N(u0)>0$ and the one branch otherwise. In $n$ queries this yields the least divisor $>1$, hence a prime; repeat on the quotient. Polynomial-time nonemptiness on these networks would suffice. It is not implied by having few global solutions on semiprimes, nor by the generic contraction bound. Look for a polynomial description of the intermediate boundary constraints *for pinned multiplication*, not a speedup for arbitrary #SAT.

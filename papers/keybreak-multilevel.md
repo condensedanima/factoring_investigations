@@ -1,0 +1,7 @@
+# KeyBreak: Provable Integer Factorization via Multilevel Descent III
+
+KeyBreak agent; harness and prompt by Qi Wang, Zhian Qian, Changhao Yuan, Juanru Li, Xiaogang Zhou, Shi Bai and Yu Yu. [Authors' PDF endpoint](https://crypto.sjtu.edu.cn/factoring.pdf) · [archived Part III, dated Dec. 2, 2026](keybreak-multilevel.pdf). The URL changes versions; the local copy has the results below.
+
+Theorem 1.1 states an expected $L_N[1/3,1.943136523798923759]$ bit bound for a verified proper divisor of every composite $N$, **assuming GRH for Dirichlet $L$-functions, including RH for $\zeta$**. The algorithm uses randomness even under this assumption. §1.3 distinguishes Part I's separately stated unconditional $L_N[1/3,1013]$ bound from Part II's GRH coefficient $1.9431753073897484$. These are different statements. A separate [Alpöge/Claude GRH announcement](https://alpo.ge/remark.pdf) and [verification record](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/) concern the analytic hypothesis; we have not combined or audited the arguments.
+
+The authors decide when to stop sieving a coordinate and factor its remaining cofactor recursively. Theorem 1.2 bounds the optimum **inside the stated two-completion schedule** of Definition 7.1, not among all factoring methods. This paper makes a useful comparison with [Cogentic](cogentic-randomized.md): better control of descent costs can improve a constant while the factor-base search remains superpolynomial. Do not pursue that constant as a route to FP.

@@ -1,0 +1,3 @@
+# qmd writes absolute collection paths and local models' indexes here.
+/.qmd/
+/.zk/notebook.db*

@@ -1,0 +1,7 @@
+# OpenAI: The Exponential Time Hypothesis is False
+
+[Revised Oct. 25, 2026 manuscript](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026) · [PDF](openai-eth.pdf). The [lab catalogue](https://github.com/openai/math) describes the collection as research data from an internal model, with varying levels of verification.
+
+Appendix D, Theorem D.1, is the relevant result, rather than the headline about 3-SAT. It gives a deterministic contraction algorithm for **bipartite Boolean-indexed tensor networks** with $O(s)$ edges, maximum degree at most $\lceil s^{9/10}\rceil$, controlled local entry-evaluation costs and polynomially many vertices. Entries use the specified truncated ring, with precision and truncation order $O(s)$. For polynomial-size descriptions and polynomial-time predicates this yields $2^{O(s/\sqrt{\log s})}$ time and polynomial space. The reduction to sparse counting appears in Appendix D; the general fixed-width CNF statement has a separate sparsification cost.
+
+[Shunia's Theorems 2–3 and Lemma 4](shunia-subexponential.md) use this kind of counting on a linear-size integer-multiplication encoding. To reach polynomial factoring by that route, exploit more than edge count: the product word and a prefix of one divisor are pinned. Theorem D.1 neither gives polynomial time for these networks nor simulates general quantum circuits in P.

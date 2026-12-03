@@ -1,0 +1,7 @@
+# Dieulefait and Urroz: Factorization and Malleability of RSA Moduli, and Counting Points on Elliptic Curves Modulo N
+
+Luis V. Dieulefait and Jorge Jiménez Urroz, [journal version, 2020](https://doi.org/10.3390/math8122126) · [earlier arXiv manuscript](https://arxiv.org/abs/1911.11004) · [archived preprint PDF](dieulefait-urroz.pdf). Use the **journal** hypotheses and numbering.
+
+For $N=pq$ with distinct odd primes, [journal §2, Theorem 2 and Remark 2](https://www.mdpi.com/2227-7390/8/12/2126) use point counts of a curve and a quadratic twist with a nonsquare at one hidden prime. Remark 2 excludes the double-zero-trace case for affine counts: all such counts then equal $N$, including on the twists. Theorem 3 states the deterministic polynomial equivalence **under ERH**, for curves non-supersingular at both primes. Theorem numbers 4–5 in the older arXiv version do not match the final paper. We have not audited the projective reconstruction and do not use it as a proved dependency.
+
+Given the factorization, CRT and prime-field point counting give the counts. The reverse direction takes the counts as input or queries. Schoof over a known prime field does not evaluate this oracle on an unfactored composite. A useful next result would extract an asymmetry between the two reductions from information computable over the composite ring, without supplying the two local Frobenius traces or the counts themselves.
