@@ -1,0 +1,7 @@
+# Bostan and Yurkevich: Fast computation of the N-th term of a q-holonomic sequence and applications
+
+[arXiv:2012.08656](https://arxiv.org/abs/2012.08656) · [PDF](bostan-yurkevich-q-factorial.pdf). Theorem 1 (§3.2) evaluates a length-$T$ $q$-Pochhammer symbol over a **field** with $q\ne1$ in $O(\mathsf M(\sqrt T))$ field operations. Here $\mathsf M$ denotes polynomial multiplication cost. Neither polylogarithmic dependence on $T$ nor a theorem stated over an unknown-factor composite ring follows.
+
+Connection to quantum period finding: multiplication by a unit $a$ permutes all residues modulo $N$. Its $t$-th power has trace $\gcd(a^t-1,N)$, since that many residues solve $(a^t-1)x=0\pmod N$. Can we test whether **any** $1\le t\le T$ has trace greater than 1, for binary $T$, without evaluating each term? Equivalently, is $(a;a)_T=\prod_{t=1}^{T}(1-a^t)$ a nonunit modulo $N$? This is a bit, not the requested value of the entire product.
+
+The first successful $T$ is $\min_{p\mid N}\operatorname{ord}_p(a)$, by divisibility prime by prime. It is at most $N$, so a deterministic interval predicate locates it by binary search. For a squarefree $N$ and different local orders, $\gcd(a^T-1,N)$ at that first time is proper. Identical local orders (for instance $a=-1$ at every odd prime) defeat this base. The missing inputs for worst-case factoring are a polynomial-time interval predicate on the composite ring and coverage by deterministic bases; checking one trace or citing Theorem 1 does not provide either.

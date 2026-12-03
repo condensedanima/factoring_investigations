@@ -1,0 +1,9 @@
+# Sean Hallgren: Polynomial-time quantum algorithms for Pell's equation and the principal ideal problem
+
+[Author's PDF](https://www.cse.psu.edu/~sjh26/pell.pdf) · [local copy](hallgren-pell.pdf) · [JACM](https://doi.org/10.1145/1206035.1206039).
+
+Theorem 2 approximates the real quadratic regulator on a quantum computer in time polynomial in the bit lengths of the discriminant and precision request. Definition 2.1 gives the periodic infrastructure function (a reduced ideal together with a residual distance). Theorem 3 concerns the distance of a principal ideal. The introduction distinguishes an approximation to the regulator from explicitly outputting the least positive Pell solution, whose integer coordinates can require exponentially many bits.
+
+A smaller classical target is the first coefficient $x\bmod N$ of one norm-one unit $x+y\sqrt D$ for $N\mid D$, with $x\ne\pm1\pmod N$. Then $x^2=1\pmod N$ and a gcd splits. Powers of a unit with $x\equiv\pm1$ cannot work: their rational parts are $x^k\pmod N$. A supply of units alone is insufficient. For example $D=N(N+2)$ has the explicit solution $(N+1,1)$, useless for this test at every power. The open construction must change the signs across prime factors, not just shorten a representation.
+
+A different object, a genus in $G/G^2$, does not specify an explicit ambiguous class in $G[2]$: even for $G=C_4$ its nonidentity involution maps to the principal genus. [Bosma–Stevenhagen](https://doi.org/10.5802/jtnb.170) explicitly assume the discriminant factorization as input for their randomized computation of the quadratic 2-class group; see also their [erratum](https://doi.org/10.5802/jtnb.200).
