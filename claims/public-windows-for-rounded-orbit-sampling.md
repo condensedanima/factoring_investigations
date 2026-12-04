@@ -1,0 +1,17 @@
+---
+id: public-windows-for-rounded-orbit-sampling
+title: Bare-input dequantization on a near-square-root modular-power window
+kind: lemma
+status: proved
+quantifier: "all distinct odd semiprimes N and 0<epsilon<1/2; no side information or conjecture"
+assumes: []
+depends_on: [rounded-orbit-fourier-sampler]
+superseded_by: null
+tags: [classical-sampling, Shor, finite-abelian-groups, quantum-inspired]
+---
+
+The order promise of [[rounded-orbit-fourier-sampler]] need never be tested. Put $n=\lceil\log_2 N\rceil$, $b=\max(1,\lfloor(\log_2 n)/2\rfloor)$ and $D=(n+1)^{2^b}2^{\lceil n/b\rceil}$. Use $A$ equal to the largest power of two at most $\epsilon(\lfloor\sqrt N\rfloor-1)/(2D)$, or 1 if none. Choose $g$ uniformly among units and report it with the other outputs; rejection costs constant expected trials for an odd semiprime. Round off $\lceil\log_2(24/\epsilon^2)\rceil$ low index bits (or all if fewer are available). The independent-uniform sampler in the preceding theorem has joint TV at most $\epsilon$ from this publicly specified quantum graph experiment. It samples $(g,\lfloor J/K\rfloor,S,V)$, not a probability for one chosen interval.
+
+Indeed $\tau(m)\le D$ for $m<N$: prime factors below $2^b$ give at most $(n+1)^{2^b}$ in the divisor product, and the exponents of the others sum to at most $n/b$, with $e+1\le2^e$. In the larger component $q$ a random unit is uniform, so $\Pr[\operatorname{ord}_q(g)<A]\le A\tau(q-1)/(q-1)\le\epsilon/2$ whenever $A>1$; $A=1$ is exact. On all other bases the preceding TV bound is at most $\epsilon/2$. For fixed or inverse-polynomial accuracy, $\log_2 D=O(n/\log n)$, hence the retained index has $\tfrac12\log_2 N-O(n/\log n+\log(1/\epsilon))$ bits. The construction and classical sampling take polynomial bit time (expected for uniform integers by rejection). No oracle for an almost-injective base was used.
+
+**Full square-root scale variant.** Use $t=\lceil\log_2(8/\epsilon)\rceil$ independent uniform units and extend the graph to all $2t$ work coordinates $g_i^a,g_i^{2a}$. Take $A$ the largest power of two at most $\lfloor\sqrt N\rfloor$, independent of the bases. The lcm of their orders mod $q$ is $q-1$ except with probability at most $\sum_{\ell\text{ prime}}\ell^{-t}\le2^{-t}+2^{1-t}/(t-1)\le\epsilon/2$: failure at $\ell\mid q-1$ requires all $t$ elements in the index-$\ell$ subgroup. As $q-1\ge\lfloor\sqrt N\rfloor$, the joint orbit is then injective. In the preceding difference argument the work frequency now fixes the ratio at each of $2t$ base–prime positions and hence fixes the lag modulo the joint order $r\ge A$. Split lags by the subset $S$ of positions with local order dividing $l$. Let $D_S$ and $T_S$ be the lcms on $S$ and its complement (empty lcm 1); then $D_S\mid l$, $D_ST_S\ge r$, and the fixed-lag multiplicity bound is $1+(A-l)/T_S$. Applying the geometric-series estimate to the multiples of $D_S$ costs at most $8A/(K D_ST_S)\le8/K$ per subset. Thus relative variance is at most $(4+8\cdot4^t)/K$. Choose a dyadic $K\ge(4+8\cdot4^t)/\epsilon^2$ or discard the entire index if this exceeds $A$. Mixing the bad bases gives TV at most $\epsilon$. Only $O(\log(1/\epsilon))$ index bits are dropped at the full public square-root scale. All $2t$ work frequencies and the bases are retained. This is an explicitly modified circuit; the first construction uses the original two work registers. [Finite examples](../checks/rounded_orbit_fourier.py).

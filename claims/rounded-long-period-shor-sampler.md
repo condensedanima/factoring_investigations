@@ -1,0 +1,29 @@
+---
+id: rounded-long-period-shor-sampler
+title: Coarse Shor bins and two full Fourier work outputs lose the order signal even on a long repeated orbit
+kind: theorem
+status: proved
+quantifier: "all odd semiprimes with distinct factors, units of order r, Q>=r^2, T|Q; unconditioned public-base version included"
+assumes: []
+depends_on: [rounded-orbit-fourier-sampler, public-windows-for-rounded-orbit-sampling]
+superseded_by: null
+tags: [Shor, phase-estimation, classical-sampling, Fourier-analysis, coarse-graining]
+---
+
+Let $Y_a=(g^a,g^{2a})\bmod N$, $r=\operatorname{ord}_N(g)$. Form $Q^{-1/2}\sum_{a<Q}|a,Y_a\rangle$ and Fourier-measure all three registers, with outputs $(J,S,V)$. In particular $Q$ can be the **actual Shor length**, the power of two with $N^2\le Q<2N^2$; the powers now repeat many times. Divide the $Q$ exponent labels into $T$ consecutive bins of equal size, $T\mid Q$. If $Q\ge r^2$, then
+
+$$d_{\rm TV}\big((\lfloor TJ/Q\rfloor,S,V),\;\mathrm{Unif}([0,T)\times(\mathbb Z/N)^2)\big)\ \le\ \min(1,9\sqrt{T/r}).$$
+
+The classical sampler is just three independent uniform integers. The quadratic work coordinate is redundant before readout: discarding *both* work coordinates gives the ordinary Shor index marginal. The joint assertion keeps the two full Fourier work outputs and does not assert it for an arbitrary choice of work-erasure circuit. Crucially the theorem does **not** simulate exponent frequencies to continued-fraction precision.
+
+**Proof: compare two ways of labeling a bin coherently.** Before the work Fourier transforms, take the orthonormal vectors $w_h=r^{-1/2}\sum_{t<r}e^{2\pi iht/r}|Y_t\rangle$. After the index Fourier transform the state is $r^{-1/2}\sum_{h<r}|D_h\rangle|w_h\rangle$, with
+
+$$D_h(j)=Q^{-1}\sum_{a<Q}\exp(2\pi ia(j/Q-h/r)).$$
+
+The $D_h$ need **not** be orthogonal. Compare copying the bin of $j$ into an ancilla with copying the bin of $Qh/r$ into that ancilla in the $w_h$ basis. The two pure states have overlap $1-P$, where $P=r^{-1}\sum_{h,j:\lfloor Tj/Q\rfloor\ne\lfloor Th/r\rfloor}|D_h(j)|^2$; hence any common subsequent readout has TV distance $\le\sqrt{2P}$. Let $\Delta=\sqrt{Q/T}$. A fraction at most $2T\Delta/Q+T/r$ of grid points $Qh/r$ are within circular distance $\Delta$ of a bin boundary (count points in each of $T$ arcs). For the others the geometric sum gives $|D_h(j)|^2\le1/(4\operatorname{dist}(j,Qh/r)^2)$, with distance on the circumference $Q$. Summing both tails gives $\Pr(\operatorname{dist}\ge\Delta)\le4/\Delta$ (trivial for $\Delta<2$). Thus $P\le6\sqrt{T/Q}+T/r\le7T/r$ when $Q\ge r^2$.
+
+In the second experiment trace out the index. The work density before copying the flag is diagonal in the $Y_t$ basis, with weights $\lfloor Q/r\rfloor/Q$ or $\lceil Q/r\rceil/Q$. It has trace distance at most $r/(2Q)$ from the maximally mixed orbit state. Replacing it by that state and reading out the flag gives a uniform hidden $h$, followed by the work readout of $w_h$; only its bin is reported. This is *exactly* the short-orbit experiment of [[rounded-orbit-fourier-sampler]] at length $r$, partitioned into intervals with sizes $\lfloor r/T\rfloor$ or $\lceil r/T\rceil$. For $T\le r/2$ its joint distance to independently uniform work and the true bin marginals is $\le\sqrt{12T/r}$. The true bin marginals differ from uniform on $T$ bins by at most $T/(2r)$. The three errors and $\sqrt{14T/r}$ sum to less than $9\sqrt{T/r}$. For $T>r/2$ the stated bound is trivial. This deals with noncommensurate $Q,r$, not only with a Fourier grid containing the exact eigenphases.
+
+**Where uniform sampling fails.** Already for the ordinary Shor *index marginal*, distance from uniform on the bins is at least $1-2r/T-6\sqrt{r/Q}$. Let $w=\sqrt{Q/r}$ and take the set of bins meeting the circular $w$-neighborhoods of the $r$ centers $Qh/r$. It has uniform mass at most $2r/T+2rw/Q$ by counting grid cells. The exact uniform mixture of the $D_h$ places mass at least $1-4/w$ there by the same tail bound. In particular the independent strategy has vanishing error for $T/r\to0$ and error tending to one for $T/r\to\infty$, $r\to\infty$. This is a lower bound against uniform sampling, not against all classical samplers. [[long-shor-prefix-recovery]] explains why simulating slightly finer prefixes would matter for order recovery.
+
+**No hidden period needed to choose the resolution.** Use the public single-base lower threshold $A_0$ in [[public-windows-for-rounded-orbit-sampling]], with its bad-base budget at most $\epsilon/2$. Choose $T$ as the largest power of two at most $A_0(\epsilon/18)^2$, or 1. If $T=1$, the work Fourier outcomes are exactly uniform after tracing the index. Otherwise the mixture including the publicly sampled $g$ has TV at most $\epsilon$. For inverse-polynomial accuracy one retains $\tfrac12\log_2 N-O(\log N/\log\log N+\log(1/\epsilon))$ most significant bits of the genuine long-window label. Alternatively use $t=\lceil\log_2(8/\epsilon)\rceil$ independent public bases, retaining **all** their $2t$ work Fourier labels. The same comparison holds for their joint period $r\le\varphi(N)$; the associated short-orbit variance bound is $C_t/K$, $C_t=4+8\cdot4^t$. Except with probability $\le\epsilon/2$, $r\ge\lfloor\sqrt N\rfloor$. With $H_t=5+\sqrt{C_t/2}$, choose a dyadic $T\le\lfloor\sqrt N\rfloor(\epsilon/(2H_t))^2$ (or 1). The conditional joint bound is then at most $\epsilon/2$. This version retains $\tfrac12\log_2N-O(\log(1/\epsilon))$ index bits on **every** input distribution concentrated on odd semiprimes with distinct factors. [Direct noncommensurate phase and flag checks](../checks/long_period_shor_bins.py).
