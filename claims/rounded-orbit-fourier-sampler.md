@@ -2,7 +2,7 @@
 id: rounded-orbit-fourier-sampler
 title: Uniform classical sampling of the rounded joint Fourier law of a modular-power graph
 kind: theorem
-status: proved
+status: audited
 quantifier: "every distinct odd semiprime N=pq, unit g, 1<=A<=ord_N(g), arbitrary phase per exponent and every cyclic interval of K index frequencies"
 assumes: []
 depends_on: []

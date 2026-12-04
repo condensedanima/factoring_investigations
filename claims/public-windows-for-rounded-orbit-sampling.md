@@ -2,7 +2,7 @@
 id: public-windows-for-rounded-orbit-sampling
 title: Bare-input dequantization on a near-square-root modular-power window
 kind: lemma
-status: proved
+status: audited
 quantifier: "all distinct odd semiprimes N and 0<epsilon<1/2; no side information or conjecture"
 assumes: []
 depends_on: [rounded-orbit-fourier-sampler]
