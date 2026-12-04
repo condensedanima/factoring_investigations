@@ -1,0 +1,5 @@
+# Van den Nest: probabilistic estimation of matrix elements
+
+Maarten Van den Nest, [*Simulating quantum computers with probabilistic methods*, arXiv:0911.1624](https://arxiv.org/abs/0911.1624) · [local PDF](van-den-nest-probabilistic.pdf). Theorem 3 states that the matrix element of a norm-at-most-one efficiently computable sparse operator between two computationally tractable states can be estimated classically with polynomial accuracy. In particular, estimating an overlap involving a single shift is not new. The input-state condition requires computational-basis sampling and amplitude access, not merely a short quantum preparation circuit.
+
+[[multiregister-shift-overlap]] samples an explicit bounded expansion of a possibly dense test into shifts and handles Regev's truncated product Gaussian directly. [[regev-sign-control-bias]] uses an extra pointwise property not given by a generic overlap estimate: subtracting the global-sign work experiment leaves only differences whose public modular products are nontrivial square roots of one. Their gcds are actual output factors. No small spectral envelope is claimed for Regev's lattice decoding algorithm.
