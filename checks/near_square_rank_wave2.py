@@ -40,7 +40,7 @@ def rank(rows):
     return len(pivots)
 
 
-def check_dependencies(rows, xs, modulus):
+def check_dependencies(rows, probes, modulus):
     """Inspect actual roots on a kernel basis, without using Jacobi labels."""
     pivots = {}
     for i, row in enumerate(rows):
@@ -57,9 +57,9 @@ def check_dependencies(rows, xs, modulus):
             left = right = 1
             while selected:
                 low = selected & -selected
-                x = xs[low.bit_length() - 1]
+                x, value = probes[low.bit_length() - 1]
                 left = left * x % modulus
-                right *= x * x - modulus
+                right *= value
                 selected ^= low
             root = isqrt(right)
             assert root * root == right and (left * left - right) % modulus == 0
@@ -79,7 +79,7 @@ def observe(k):
     start = isqrt(modulus) + 1
     fermat_offset = (p + q) // 2 - start
     assert 2 * p > q and fermat_offset >= width and width < p
-    rows, augmented, xs = [], [], []
+    rows, augmented, probes = [], [], []
     for x in range(start, start + width):
         assert gcd(x, modulus) == 1
         cofactor = x * x - modulus
@@ -97,9 +97,9 @@ def observe(k):
         sign = (jacobi_bit(x, modulus) - weighted // 2) % 2
         rows.append(parity)
         augmented.append(parity | (sign << len(base)))
-        xs.append(x)
+        probes.append((x, x * x - modulus))
     r, r_aug = rank(rows), rank(augmented)
-    divisor = check_dependencies(rows, xs, modulus)
+    divisor = check_dependencies(rows, probes, modulus)
     assert (r_aug > r) == (divisor is not None)
     assert divisor in (None, p, q)
     return p, q, n, width, fermat_offset, len(rows), r, r_aug, divisor or '-'
