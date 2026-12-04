@@ -1,0 +1,5 @@
+# A computational Bell test on two preimages
+
+G. D. Kahanamoku-Meyer, S. Choi, U. V. Vazirani and N. Y. Yao, [Nature Physics 18 (2022), 918–924](https://doi.org/10.1038/s41567-022-01643-7), [arXiv:2104.00687v2](https://arxiv.org/abs/2104.00687) · [PDF](computational-bell-test.pdf). Fig. 1, the section on the interactive protocol and the classical soundness argument use a two-preimage superposition, a challenge, Hadamard measurement of the preimage register, then a further challenge selecting the $(Z\pm X)/\sqrt2$ basis. The paper explicitly treats modular squaring. The Bell test, its $\cos^2(\pi/8)$ score and squaring as a source of two preimages are precedents, not new claims here.
+
+[[cubic-derivative-online-bell-transfer]] obtains the same resource by retaining typical slopes of the public cubic phase (ordinary squaring suffices), uses the *cyclic* half-interval of $tz$ as its control bit, and extracts a divisor from the Fourier label rather than requesting a preimage. Its assumption is a copyable classical program with the challenges supplied in their stated order, not a classical sampler of a static circuit or access to one completed transcript.

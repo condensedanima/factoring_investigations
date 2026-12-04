@@ -1,0 +1,17 @@
+---
+id: short-log-quadratic-test-obstruction
+title: Quadratic work phases have exponentially small overlap with an injective modular-power Fourier graph
+kind: obstruction
+status: proved
+quantifier: "odd semiprimes N=pq, p and q at least 5 and distinct, all injective windows A; arbitrary dependence of the work phase on the Fourier label j"
+assumes: []
+depends_on: [quadratic-work-register-erasure]
+superseded_by: null
+tags: [quantum-simulation, stabilizer, Gaussian-sums, Fourier-graph, phase-witness]
+---
+
+For [[quadratic-work-register-erasure]] write $Y=\{g^a:0\le a<A\}$. Fix any $j$. Suppose the normalized Fourier coefficients in the work seeds $(s,v)\in(\mathbb Z/N)^2$ of a candidate $F_j$ have constant modulus $1/\sqrt{|V|}$ on an affine subgroup $V$ and are zero elsewhere. Then $|\langle F_j,H_j\rangle|\le1/\sqrt A$. The subgroup, phases and support may depend arbitrarily on $N,g,A,j$. In particular this holds for **every** phase $e_N(Q_j(s,v))$ with $Q_j$ of degree at most two, including singular quadratic forms and affine tests. A sum of these tests with total absolute coefficient weight $W$ has overlap at most $W/\sqrt A$ even if the mixture is selected afresh at each $j$ (uniform bound on the weight). This excludes an inverse-polynomial predictor on exponentially long windows in [[weak-short-log-phase-predictor]].
+
+**Proof.** For $H_j$ the only work frequencies are $(y,y^2)$ for $y\in Y$, each with modulus $1/\sqrt A$. Every additive subgroup of $(\mathbb Z/N)^2$ splits into its $p$ and $q$ parts, since the CRT idempotents act by repeated addition. At a prime $r$, let $k$ be the dimension of the affine support. The parabola intersects a point in at most 1 point, a line in at most 2 (including vertical lines), and the whole plane in exactly $r$. These upper bounds, divided by $r^{k/2}$, are $1,2/\sqrt r,1$, all at most one. Multiplication of the two local bounds gives $|V\cap\{(y,y^2)\}|\le\sqrt{|V|}$; restricting to $Y$ can only reduce it. Parseval and the triangle inequality prove the assertion. For a quadratic phase over an odd prime, diagonalize its quadratic part. A sum over each null direction restricts the frequency to the corresponding linear condition, and each nonsingular direction is a quadratic Gauss sum of magnitude $\sqrt r$. Thus its transform has the stated form, also over $N$ by CRT. No factorization is needed to choose the trial phase.
+
+Two limits of this obstruction are instructive. First, $H$ on all $(j,s,v)$ has $A$ equal Schmidt coefficients $1/\sqrt A$ across index versus work seeds (the functions $e_A(ja)$ and $e_N(sg^a+vg^{2a})$ are two orthonormal systems). Thus any *globally* low-rank separated ansatz with $L^2$ norm at most 1 and rank $R$ has overlap at most $\sqrt{R/A}$. The affine-support proof is stronger for quadratic phases chosen individually at each $j$. Second, the transform of the **whole** parabola is a square-completable Gauss sum, so its spectrum need not be affine at all: $N^{-1/2}\sum_y b_j(y)e_N(sy+vy^2)$ has overlap with $H_j$ at most $\sqrt{A/N}$ when $|b_j(y)|\le1$, even if the spectrum phases are ideally aligned. With $b_j$ supported on a set $S$ and normalized by $\sqrt{|S|}$ instead, the bound becomes $|S\cap Y|/\sqrt{A|S|}$. A useful phase trial must exploit the *geometric progression inside the parabola* as well as the curve. These are representation-specific bounds, not lower bounds on classical arithmetic algorithms. [Finite checks](../checks/short_log_phase_filter.py).
