@@ -55,6 +55,7 @@ def check(p, q):
     for signs, expected in (((-1, 1), p), ((1, -1), q)):
         twisted = trace(n, twists[signs])
         assert twisted % 8 == 0
+        assert twisted % 16 == (8 if expected % 8 == 5 else 0)
         g = gcd(base, twisted)
         assert (base**2 + twisted**2) == expected * g**2
         ratio = (twisted // 4) * pow(base // 4, -1, modulus) % modulus
@@ -68,3 +69,9 @@ if __name__ == '__main__':
     print('Python', version.split()[0])
     for pair in ((5, 13), (5, 17), (13, 17), (5, 229)):
         print(f'N={pair[0] * pair[1]} recovered={check(*pair)}')
+    h = {1: 1, 5: 7, 9: 5, 13: 3}
+    for p, q in ((5, 13), (41, 89), (5, 17), (13, 17), (5, 41)):
+        predicted = (h[p*q % 16] + 4*(p % 8 == q % 8 == 5)) % 8
+        assert trace(p*q, 1) % 32 == 4*predicted
+    assert 65 % 512 == 3649 % 512 and (trace(65, 1) % 32, trace(3649, 1) % 32) == (20, 4)
+    print('untwisted trace: mixed classes pass; same N mod 512 gives 20 and 4 mod 32')

@@ -5,8 +5,10 @@ must give an integer to within 1e-8 and a proper gcd. The last two must give
 zero global amplitude to within 1e-8 for both twists. No asymptotic inference.
 """
 
-from math import cos, fsum, gcd, sin, tau
+from math import cos, fsum, gcd, sin, sqrt, tau
 from sys import version
+
+from quartic_trace_ratio import trace
 
 
 def legendre(x, p):
@@ -28,6 +30,10 @@ def observe(p, q):
     if 3 in (p % 4, q % 4):
         assert max(abs(m), abs(twisted)) < 1e-8
         return n, a, 'vanish', '-'
+    cp = legendre(q, p)*trace(p, 1)//2
+    cq = legendre(p, q)*trace(q, 1)//2
+    signed_z = (p + cp*sqrt(p)) * (q + cq*sqrt(q))
+    assert abs(abs(m)**2/4 - signed_z) < 1e-8
     s = (abs(m)**2 + abs(twisted)**2) / 4 - 2 * n
     k = s * s / (4 * n)
     nearest = round(k)

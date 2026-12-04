@@ -5,7 +5,7 @@ kind: lemma
 status: proved
 quantifier: "every N = pq with distinct primes p,q both 1 mod 4 and the specified dyadic approximation"
 assumes: []
-depends_on: [two-twist-gauss-split]
+depends_on: [two-twist-gauss-split, quartic-trace-ratio]
 superseded_by: null
 tags: [factoring, gauss-sums, interference, continued-fractions]
 ---
@@ -27,3 +27,7 @@ $$|sg-(sH+Bh)|\le8s\delta+4s\delta+|B|/s<1/2.$$
 Round $sg$ to the integer $J=sH+Bh$. The centered residue $Jh^{-1}\bmod s$ recovers $B$ because $s>4\sqrt N$ and $\gcd(h,s)=1$. Then $H=(J-Bh)/s$ and $D=H+B^2$. The roots of $X^2-DX+NB^2$ are the integers $qc^2$ and $pd^2$; either yields a prime factor by gcd with $N$, since $p\nmid c$ and $q\nmid d$. All integers in the decoding have $O(\log N)$ bits.
 
 **Tradeoff.** The two-twist theorem tolerates error $1/8$ on each unnormalized intensity. Here no twist is needed, but the normalized intensity $4z/N^2$ needs absolute error $2^{-30}N^{-5}$. Polynomial precision *length* is not a proof of a polynomial-time evaluator or sampling cost.
+
+**Reverse direction on this promise.** At $r\equiv1\bmod4$, $J(\chi,\chi)=\bar\chi(4)J(\lambda,\chi)$: substitute $t=2x-1$ into $\sum_x\chi(x(1-x))$, then group by $t^2$. Here $\bar\chi(4)=\lambda(2)=\chi(-1)$, and for $e_r(t)=e^{2\pi i t/r}$ the classical quadratic Gauss sum is $+\sqrt r$. In [[two-twist-gauss-split]] the signed local coordinate before the CRT twist is therefore $\operatorname{Re}J(\chi,\lambda)=T_r(1)/2$, where $T_r(1)=\sum_x((x^3-x)/r)$ as in [[quartic-trace-ratio]]. Given $p,q$, Schoof point counting for $y^2=x^3-x$ in each known prime field computes this signed trace and the two CRT Legendre signs in deterministic polynomial time. Square roots to the requested precision then give $z$. Thus precise evaluation and factoring are polynomial-time interreducible on the split-semiprime promise, independently of any belief about the complexity of factoring. [[untwisted-frobenius-packets]] weakens what must be predicted without assuming this evaluator.
+
+The [direct complex-sum check](../checks/two_twist_interference.py) compares this signed formula with the untwisted intensity on three split inputs and includes two vanishing controls.
