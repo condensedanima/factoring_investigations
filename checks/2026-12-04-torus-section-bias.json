@@ -1,0 +1,35 @@
+{
+  "python": "3.14.8",
+  "p": 10000141,
+  "q": 18000067,
+  "N": 180003208009447,
+  "seed": 20261204,
+  "paired_draws": 1024,
+  "discriminants": [
+    -1,
+    -2
+  ],
+  "rows": [
+    {
+      "bit": 1,
+      "window": 268435456,
+      "signed_numerator": -28,
+      "denominator": 2048,
+      "undefined": 0
+    },
+    {
+      "bit": 3,
+      "window": 67108864,
+      "signed_numerator": -68,
+      "denominator": 2048,
+      "undefined": 0
+    },
+    {
+      "bit": 8,
+      "window": 2097152,
+      "signed_numerator": -24,
+      "denominator": 2048,
+      "undefined": 0
+    }
+  ]
+}
