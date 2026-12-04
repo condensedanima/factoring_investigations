@@ -1,0 +1,5 @@
+# Thorner–Zaman: A unified and improved Chebotarev density theorem
+
+Jesse Thorner and Asif Zaman, [arXiv:1803.02823v3](https://arxiv.org/abs/1803.02823v3), 27 October 2018 · [PDF](thorner-zaman-chebotarev.pdf).
+
+Theorem 1.4, p. 3, bounds the *relative* error after retaining the possible secondary term $-\theta_1\operatorname{Li}(x^{\beta_1})$. For abelian $L/K$ take $H=\operatorname{Gal}(L/K)$. Equation (1.11) uses the **maximum conductor norm** of the Hecke characters, not the discriminant of the entire ray class field. For the Gaussian ray modulus $(m)$ this maximum is at most $m^2$; the base degree and discriminant are fixed. Thus $m=X^{o(1)}$ gives relative error $o(1)$, and $m\le X^\delta$ permits any fixed small relative error on choosing $\delta$ small enough. The theorem does not say that one can discard an exceptional zero in every individual class. In [[dyadic-quartic-packet-residue-law]] its character is constant on the angular refinements of a fixed odd norm with fixed 2-part; this is why the normalized angular probabilities have no exceptional bias.

@@ -1,0 +1,5 @@
+# Sun: Quartic, octic residues and binary quadratic forms
+
+Zhi-Hong Sun, [arXiv:1108.3027](https://arxiv.org/abs/1108.3027) · [PDF](sun-quartic-reciprocity.pdf). Lemma 2.3, p. 3, gives quartic reciprocity for coprime Gaussian integers with odd real and even imaginary coordinates, including the sign adjustment. For numerator $1+4i$ and positive odd rational denominator $N$ coprime to 17 the sign is $+1$. Consequently $((1+4i)/N)_4=(N/(1+4i))_4$ depends on $N\bmod17$, even though the original denominator used the whole integer.
+
+For the candidate rule “retain $j$ only if $((1+2ji)/N)_4=1$”, $N=37\cdot409$ and $\ell=11$ give a false negative. The square branch is 37, whose odd Gaussian coordinate has square 1, so the packet is $409\equiv2\bmod11$. But $N\equiv3\bmod17$ and $3^4\equiv13\ne1\bmod17$. [Exact check](../checks/quartic_reciprocity_filter.py). The general per-candidate residue obstruction, [[dyadic-quartic-packet-residue-law]], gives a frequency statement that this single example does not.

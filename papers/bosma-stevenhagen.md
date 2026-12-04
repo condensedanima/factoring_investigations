@@ -1,0 +1,7 @@
+# Bosma–Stevenhagen: On the computation of quadratic 2-class groups
+
+Wieb Bosma and Peter Stevenhagen, [JTNB 8 (1996), 283–313](https://doi.org/10.5802/jtnb.170) · [PDF](bosma-stevenhagen.pdf). The input in §1, p. 283, includes the factorization of the nonsquare quadratic discriminant. The randomized polynomial-time algorithm computes the 2-Sylow subgroup using duplication and division by 2 (Algorithm 3.4). Using it at $D=-4N$ would supply the missing factors in the input. The easy ambiguous form $[2,2,(N+1)/2]$ of this discriminant does not exhibit an odd divisor of $N$; the diagonal form $[p,0,q]$ does, but is not given.
+
+For the original Gaussian conic, an integer $0<k<N$ with $k(N-k)$ square gives a rational square ratio $k/(N-k)=a^2/b^2$, $a,b>0$ coprime. Then $a^2+b^2\mid N$ since $k=Na^2/(a^2+b^2)$. The two actual Frobenius lifts use the odd coordinate of one prime; their complements use its even coordinate and share the same proper gcd. Primitive representations of the *whole* $N$ can also pass this conic with $\gcd(k,N)=1$. Local solubility or a primitive point on the circle is not a construction of the required imprimitive point. [Castagnos–Joux–Laguillaumie–Nguyen, pp. 1–3](https://www.math.u-bordeaux.fr/~gcastagn/publi/AC09_nice_factor.pdf) instead need a repeated prime $N=pq^2$ and a special ideal or small-regulator promise for the heuristic polynomial regime; the squarefree input has neither supplied structure.
+
+[Archived Castagnos–Joux–Laguillaumie–Nguyen PDF](castagnos-joux-laguillaumie-nguyen.pdf).

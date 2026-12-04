@@ -1,0 +1,5 @@
+# Bruin: On quantum computation of Kloosterman sums
+
+Peter Bruin, [arXiv:1807.03600v2, 3 October 2018](https://arxiv.org/abs/1807.03600v2) · [PDF](bruin-kloosterman.pdf). The finite field $\mathbb F_q$ and its characters are given. Theorem 1.1 prepares a quantum state with all twisted Kloosterman sums as amplitudes in time polynomial in $\log q$. Theorem 1.2 estimates one specified sum divided by $\sqrt q$ to error $\epsilon$ with failure probability at most $\delta$, in $O(\sqrt q\,(\epsilon\delta)^{-1}\operatorname{polylog}q)$ time. Neither result supplies classical readings over an unfactored composite ring.
+
+For the quadratic character, the Salié evaluation in §1 is a sum over the roots of $y^2=4a$. Over a two-prime modulus the corresponding frequencies include mixed CRT roots. See [Nielsen's distinct composite-modulus reduction](nielsen-interference-and-prefixes.md). By contrast, the nonzero additive Fourier coefficients of our original quartic functions **on twist space** are small individually: [[quartic-fourier-factor-mass]].
