@@ -2,7 +2,7 @@
 id: friable-cover-exceptional-fraction
 title: Under GRH almost every class of each rough modulus has a smooth lift at the counting threshold
 kind: theorem
-status: proved
+status: audited
 quantifier: "all fixed c,h>0 and each sufficiently large modulus m with no prime factor at most Y"
 assumes: [Dirichlet-GRH]
 depends_on: []
