@@ -1,0 +1,25 @@
+---
+id: one-seed-smooth-return-factorer
+title: One random smooth starting value constructs common order multiples by first returns
+kind: theorem
+status: audited
+quantifier: "every integer N >= 2; expected running time for each fixed input, not averaged over inputs"
+assumes: [quadratic-Dirichlet-GRH]
+depends_on: [contracting-smooth-relations, majority-order-relations-grh]
+superseded_by: null
+tags: [index-calculus, factoring, first-return, random-bits]
+---
+
+A single uniformly sampled integer rank of at most $\lceil\log_2 N\rceil$ bits suffices for the random choices in a classical complete factorer running in expected $L_N[1/2,2]$ bit operations under quadratic Dirichlet GRH. Sampling the exact uniform rank takes $O(\log N)$ expected fair bits by rejection. No smooth-number distribution in residue classes or heuristic about the rank of a relation matrix is assumed. The common order multiple construction itself does not use GRH. This is not a fastest randomized factorer: [Lenstra–Pomerance](../papers/lenstra-pomerance.md) already obtain $L_N[1/2,1]$, and the [newer randomized manuscripts](../papers/cogentic-randomized.md) state exponent $1/3$.
+
+Use natural logs in $S_N=\sqrt{\log N\log\log N}$. Put $Y=\lceil e^{S_N/2}\rceil$ and strip **all** prime factors $\le Y$, with multiplicities, from $N$ by trial division. Write $m$ for what remains. If $m=1$, stop. Small original inputs can be handled directly; if $m$ is prime or a prime power, handle it by deterministic primality and exact root tests. For the construction $m$ is odd and $Y$-rough. Bit-cost bounds use the original $N$ even if $m$ is smaller.
+
+**A smooth set we can sample without rejection from the integers up to $m$.** Put $b=\lfloor\log_2 m\rfloor$, $n=b+1$, and give each prime $\ell\le Y$ integer weight $v_\ell=\lceil\log_2(\ell^n)\rceil$, computable by integer arithmetic. Let $\mathcal S$ be the integers $z=\prod\ell^{e_\ell}$ with $e_\ell\ge0$ and $\sum v_\ell e_\ell\le nb$. They lie in $[1,2^b]\subset[1,m)$ and are units. All smooth $z\le2^{b-1}$ belong: rounding adds at most $\Omega(z)\le b$ to $n\log_2 z$. With $M=|\mathcal S|$ this gives $m/M\le\exp((1+o(1))S_N)$. Indeed $2^{b-1}>m/4$ for odd $m$; at its own scale the [Canfield–Erdős–Pomerance bound](../papers/zralek-pollard.pdf#page=3) at cutoff $e^{S_m/2}\le Y$ gives $\Psi(2^{b-1},Y)\ge m e^{-(1+o(1))S_m}$. Small $m$ needs no asymptotics.
+
+The bounded-weight integer knapsack counts these exponent vectors exactly in $O(\pi(Y)n^2)$ additions on $O(n)$-bit integers. In detail, $C(i,t)=C(i-1,t)+C(i,t-v_i)$ for the count using the first $i$ primes and weight at most $t$, with $C(0,t)=1$ for $t\ge0$ and zero at negative budgets. The two branches partition vectors by whether they use the last prime. Draw one rank in $[0,M)$ and unrank down this table. The seed $z$ and its complete factorization follow. There is no asymptotic estimate in the sampling rule.
+
+**Returns.** Fix $Q=2n+1$. For each prime $\ell\le Y$ in turn, start at the **same** $z$ and repeatedly multiply by $\ell^Q\bmod m$ until a least positive representative $w_\ell$ is $Y$-smooth, after $j_\ell\ge1$ steps. Trial division recognizes and factors $w_\ell$; no condition on the order of $\ell$ is used. Multiplication by $\ell^Q$ permutes the units. On each cycle meeting $\mathcal S$, the return times to $\mathcal S$ from its members sum to the cycle length: they are the gaps between consecutive marked positions around the cycle. Summing gives $\sum_{z\in\mathcal S} j_\ell(z)\le\varphi(m)$, since hitting any smooth value is at least as early as returning to $\mathcal S$. Each loop terminates within $m$ steps, even on an atypical seed. By linearity, $\mathbb E_z\sum_{\ell\le Y}j_\ell(z)\le\pi(Y)m/M$. The orbits for different primes may be completely dependent.
+
+The relation $\ell^{Q j_\ell}=w_\ell/z\bmod m$ has right-hand signed valuation length at most $2\log_2 m<Q$, even if $w_\ell=z$. Apply [[contracting-smooth-relations]] to get the positive $E$ annihilating the entire factor base. All future operations are deterministic. For each composite divisor $d\mid m$ that is not a prime power, the same $E$ works mod $d$: use the original bases through $\lceil\log_2 N\rceil^6\le Y$ and the active character of conductor at most $d\le N$ as in [[majority-order-relations-grh]]. The uniform explicit formula supplies a splitting base in the original dyadic interval; $d$ has no prime factor in it. Recurse using this same $E$; no second seed is needed.
+
+**Cost.** The expected total steps are $\exp((3/2+o(1))S_N)$; trial division by the $\le Y$ primes per step raises the constant to $2$. Each $Qj_\ell$ has $O(\log N)$ bits even on a long orbit. Hadamard and ordinary modular elimination/CRT as in [[friable-progression-factorer]] compute the determinant in $r^4(\log N)^{O(1)}$, $r=\pi(Y)$, also $L_N[1/2,2]$. For uniformity, interleave deterministic trial division during the final splitting stage to handle the finitely many original sizes below the GRH witness range. [Exact unranking and cycle-count checks](../checks/contracting_smooth_returns.py).

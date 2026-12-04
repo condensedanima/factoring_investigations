@@ -1,0 +1,5 @@
+# Stange: factoring with index-calculus relations modulo a composite
+
+Katherine E. Stange, [arXiv:2211.06821v2](https://arxiv.org/abs/2211.06821), [local PDF](stange-multiplicative-relations.pdf). §1 and Theorem 1.1 (introductory version of Theorem 3.2) collect relations $g^x=\prod p_i^{e_i}\pmod N$ and use exact linear algebra. The stated Monte Carlo probability uses random relations and Hypothesis 3.1 about lattice generation. The introduction gives a heuristic exponent-$1/2$ relation search and discusses a number-field version at exponent $1/3$; neither is a deterministic all-modulus friable-representative estimate.
+
+The relation-to-factoring idea predates this project. [[contracting-smooth-relations]] imposes a strict inequality on every rewritten power to force an annihilator from *any* successful set of rows. [[one-seed-smooth-return-factorer]] supplies rows by a finite permutation return identity rather than assuming independent samples from a relation lattice. [[friable-progression-factorer]] instead uses a deterministic sieve and states its independence-of-rank and remaining distribution hypothesis separately. No claim of priority for these variants.
