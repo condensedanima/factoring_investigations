@@ -1,0 +1,5 @@
+# Rigorous ideal sampling and computation of units
+
+Koen de Boer, Alice Pellet-Mary and Benjamin Wesolowski, [arXiv:2512.01588v2](https://arxiv.org/html/2512.01588v2), [local PDF](deboer-pelletmary-wesolowski.pdf). Theorem 1.1 (ERH) takes an LLL-reduced basis of the maximal order and an integral ideal. It samples a principal multiple whose cofactor belongs to a desired family times a small-prime smooth ideal with probability controlled by the local density at a specified norm scale. The general ray/subgroup variant is Theorem 9.5. Theorem 1.3 is a randomized subexponential algorithm for the class group and compact fundamental units under ERH, again with a basis of the ring of integers in the input.
+
+The source-polynomial pairs in [the low-space deterministic extractor](../log/2026-12-06-lowspace-deterministic.md) supply defining polynomials, not certified maximal orders. Nor is a probabilistic subexponential *time* bound on an algorithm for units a deterministic polynomial-*workspace* implementation. These differences matter before using the theorem as a source of an archimedean regulator or of correlated smooth columns in two different fields.

@@ -1,0 +1,27 @@
+---
+id: weak-theta-parity-order
+title: Any inverse-polynomial advantage on the theta parity bit is enough for order finding
+kind: theorem
+status: proved
+quantifier: "every positive integer e<=U, Q a power of two >=64 U^2, and every fixed chosen-query predictor with the stated uniform agreement and a public test for divisibility by e"
+assumes: []
+depends_on: []
+superseded_by: null
+tags: [factoring, theta-series, period-finding, Fourier-decoding, weak-prediction]
+---
+
+Let $g:\{0,\ldots,Q-1\}\to\{\pm1\}$ agree with $f(x)=(-1)^{\lfloor x/e\rfloor}$ on at least $1/2+\epsilon$ of the uniform exponents, with $1\le e\le U$ unknown. Given chosen-query access to $g$, a lower bound on $\epsilon>0$, and a test of $e\mid d$ for proposed integers $d$, one can recover $e$ with high probability in time polynomial in $\log Q,1/\epsilon$. Here $Q$ is a known power of two at least $64U^2$. There is no promise about any particular query or exponent progression. The same proof works for absolute correlation. This is stronger than retaining the fundamental Fourier peak after a small fixed number of errors: a weak predictor may erase that peak entirely.
+
+Write $P=2e$, $\rho=2\epsilon$, and Fourier-expand the square wave on one true period. Its constant and even coefficients vanish. For signed odd frequencies $0<|h|\le P/2$ (using the Nyquist frequency only once), geometric summation gives
+
+$$|c_h|=\frac{1}{e|\sin(\pi h/P)|}\le\frac1{|h|}.$$
+
+Discard frequencies with $|h|>H=\lceil64/\rho^2\rceil$. By Parseval on one period the squared tail norm is at most $2/H$. On the $Q$ consecutive integers it is at most $(1+P/Q)2/H$ because every residue modulo $P$ occurs at most $\lceil Q/P\rceil$ times. Since $|g|=1$ and $\mathbb E gf\ge\rho$, the retained harmonics have correlation at least $3\rho/4$. Their coefficient absolute sum is at most $2(1+\log H)$. Thus at some odd $h$, $1\le h\le H$, the real-frequency exponential at $\alpha=h/P$ has correlation with $g$ of magnitude at least $\eta=\rho/[4(1+\log H)]$. Negative frequencies can be conjugated since $g$ is real.
+
+This frequency need not lie on the public grid. Put $k_0$ nearest to $Q\alpha$. The expansion of $x\mapsto e^{2\pi i\alpha x}$ on $\mathbb Z/Q$ has coefficients bounded by $\min(1,1/[2\operatorname{dist}(Q\alpha,k+Q\mathbb Z)])$ by the finite geometric sum. Outside circular distance $T=\lceil32/\eta^2\rceil$ from $k_0$ their squared sum is at most $2/T$ (zero if the interval covers the circle). Cauchy–Schwarz again leaves correlation at least $\eta/2$ inside that interval. Its coefficient absolute sum is at most $2T+1$, so some grid harmonic $k$ there has $|\widehat g(k)|\ge\eta/[2(2T+1)]$. The [Akavia–Goldwasser–Safra learner, Theorem 5](../papers/akavia-goldwasser-safra.md) lists all harmonics exceeding half this amplitude with high probability in polynomial query and bit complexity.
+
+For every listed $k$ enumerate integer offsets of magnitude at most $T+1$, reducing modulo $Q$. For the right frequency this includes $k_0$. List the continued-fraction convergents of each resulting rational $k'/Q$. In lowest terms $\alpha=a/b$, $b\le2U$; the error $|k_0/Q-\alpha|\le1/(2Q)<1/(2b^2)$ guarantees this convergent (including exact equality). Since $h$ is odd, $b=2e/\gcd(h,2e)$ is even and the missing multiplier $\gcd(h,2e)$ is odd and at most $H$. For each even denominator try all $d=(b/2)s\le U$ with $s$ positive odd and $s\le H$. Return the least candidate passing $e\mid d$. No spurious harmonic can give a smaller passing candidate, and the true one is in the list. Using only the largest grid frequency, or assuming its reduced denominator is $2e$, would fail for some weak predictors.
+
+**Theta specialization.** Take $U=|D|$, $Q=2^{2\operatorname{bitlength}(|D|)+6}$, $e=\operatorname{ord}(A^2)$ for the public split prime class $A$. Divisibility is the public reduced-form test $A^{2d}=1$. By [[theta-mod-eight-order-bit]], the distinguishing bit is exactly whether $r_D(\ell^{2x})$ is $2$ or $6\bmod8$; the same ideal count for nonmaximal orders is in [[theta-bit-genus-generation]]. Thus *unweighted* inverse-polynomial prediction advantage for each required $(D,\ell)$ suffices for the density-one reduction there and for the all-input reduction [[theta-bit-all-integers-grh]] under its separate analytic hypothesis. These are consequences of the abstract theorem, not assumptions in it. No weak predictor is constructed. [Small harmonic and lost-denominator controls](../checks/theta_mod_eight_order_bit.py).
+
+**Two cheap features cannot supply the prediction.** In the theta specialization $B=A^2$. Every $g(m)$ that factors through $m\bmod e$ (for example, any function of $B^{P_i(m)}$ for integer polynomials $P_i$) has zero correlation on complete $2e$-periods since $f(m+e)=-f(m)$; its absolute correlation on $0\le m<Q$ is at most $2e/Q$. Even at an even-order $A$ of order $2e$, a feature of $A^m$ invariant under inversion pairs $m$ with $2e-m$ and cancels away from $m=0,e$. Its absolute correlation is at most $1/e+2e/Q$. This includes the unsigned coefficients of the reduced form and the entire representation theta series of the current ideal class, since inverse forms differ by reflection. It does **not** exclude the sign of the reduced middle coefficient. [Complete-cycle signed versus unsigned form test](../checks/theta_orientation_predictor.gp).

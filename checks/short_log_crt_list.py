@@ -220,9 +220,10 @@ def sufficient(bound, coordinates, degree):
 
     Let n = degree+1, P be the product of primes with a nonempty list, I the
     exact lattice index, and D = I * max(bound,1)**(n(n-1)/2).  With the
-    requested delta=0.99 and eta=0.51, the Gram--Schmidt ratios are at least
-    delta-eta**2 = 0.4899, and conservatively at least 489/1000.  Proved LLL
-    therefore gives a nonzero row of norm at most
+    requested delta=0.99 and eta=0.51, fplll's proved guarantee is
+    (0.98,0.52)-LLL reduction. Its squared Gram--Schmidt ratio bound is
+    0.98-0.52**2 = 0.7096, above the conservative 489/1000 used here. Thus
+    the first row has norm at most
 
         (1000/489)**((n-1)/4) * D**(1/n).
 

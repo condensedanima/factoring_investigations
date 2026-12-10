@@ -1,0 +1,79 @@
+# Cancelling several opaque norms and changing the quadratic field
+
+Two untransported routes can close before any of their integer labels are factored. At $N=12367$ a three-row reduction and a two-stage reduction return different roots of $-39$; their difference splits $N$. At $N=110021$ two changes of discriminant at the same pair of composite labels give a mixed root at the common label $2457$. The [exact checks](../checks/multirow_discriminant_switch.py) find both cycles from the respective $N$. Neither example supplies a lower bound for finding a cycle.
+
+There is a uniform extraction criterion for a pair from the [crossed construction](2026-12-07-crossed-seeded-rows.md). The large common seed denominator cancels on multiplying one lift by the conjugate of the other. We can switch to two inequivalent fields and force nonhorizontal reduction in both: **any positive square in either field, or any equal signed unit label across the two, splits the input**. The construction does not force either event. The known way of transporting a chosen norm to guarantee equality preserves its signs at every prime of $N$.
+
+## The joint reduction and its cost
+
+Assume $N$ is odd, $N\mid D$, $D>0$, and the input rows supply $w_i^2=e_i\bmod N$, $h_i^2=D\bmod |e_i|$, with $e_i$ signed, units at $N$, and their absolute values pairwise coprime. An identity $a_i^2-Db_i^2=e_i d_i^2$ gives $h_i=a_i/b_i$ when $b_i$ is invertible at the label. The companion below works even without such an inverse. Put $H=\prod e_i$, $E=|H|$, $W=\prod w_i\bmod N$. At $E$ take a CRT root with components $\pm h_i$. For a switch $D'=tD$, $t>0$, instead use $\pm uh_i$ where $u^2=t\bmod E$. No orientation inside an opaque block is needed.
+
+Allow square padding $s^2$, a unit at $N$, when the chosen root extends to $M=Es^2$; otherwise take $s=1$. Reduce $x=vy\bmod M$ with length squared $x^2+D'y^2$, where $v^2=D'\bmod M$. Write $(x,y),(z,b)$ for the reduced basis, $xb-yz=\pm M$. At nonsquare $D'$ this gives
+
+$$q=\frac{x^2-D'y^2}{Hs^2}\ne0,\qquad w=\frac{x}{sW}\bmod N,\qquad w^2=q\bmod N,\qquad j=\frac{xz-D'yb}{M},\qquad j^2=D'\bmod |q|.$$
+
+The numerator defining $j$ vanishes modulo $M$ by the slope. The congruence follows by subtracting the product of the two field norms from $(xz-D'yb)^2$: the difference is $D'M^2$. This consumes the whole signed product in one new row. The discriminant attached to its new slope is $D'$, regardless of the one at which the inputs were generated. Report only a checked proper gcd with $N$.
+
+Here are coordinate bounds with $\gamma=2/\sqrt3$. In Euclidean coordinates $(x,\sqrt{D'}y)$ the determinant is $M\sqrt{D'}$. Reduced lengths obey $L=x^2+D'y^2\le\gamma M\sqrt{D'}$, $L\ge M$ by the nonzero field norm, and the scalar product with the companion is at most $L/2$ in absolute value. Thus
+
+$$|q|\le\gamma\sqrt{D'},\quad |x|\le\sqrt{\gamma M}\,D'^{1/4},\quad |y|\le\sqrt{\gamma M}\,D'^{-1/4},\quad z^2+D'b^2\le M^2D'/L+L/4.$$
+
+In particular $|z|\ll\sqrt{MD'}$, $|b|\ll\sqrt M$, and $|j|\le\gamma\sqrt{D'}$ by Cauchy and $L(z^2+D'b^2)\le D'M^2+L^2/4$. If $M>\gamma\sqrt{D'}$, every minimum has $y\ne0$. Initially the two squared lengths are at most $M^2+D'$ using $0\le v<M$; no intermediate norm is larger. CRT takes one extended gcd per block. Binary Gauss reduction takes $O(\log M+\log D')$ size reductions (the [single-block argument](2026-12-04-adaptive-regev-construction.md#recycling-an-arbitrary-opaque-block)). Modular masks always need at most $\lceil\log_2 N\rceil$ bits.
+
+At fixed $D$, arity $r$ and $T$ specified joins of returned rows cost $T\,\mathrm{poly}(r,\log D,\log N,\log s)$, even on a DAG: store the current triple $(q,j,w)$, not the expanded product of its ancestors. For half-sized sources $\log E\le r\log(\gamma\sqrt D)$. Enumerating all $2^{r-1}$ sign patterns costs that many joins, whereas any one chosen pattern takes one. There are no smaller factoring calls. A switch with $u=\lceil\sqrt{kE}\rceil+O(L)$, fixed $k>0$, has $0<t=u^2-kE\ll (L+1)\sqrt{kE}+(L+1)^2$ when $u>\sqrt{kE}$. With $D=N^{1+o(1)}$, $r$ fixed and $L=N^{o(1)}$, the quotient bound becomes $N^{1/2+r/8+o(1)}$. For two sources this is three-quarter length, not half length at the original input.
+
+Repeated multiplication of the discriminant by such $t$ does not have a uniform polynomial-bit bound for an arbitrary polynomial number of rounds: the one-step *upper bound* on $\log D$ has leading factor $1+r/4$. A fixed number of switches, or $O(\log\log N)$ at fixed arity with polynomially bounded offsets, has polynomial bit length. One can control longer two-input schedules by rounding a **replacement** multiplier instead. At $D=\mu N$ with two old labels $E\le\gamma^2\mu N$, take $u=\lfloor\sqrt{E/\mu}\rfloor+1$, $\mu'=\mu u^2-E>0$. Then $(uh_i)^2=\mu'N\bmod |e_i|$ and $\mu'\le(1+2\gamma\sqrt N)\mu$. After $T$ such steps the multiplier needs at most $\log_2\mu_0+T(\tfrac12\log_2 N+O(1))$ bits. This bound concerns admissible pairs in a common current field; it neither supplies those pairs nor keeps their labels below $N$. A changed square class is not guaranteed by this last rounding alone.
+
+## Two inequivalent switches on a crossed pair
+
+Take two coprime unit labels of the crossed row in the same $D,r,S$ (the words and allowed shifts can differ). Write $X=\sqrt N$. Let $F_i$ be the two flip sets and
+
+$$g=\prod_{\ell\in F_1\triangle F_2}\ell,\qquad \alpha=\xi_1\bar\xi_2=(A+B\sqrt D)/g,\qquad \operatorname{Nm}\alpha=H=e_1e_2,\quad A/g=W\pmod N.$$
+
+In the [crossed ideal formula](2026-12-07-crossed-seeded-rows.md#the-small-rational-lift), $\xi_i\in K_i/\bar K_i$ with $K_i=\bar R\prod_{\ell\in F_i}\bar P_\ell$. Multiplying by the conjugate cancels $R$ and all the common split primes. The remaining local exponents are $\pm1$ at primes over the symmetric difference; multiplication by $g$ gives an element of $\mathbb Z[\sqrt D]$. In particular $A,B$ are integers and $g\le S=X^{o(1)}$. This does not require knowing the prime factors of either norm. Using the coideal slope from the companion is consistent with the coordinate rule: $d_*\xi_i\in J_i=(\xi_i)\bar K_i/K_i$ since $d_*=rS$ is a multiple of $\operatorname{Nm}K_i$. A unit coefficient of $\sqrt D$ in $d_*\xi_i$ therefore fixes the slope of $J_i$.
+
+The embedding bounds there give $|\xi_{i,+}|\ll\Delta_i D^{-1/4}$ and $|\xi_{i,-}|\ll D^{3/4}/\Delta_i$ with $X^{1/4}\ll\Delta_i\le X^{5/16+o(1)}$. Consequently $|A|\le X^{17/16+o(1)}$ and $|B|\le X^{1/16+o(1)}$. A second bound matters if $E$ is small. The nonzero radical numerator in $d_*\xi_i$ and $|\xi_{i,+}|<1$ give $|\xi_{i,-}|\gg\sqrt D/d_*=X^{7/8-o(1)}$; the upper bound is $X^{5/4+o(1)}$. The two absolute embeddings of $\alpha$ equal $|e_1\xi_{2,-}/\xi_{1,-}|$ and $|e_2\xi_{1,-}/\xi_{2,-}|$. Thus also $|A|\le X^{3/8+o(1)}E$. All these estimates allow the wider randomized shift interval.
+
+Scan $u\equiv1\bmod3$, $u>3\sqrt E$, in increasing order. Retain the first two positive nonsquares $t_i=u_i^2-9E$ with $t_1t_2$ nonsquare. This costs $O(\log^2(2E))$ integer square tests. Indeed two primes $\ell_1,\ell_2\ge7$ not dividing $E$ lie below $O(\log(2E))$, by the Chebyshev prime product estimate. For $\ell\nmid 9E$, $\sum_x(\frac{x^2-9E}{\ell})=-1$: the number of solutions to $(x-z)(x+z)=9E$ is $\ell-1$. As at most two values are zero, both signs occur. CRT gives $u$ with profiles $(-,+)$ and $(+,-)$ in the scanned progression within $O(\ell_1\ell_2)$ of $3\sqrt E$. These are different nonidentity rational square classes, so the scan works irrespective of the first retained class. The algorithm does not even have to find the two primes. We have $t_i\le X^{o(1)}\sqrt E$, $E\le X^{2+o(1)}$. Both $t_i<N$ eventually, so their gcds with $N$ yield units or proper divisors. On units $D_i=t_iD$ remain nonsquare since $\mu t_i$ is a unit at the nonsquare $N$.
+
+Use the least $s=3^a$ with $M=Es^2>\gamma\sqrt{D_{\max}}$ in **both** fields, $D_{\max}=\max D_i$. Each $D_i=1\bmod3$. If $3\nmid E$, start the extra digits by CRT; once $3$ divides the current modulus $C$, one of $v,v+C,v+2C$ is the required lift modulo $3C$ since $2v$ is a unit at $3$. This also works when $E$ already contains an unknown power of $3$. There are $O(\log D_{\max})$ digit steps, and $s$ is a unit at $N$ by the crossed setup. Hence $M\ll E+\sqrt{D_{\max}}$ and $s\ll1+D_{\max}^{1/4}/\sqrt E$.
+
+For any signs on the two opaque blocks, $|x|\le X^{7/4+o(1)}$, $|q|\le X^{3/2+o(1)}<N$. Suppose $q=z^2>0$ is a unit and its root is global. Then $gx=\pm sAz\bmod N$. This is an integer equality: $g|x|=o(N)$, and
+
+$$s|z|\ll D_{\max}^{1/4}+\sqrt{D_{\max}/E}\le X^{3/4+o(1)}+X^{1+o(1)}E^{-1/4}.$$
+
+For $E\ge X^{1/2}$ use $|A|\le X^{17/16+o(1)}$ to get $s|Az|\le X^{31/16+o(1)}$. For $E<X^{1/2}$ use $|A|\le X^{3/8+o(1)}E$, giving $s|Az|\le X^{15/8+o(1)}$. Substitute $gx=\pm sAz$ into $x^2-D_i y^2=Hs^2z^2$ and $A^2-DB^2=g^2H$. It follows that $t_i(gy)^2=(sBz)^2$, impossible since $y\ne0$ and $t_i$ is nonsquare. Thus $\gcd(x/(sW)-z,N)$ is proper. A nonunit label already gives a proper gcd by its size.
+
+An equal signed unit $q$ between fields is even simpler: the masks $sW$ agree. Global agreement would give $x_1=\pm x_2$ as integers since $|x_1|+|x_2|<N$. The norm equations then force $t_1y_1^2=t_2y_2^2$, impossible. This equal-label argument applies to **any** source of the common modulus and mask satisfying the height and nonhorizontal conditions; it does not require crossed lifts. The estimates establish extraction after a match, not the supply of matches or of coprime source pairs.
+
+## Where a forced cycle keeps its signs
+
+First keep the field fixed. Put $I_i=(|e_i|,h_i+\theta)$, $\theta^2=D$. Suppose an explicit norm lift $\xi_i$ evaluates to $w_i$ at $\theta=0\bmod N$. Write $I_i=(\xi_i)T_i$, so $T_i$ has ideal norm one (it need not be principal). Conjugate both factors for a flipped block, calling the chosen involution $\sigma_i$. CRT on coprime blocks gives
+
+$$I=\prod_i\sigma_i I_i=(\alpha)C,\qquad \alpha=\prod_i\sigma_i\xi_i,\qquad C=\prod_i\sigma_i T_i,\qquad \rho(\alpha)=W.$$
+
+For a reduced $\beta=x+y\theta$ at $E$ the new lift is $\eta=\beta/\alpha$. It has norm $q$ and residue $x/W$. Its coideal satisfies $J=(\beta)\bar I/E=(\eta)\bar C$ since $\alpha\bar\alpha/E=\pm1$. In the actual reduced basis $J$ is generated over $\mathbb Z$ by the signed raw quotient and $j\pm\theta$, so its new orientation is public. This uses the conjugate lattice, not invertibility at an unspecified conductor prime. Iterating gives products of the old twists and their conjugates. Where a loop is closed by using the displayed principal scalars, their evaluations are exactly the product of the stored masks. Retaining nonprincipal $T_i$ does not change that calculation. Independently choosing a different real minimum is not scalar transport: multiplication by a real quadratic scalar need not preserve the positive reduction metric. Nor does the identity rule out an independently supplied mixed norm-one unit.
+
+There is a corresponding exact test for a change of field intended to **prescribe** the same label. Write a representation as
+
+$$A_0^2-H_0 Z^2=D B_0^2,\qquad W_0^2=H_0\bmod N,$$
+
+with $Z,W_0$ units. For the common quotient $q$ at an unpadded modulus one may take $H_0=Hq$, with known root given by the old first coordinate; for transporting the initial product use $H_0=H$. Multiplication of $A_0+Z\sqrt{H_0}$ by $u+v\sqrt{H_0}$, $t=u^2-H_0v^2$, gives
+
+$$A'=uA_0+H_0vZ,\quad Z'=vA_0+uZ,\quad A'^2-H_0Z'^2=tD B_0^2,$$
+$$A'\mp W_0 Z'=(u\mp vW_0)(A_0\mp W_0 Z)\pmod N.$$
+
+When $t$ is a unit, both multipliers are units. Each oriented gcd is **unchanged**, not merely of the same expected size. $Z'$ is again a unit by the same local identity; conjugation swaps the signs everywhere. For example $u^2-E=t$ and $a^2-Db^2=E$ give the two rational norm-$E$ witnesses $(au\pm E+b\sqrt{tD})/(u\pm a)$, both evaluating to $a$ whenever $t$ is a unit. This is the exact operation at which a planted multi-field return loses the second sign. If $u^2-t=kE$ for nonsquare $k$, the CRT switch still works; it is a transporter in $\mathbb Q(\sqrt{kE})$, not automatically one in $\mathbb Q(\sqrt E)$.
+
+The orientation argument survives nonprincipal ideal twists in the **reciprocal** field. For nonsquare $H_0$, at each odd $p\mid N$ the order $\mathbb Z[\sqrt{H_0}]$ splits over $\mathbb Z_p$: $H_0$ is a unit and its supplied root lifts by Hensel. With $Z$ a unit, exactly one of the two local components of $A_0+Z\sqrt{H_0}$ vanishes modulo $p$. Multiplying its ideal by any fractional ideal that is the unit ideal at both components leaves their valuations unchanged, whether or not the multiplier is globally principal. If the resulting ideal is principal, **every** generator has those same local valuations. Rational common scaling adds the same valuation to both and does not change their difference upon primitive normalization. Thus using only auxiliary ideals supported away from $N$ in this ideal equality cannot reverse a single hidden sign. Merely specifying an ordinary class, without the equality of local ideals, is different. Two independently chosen reductions can have the same quotient without any such transporter. In the short, distinct-field range above, transported witnesses of equal label cannot both be minima.
+
+Finally, the new companion gives a root of $tD$ at the new label, not necessarily a root of $D$ or $t$ there. At $N=1591$, take $e_1=-123$, $e_2=-155$ with slopes $101,14$, $E=19065$, $u=142$, $t=1099$. The minimum $(1058,1)$ gives $q=-33$, $j=2$. Here $(t/33)=-1$ (Jacobi), although $j^2=tN\bmod33$. Not even complete factorization of $33$ can make the reverse slope exist.
+
+## The two mixed returns
+
+The small check starts with primitive rounded norm rows $e=x^2-Ny^2$, $1\le y\le32$, $|e|\le4\sqrt N$. Each selected $|e|$ is odd, nonsquare and composite by a base-2 Fermat witness, without an integer factorization. It enumerates the specified CRT choices; it is not given two matching rows.
+
+* At $N=12367$ the source triples $(x,y,e)$ are $(112,1,177),(334,3,253),(667,6,-323)$. The all-plus direct reduction gives $(-25100,73)$ and rooted label $(-39,5702)$. Join the second and third first to get $(q,j,w)=(-22,17,3225)$, then join that row to the first. The final vector is $(513,3)$ and the rooted label $(-39,11811)$. The proper gcd is $\gcd(11811-5702,12367)=149$. All subsets of $177,253,-323,-22,-39$ were checked: the five signed rational square classes are independent. Here the ratio of the two normalized field elements is $(19529731+175616\sqrt{12367})/3$ of norm one. It is not an integral Pell unit. This is not a planted identity obtained by reparenthesizing a product of elements.
+* At $N=110021$, the two sources are $(663,2,-515),(5307,16,-1127)$ with slopes $74,543$ and $E=580405$. For $u=762$, $t=239$, flip the second slope, giving $(-39131,-2)$. For $u=768$, $t=9419$, leave it unflipped, giving $(49622,1)$. Both quotients are $2457$; $\gcd(-39131-49622,110021)=409$. With $t=u^2-E$ the corresponding old-field quotients at $(x,uy)$ are $q-Ny^2$, hence are **different** in this example. The match is not an old equal-norm collision at a different name.
+
+Run `python3 checks/multirow_discriminant_switch.py` (CPython 3.14.8, SymPy 1.14.0). The finite crossed control on the 234-bit Mersenne product uses words 2 and 4; $d_*=7577955$, $g=77$, the product has 241 bits, the larger switched discriminant 370 bits. The integer upper bound on $g|x|+s|A|\sqrt{|q|}$ has 220 bits. This checks the strict height comparison without needing a square hit. The small grid used to locate the two mixed returns and the failed back-switch is available as `--discover`. These certificates leave open how to force an **untransported** equality or square on a growing family, or to bound its probability from below on each input.

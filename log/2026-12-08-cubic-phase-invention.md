@@ -1,0 +1,74 @@
+# Cubic phase invention: draft fixed-degree Jacobi obstruction
+
+Inputs read: `claims/one-qubit-frobenius-subgroup-interference.md`, `claims/cyclic-frobenius-square-subgroup-probe.md`, `log/2026-12-07-sign-to-factor-wave.md`; also `log/2026-12-07-character-to-factor.md`, `log/2026-12-07-shared-sign-decoder.md`, `claims/norm-root-tag-erases-frobenius-contrast.md`, `claims/sporadic-frobenius-readouts-factor-semiprimes.md`, `claims/shanks-cubic-probe-rerandomization.md`.
+
+**Main-agent disposition: the broad conclusion below is not proved.** In Theorem A take $G(u)=(u-1)^2$ and $\lambda(0)=0$: the mean at $a=1$ is $1-2/(r-1)$, not $1$. Also the product bound in Theorem B does not follow from having a small mean at only one prime. Section 4's expansion controls unweighted characters, not their correlation with arbitrary sample-dependent ring events. The [proved joint-feature result](../claims/joint-jacobi-factor-or-indistinguishability.md) conditions away zeros, synchronizes the two square-class computations, and specifies the number and degree of the observations. The recommendation to abandon Jacobi readouts of several high-degree functions does not follow. The [unselected reflection construction](../claims/unselected-frobenius-reflection.md) makes a high-degree graph on the original torus a relevant target. [Explicit zero-locus counterexample](../checks/unselected_frobenius_reflection.py). The original attempt follows for reference.
+
+**Result.** A decisive negative answer for one large and natural class of classical replacements, with an exact boundary. Every statistic of the form "Jacobi symbol of a fixed-degree rational function of the sampler output" has the *same mean* under $\mathcal L(w^2)$ and $\mathcal L(w^2z\sigma(z))$, up to $\mathrm{poly}\cdot N^{-1/2}$, unless a public gcd already splits $N$. This covers traces of quadratic forms, norms, determinants, coordinates, and every product of such readings; the earlier obstructions (trace forms, norm-root tag) are special cases. Nothing here duplicates the random self-reduction: it delimits the statistic $C$ that [[sporadic-frobenius-readouts-factor-semiprimes]] and [[shanks-cubic-probe-rerandomization]] are allowed to use.
+
+Legend: **[P]** = derivation written below; **[I]** = inference, not derived here; **[F]** = finite check in `checks/cubic_phase_invention_dec08.py` (CPython 3.14.8, stdlib, 17 s, output `PASS`). Not a claim file; Main integrates.
+
+## 1. The wall, stated exactly
+
+The one-qubit circuit computes $\Pr[z\sigma(z)\in W]$, $W=E^{\times2}$. A classical sampler produces $X=w^{2}z\sigma(z)$ easily; what it lacks is the square test in $E$. Every classical readout proposed in the waves is $J(g(X))$ with $J=\prod_{r\mid N}\lambda_r$ and $g$ a rational function. The waves then found, case by case, that traces, determinants and tagged norms see nothing. Below is the reason, once and for all.
+
+Throughout: $n\ge1$, $T=(\mathbb G_m)^n$, $r>2$ prime, $\lambda=\lambda_r$, $\lambda(0):=0$. For $G\in F(u_1,\dots,u_n)^{\times}$ write $G\doteq c\,\mathbf u^{\mathbf m}H^{2}$ if $G=c\,u_1^{m_1}\cdots u_n^{m_n}H^{2}$ for a rational function $H$ ("of monomial square class").
+
+## 2. Dichotomy at one prime **[P]**
+
+**Lemma 1 (torus character sums).** If $k\in F(u_1,\dots,u_n)$ is not $c\times(\text{square})$ then $\bigl|\sum_{\mathbf u\in T(F)}\lambda(k(\mathbf u))\bigr|\le C_{n}(k)\,r^{\,n-1/2}$, with $C_n(k)$ depending only on $n$ and the degrees.
+
+*Sketch.* Induction on $n$. For $n=1$ this is Weil's bound for a rational function (poles and zeros at most $d$ each give $\le(2d-1)\sqrt r$). For the step, fix $u_2,\dots,u_n$. Unless the specialised one-variable function is constant or a square, the inner sum is $\le 2d\sqrt r$. The specialisations that are constant or a square form a proper closed subset of $(\mathbb G_m)^{n-1}$ (proper because $k$ is not a square over $\bar F(u_2,\dots,u_n)(u_1)$), hence $O_d(r^{n-2})$ points, each contributing $\le r$. Total $O_d(r^{n-1/2})$. [Standard; the constants are not made explicit.]
+
+**Theorem A.** Let $G\in F(u_1,\dots,u_n)^{\times}$ and $a\in(F^{\times})^{n}$. Then
+$$\frac{1}{(r-1)^{n}}\sum_{\mathbf u\in T(F)}\lambda\bigl(G(a_1u_1^{2},\dots,a_nu_n^{2})\bigr)=
+\begin{cases}\lambda(c)\prod_i\lambda(a_i)^{m_i}&\text{if }G\doteq c\,\mathbf u^{\mathbf m}H^{2},\\[2pt]
+\le C(G)\,r^{-1/2}\ \text{in absolute value}&\text{otherwise.}\end{cases}$$
+
+*Proof.* Case 1 is immediate on the open set $H\neq0$. For case 2 divide $G$ by its maximal factor $c\,\mathbf u^{\mathbf m}H^{2}$; what remains, $K$, is a product of pairwise distinct irreducible non-monomial factors and is not a square. The map $\phi_a:\mathbf u\mapsto a\odot\mathbf u^{2}$ is an étale isogeny of $T$, so $\mathrm{div}(K\circ\phi_a)=\phi_a^{*}\mathrm{div}(K)$ keeps every multiplicity; $K\circ\phi_a$ still has an odd-order zero or pole, so it is not a square. It is also not a monomial: a non-monomial $p$ with $p\circ\phi_a$ a monomial would have $p$ constant. Now apply Lemma 1 to $K\circ\phi_a$. $\square$
+
+**Corollary (what is visible).** Conditioning on all input sign vectors, $\lambda(G)$ is either a fixed function of them (case 1) or has mean $O(r^{-1/2})$ (case 2). Only *total parities of input signs along monomials* are ever visible. [F: max of $|\text{mean}|\sqrt r$ over eleven non-monomial test functions, $5\le r\le43$, is $4.36$; the three monomial ones match exactly.]
+
+**Corollary (homogeneity, exact zero).** If $G$ is homogeneous of odd degree and $F(\mathbf x)$ is scale-invariant, then $\mathbb E[F\,\lambda(G)]=0$ exactly: scale $\mathbf x$ by a nonsquare. For even degree the norm-form argument gives $0$ for nondegenerate forms. [F: exact zeros for three cubic forms and two sign-constancy events, $r\le23$.]
+
+## 3. Over $R$: the two samplers have the same Jacobi means **[P]**
+
+Now $N$ odd, $A$ a cyclic cubic étale algebra over $R=\mathbb Z/N$, $\sigma$ of order 3, $E=A[\sqrt D]$ (or $A$), $S_1(w)=w^{2}$, $S_2(w,z)=w^{2}z\sigma(z)$. Inputs uniform in $E^{\times}$, $A^{\times}$. A *fixed-degree statistic* is $J(G(X))$ for a rational function $G$ over $R$ in any published basis.
+
+**Lemma 2 (field algebras have no monomial case).** Let $F$ be a field, $\operatorname{char}F\neq2$, $L/F$ a field of degree $\ge3$, $T=\mathrm{Res}_{L/F}\mathbb G_m$, $\mathrm{sq}=[2]$. If $G\circ\mathrm{sq}\doteq c\,\mathbf w^{\mathbf m}H^{2}$ in some $F$-basis of $L$, then all $m_i$ are even and $G=c\cdot\mathrm{Nm}^{e}\cdot H_0^{2}$ on $T$.
+
+*Proof.* $\mathrm{sq}$ is étale, so $\mathrm{sq}^{*}\mathrm{div}(G)$ is reduced. Any prime divisor $Z$ of $\mathrm{div}(G)$ therefore has every component of $\mathrm{sq}^{-1}(Z)$ occurring once, and each must be a coordinate hyperplane $D_i$. Over $\bar F$, $L\otimes\bar F=\bar F^{d}$, the basis elements have *no zero coordinate* (embeddings of a field), so each $D_i$ is a hyperplane cut out by a linear form with all coefficients nonzero. If $D_i\subseteq\mathrm{sq}^{-1}(Z)$ then so are its $2^{d-1}$ sign-flip images $\epsilon\odot D_i$, and these are distinct. But $\mathrm{sq}^{-1}(Z)\subseteq\bigcup_iD_i$ has at most $d$ components and $2^{d-1}>d$. So there is no odd $Z$, $\mathrm{div}(G)$ is even, and the unit group of $F[T]$ is $F^{\times}\langle\mathrm{Nm}\rangle$. $\square$
+
+**Theorem B.** Let $N=pq$ with distinct odd primes, one split and one inert in $A$ (the mixed event of the sporadic theorem). Either some $\gcd(\cdot,N)$, with the value computed from $G$, $\sigma$ and the published table, is a proper divisor, or
+$$\bigl|\mathbb E_{S_1}J(G(X))-\mathbb E_{S_2}J(G(X))\bigr|\le 2C(G)^{2}N^{-1/2}.$$
+The same holds for every product $\prod_kJ(G_k(X))$. For two split primes the alternative is a gcd split *or* a public idempotent of $A$ over $R$; with such an idempotent $J$ of a split coordinate is a classical square test, the degenerate $(0,0)$ type already excluded in [[sporadic-frobenius-readouts-factor-semiprimes]].
+
+*Proof.* By CRT the two means are $\prod_r\nu^{(1)}_r$ and $\prod_r\nu^{(2)}_r$, $\nu^{(i)}_r=\mathbb E\,\lambda_r(G_r(S_i(\mathbf u_r)))$. Condition first on the zero pattern of the input coordinates (a box condition across primes); on each class Theorem A applies to the composite rational function $G\circ S_i$. So each $\nu^{(i)}_r$ is of one of three types: **A**, $|\nu|\le C r^{-1/2}$; **B**, monomial with an odd exponent, $\nu=0$; **C**, $G_r\circ S_i\doteq c_rH^{2}$ with $\nu=\lambda_r(c_r)$.
+
+Because $S_2(w,1)=S_1(w)$, a square class restricts to a square class and an odd monomial to an odd monomial. Hence (C under $S_1$, B under $S_2$) and (B under $S_1$, C under $S_2$) are impossible. If one sampler has an A or B prime while the other is not all C, the two products differ by at most $2\prod_r C r^{-1/2}\le 2C^{2}N^{-1/2}$, after primes $\le C(G)^{2}$ are removed by trial division (otherwise use $|\nu|\le1$ there and $Cr^{-1/2}<r^{-1/4}$ beyond). If $S_2$ is all C, then so is $S_1$, with the same constants: at a split prime by restriction to $z=1$, at an inert prime by Lemma 2 below. So only one case can give a gap.
+
+A gap therefore needs $S_1$ to be all C and $S_2$ to have a type A prime, which must be the split one. At an inert prime $E\otimes\mathbb F_r$ is a field, so Lemma 2 gives $G_r=c_r\mathrm{Nm}^{e}H^{2}$ for both samplers with the *same* $c_r$, using $\mathrm{Nm}(z\sigma z)=\mathrm{Nm}(z)^{2}$. At a split prime $E\otimes\mathbb F_r\cong\mathbb F_r^{6}$, write the unit monomial of $G_r$ in split coordinates as $\mathbf x^{\mathbf e}$. Under $S_2$ it becomes $\prod_k x_k^{e_k+e_{\sigma^{-1}k}}$. If all $e_k+e_{\sigma^{-1}k}$ are even the constant $c_r$ is again the same for both samplers. Otherwise put $K=G\cdot(G\circ\sigma)$. In the field case $K$ is a square; in the split case $K$ has the nontrivial character $\mathbf x^{\mathbf e+\sigma^{-1}\mathbf e}$ and is not a square. For $K=k_1/k_2$ with coprime polynomials, $K$ is a square in $F(T)$ exactly when $k_1k_2$ is a square polynomial. The set of square polynomials of bounded degree is closed, cut out by integer polynomials $\Delta_\alpha$ in the coefficients, valid in all large characteristics. So some $\Delta_\alpha(k_1k_2)$ vanishes modulo one prime of $N$ and not modulo the other. $\square$
+
+**Scope.** (i) Lemma 2 needs a field; it holds over $\mathbb Q$ for cyclotomic and Shanks cubics and over $\mathbb F_r$ at each inert prime. (ii) The $\Delta_\alpha$ exist by elimination [I]; no explicit list is written. (iii) Degrees must be fixed: $C(G)$ grows with degree.
+
+## 4. Consequences
+
+1. **All earlier obstructions are instances.** $\mathrm{Tr}(aX)$ is type A; $\mathrm{Nm}(X)$, $\det$, and the norm-root tag are type C under both samplers; the calibrated conic values are type A given the root's signs. [F: on $N=17\cdot7$ ($f=X^{3}-3X+1$, split at 17, inert at 7) all $1\,400\,832$ units satisfy $\mathrm{Nm}(z\sigma z)=\mathrm{Nm}(z)^{2}$, and $[W\!\cdot\!H:W]=4=4^{j}$.]
+2. **Jacobi gates are redundant.** An algorithm making $T$ readings $J(G_k)$, each a fixed-degree rational function of $X$ and public data, with arbitrary branching on ring values, has sampler gap at most $2^{T+1}\delta+2^{T}\gamma$, where $\delta$ is the bound of Theorem B and $\gamma$ is the largest gap of a ring-only $\{0,1\}$ statistic of $X$. (Expand the output bit over the $2^{T}$ reading branches and the Fourier characters of the readings; each term is Theorem B, or a square class, whose term is $J(c)$ times the probability of a ring-definable event.) So a classical statistic of this kind can be taken to use no Jacobi symbol at all.
+3. **For the sporadic hypothesis.** A statistic $C(N,d,D,P,X)$ built from ring operations and fixed-degree Jacobi readings has $\Delta(P)\le\mathrm{poly}\cdot N^{-1/2}$ on *every* presentation $P$, random or not, Shanks or two-conductor, unless a gcd splits $N$. "Sporadic gap on an inverse-polynomial fraction of random presentations" cannot come from this class. Note that the gap statistics $J(\text{split coordinate})$ that *would* work need a linear functional multiplicative modulo one prime; finding one is equivalent to splitting $N$ by the same gcd as in Theorem B.
+
+## 5. Escape routes, with the fastest killer test
+
+- **Growing degree (public-exponent powering).** Outside Theorem A. The fixed-point fraction of $u\mapsto u^{K}$, $K=K(N)$, is $(\gcd(K-1,r-1)/(r-1))^{3}$ at a split prime and $\gcd(K-1,q^{3}-1)/(q^{3}-1)$ at an inert one. A separating exponent needs a large common divisor of $K-1$ and $r^{f}-1$: exactly the $p^{f}-1$-smoothness condition of Pollard's $p-1$ method, which then splits $N$ by gcd without the probe. [F: for $N=119$ and eight public exponents the fractions lie in $[0.0002,0.125]$ and never separate: $K=N^{2}+N+1$ gives $0.125$ split versus $0.0175$ inert.] Killer test for any new exponent: compute both gcd fractions symbolically; if $\gcd(K-1,N^{3}-1)$ is not a multiple of $r-1$ it is dead.
+- **Ring-only statistics.** Left open by Theorem B ($\gamma$). By the sporadic reduction a gap here factors $N$, so this is the generic-ring question. [I] Generic-ring lower bounds for factoring (Aggarwal–Joux–Prakash–Santha) should apply to uniform-on-$W$ versus uniform-on-$WH$; not checked in the workspace.
+- **Inert-prime coordinate statistics.** The only single-reading statistic with a gap needs a hidden split coordinate. A random published coordinate has mean $O(1/s)$ at an inert prime. [F: max over sign patterns of the mean of the quadratic character of the first coordinate, given input signs: $w^{2}$ gives $0.333,0.200,0.333,0.091$ at $s=7,11,13,23$; $w^{2}z\sigma(z)$ gives $0.136,0.046$ at $s=7,11$.] This is the base case to rerun for any proposed new statistic.
+
+## 6. Verdict and pivot
+
+No positive classical replacement was found; the search is closed for fixed-degree Jacobi sampling identities, which is every identity the waves produced. The coherent square test of [[one-qubit-frobenius-subgroup-interference]] is exactly a non-rational operation, which is why it escapes. A classical statistic with the sporadic-gap property must be either a growing-degree powering gate (then it is a $p^{f}-1$ method and needs no probe) or a ring-only gap (generic-ring-hard). Recommended: stop searching for Jacobi readouts; if a classical route is still wanted, state it as a ring-only statistic and test it against the generic-ring model.
+
+## 7. What was run
+
+`python3 checks/cubic_phase_invention_dec08.py`: dichotomy (monomial exact, non-monomial $\le C/\sqrt r$ with $C\le4.36$ observed), exact homogeneity zeros, cubic algebra identities and index, inert-prime coordinate means, public-exponent fixed fractions. Expected final line: `PASS: dichotomy, scale-invariance zeros, cubic mask norm square, index 4^j, no public-exponent Frobenius mimic`.
+
+Not run: any check of Theorem B on a composite with an adversarial $G$; the $\Delta_\alpha$ were not instantiated.

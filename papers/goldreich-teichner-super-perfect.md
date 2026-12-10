@@ -1,0 +1,5 @@
+# Goldreich and Teichner: Super-Perfect Zero-Knowledge Proofs
+
+[Authors' paper](https://www.wisdom.weizmann.ac.il/~oded/VO/spzk.pdf); [ECCC revision 1, January 2016](https://eccc.weizmann.ac.il/report/2014/097/revision/1/download/). Definition 2.2 distinguishes a strict simulator allowed a failure symbol of probability at most half, with exact output conditional on success, from **super-perfect** simulation: strict time and the real distribution with no failure symbol. Section 1 explicitly distinguishes both from unbounded worst-case runtime with polynomial expectation. Completeness need not be perfect.
+
+Theorem 1 and Construction 3.1: if the failure probability depends only on the input and not on the verifier, a prover-side abort converts perfect ZK to super-perfect ZK, preserving soundness. [[strict-sequential-factorization-pzk]] uses this final step; the paper does not supply the all-input factor-bit protocol, sequential special-soundness path, or unique-witness assignment of its probability. No assertion of historical priority for the factor-bit result follows from this source.

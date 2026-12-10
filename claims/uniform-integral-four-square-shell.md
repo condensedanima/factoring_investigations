@@ -1,0 +1,31 @@
+---
+id: uniform-integral-four-square-shell
+title: Exact uniform four-square sampling at every unfactored norm
+kind: theorem
+status: proved
+quantifier: "every integer N >= 0; expected polynomial bit time in log(2+N)"
+assumes: []
+depends_on: [unfactored-index-hecke-sampler]
+superseded_by: null
+tags: [four-squares, Hurwitz-quaternions, Hecke, exact-sampling]
+---
+
+Given only $N$, sample exactly uniformly from **all ordered, signed** $(x_1,x_2,x_3,x_4)\in\mathbb Z^4$ with $\sum x_i^2=N$, in unconditional expected polynomial bit time. No factoring oracle, squarefree promise, primitivity condition, or representation count is needed. The $N=0$ shell is a singleton. This extends the [squarefree projective-line construction](../log/2026-12-08-composite-hecke-construction.md) to imprimitive representations. It computes a sample, not a Fourier coefficient or the cardinality of the shell.
+
+Write $N=2^e m$ with $m$ odd. Let $H$ be the Hurwitz order, whose four coordinates are all integers or all half odd integers. For $m>1$ set $R=\mathbb Z/m$. Given $x^2+y^2=-1$ in $R$, send $i,j$ respectively to
+\[
+ I=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\qquad J=\begin{pmatrix}x&y\\y&-x\end{pmatrix}.
+\]
+Then $H/mH\simeq M_2(R)$. Indeed $2$ is invertible, and $1,I,J,IJ$ have invertible diagonal trace-pairing Gram matrix $(2,-2,-2,-2)$, so are a basis over $R$. This includes prime-power and composite $m$.
+
+**Finding the splitting without knowing the primes.** Draw $u,v$ uniformly modulo $m$ until $t=u^2+v^2$ is a unit. Conditional on this event $t$ is uniform in $R^\times$: the norm $(R[i])^\times\to R^\times$ is onto. At each odd prime this follows from the split algebra or the cyclic finite-field norm; at each higher power lift one digit by the nonzero derivative $2u$ or $2v$ of a unit-norm solution. CRT here is a proof, not an algorithmic step. The unit fraction is at least $\prod_{p\mid m}(1-1/p)^2\ge(1+\log_2 m)^{-2}$ by ordering the distinct primes. Uniformly choose an integer $P\in[Y,2Y)$ with $P\equiv1\pmod4$ and $P\equiv-t\pmod m$, $Y=(4m)^2$. There are exactly $Y/(4m)$ choices in every class. Marginally this is uniform among integers in the band $1\bmod4$ coprime to $m$. A fraction $\gg1/\log Y$ are prime by the prime number theorem at modulus **four**, since all primes in the band exceed $m$. On failure restart with fresh $u,v$; finitely many small moduli can be handled directly. For prime $P$, find $c^2+d^2=P$ via a square root of $-1$ modulo the known prime and the Gaussian gcd/Cornacchia algorithm. The real and imaginary parts of $(c+di)/(u+vi)$ give the required solution modulo $m$. The distribution of this preliminary isomorphism is immaterial. Use certified primality; ordinary fixed-modulus prime counts are the only analytic input.
+
+**Rows instead of kernel lines.** Draw an index-$m$ sublattice $L\subset\mathbb Z^2$ by [[unfactored-index-hecke-sampler]]. Since $m\mathbb Z^2\subseteq L$, let $I_L\subseteq H$ consist of elements whose two matrix rows lie in $L/m\mathbb Z^2$. It is a left ideal of index $m^2$. Every left ideal of $M_2(R)$ consists of the matrices whose two rows belong to one row submodule: matrix units isolate or transfer one row at a time. Every norm-$m$ quaternion $\alpha$ generates a left ideal containing $mH$, since $\bar\alpha\alpha=m$. Its index is $m^2$ because right multiplication by $\alpha$ scales four-dimensional Euclidean volume by $m^2$. Its row submodule therefore lifts to an index-$m$ sublattice. This proves a bijection with **all** left ideals of norm $m$; it never assumes that the quotient is cyclic.
+
+The Hurwitz order is norm-Euclidean and its units are the 24 norm-one elements. Compute one generator, then multiply it on the left by a uniform unit, so the output is uniform on the whole Hurwitz shell. Explicitly, for an HNF with columns $(a,0),(b,d)$, lift matrices with just those first rows and zero second row. Together with $m$ these two lifts generate $I_L$ by the matrix-unit argument. Compute their successive greatest common right divisors. Rounding a quotient to the nearer of its nearest integral and nearest half-integral quaternion gives squared error at most $1/2$: the two squared errors sum to at most $4(1/2)^2=1$. Thus the norm drops by a factor at least two at each Euclidean step. All calculations have polynomial bit size. For $m=1$ choose a uniform unit directly.
+
+**The ramified prime.** Right multiplication by $1+i$ bijects the shell of norm $t$ onto the shell of norm $2t$. A half-integral Hurwitz element has odd norm (sum four odd squares modulo 8). For an integral element of even norm, the sum of its coordinates is even, so the four coordinates of its product with $(1-i)/2$ are either all integers or all half odd integers. This supplies the inverse. Multiply the odd-shell output by $(1+i)^e$. If $e>0$ all outputs are integral. If $e=0$, reject nonintegral outputs: exactly $8\sigma(m)$ of the $24\sigma(m)$ points are integral by [Jacobi’s four-square theorem](https://dlmf.nist.gov/27.13) and the rank-two HNF count. Independent restarts give the claimed law and expected bound.
+
+There is a stronger sampling interface: fix $X\ge1$, $L=\operatorname{bitlen}X$. For any $1\le N\le X$ start with a Bernoulli $m/X$, then use the rank-two **single proposal** in [[unfactored-index-hecke-sampler]] with this fixed $L$, a uniform unit, ramified multiplication and a single integrality test. Each individual integral point at every such $N$ has the **same raw mass** $1/(24LX)$. At $N=0$ a single Bernoulli of this probability gives the same interface. No hidden normalizer is required. This raw interface can be sparse for a given $N$, for example a large power of four: use the normalized algorithm above, not repeated common-scale proposals, when only that shell is desired.
+
+[Pollack–Treviño, §§3–4](https://www.pollack-math.net/finding4squares.pdf) prove efficient construction of a representation, not this exact output law. [Voight’s explanation of quaternion gcd collisions](https://mathoverflow.net/questions/337709/representing-a-number-as-a-sum-of-four-squares-and-factorization) explains why independent norm-$pq$ samples do not generally reveal a factor. No priority claim. [Runnable sampler and exhaustive small-shell comparisons](../checks/uniform_hecke_shell.py).

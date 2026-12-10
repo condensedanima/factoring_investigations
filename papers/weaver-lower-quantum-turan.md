@@ -1,0 +1,5 @@
+# Weaver: the lower quantum Turán number
+
+Nik Weaver, *The “quantum” Turán problem for operator systems*, Pacific J. Math. 301 (2019), 335–349. [Journal](https://doi.org/10.2140/pjm.2019.301.335) · [arXiv](https://arxiv.org/abs/1802.07394) · [primary PDF](weaver-lower-quantum-turan.pdf).
+
+$T^\downarrow(n,k)$ is the minimum complex dimension of a unital adjoint-closed subspace of $M_n(\mathbb C)$ with no rank-$(k+1)$ scalar compression. Theorem 2.10 guarantees a rank-$k$ anticlique if $(k-1)d+1\le\lceil n/(d-1)\rceil$ for an operator system of dimension $d>1$. Theorem 2.11 bounds $T^\downarrow(n,k)$ from below by $\sqrt{n/k}$ and from above by $\lceil n/k\rceil$ (with a more precise lower bound in the accompanying text). Immediately after it Weaver conjectures equality with the upper bound. He isolates $T^\downarrow(4,1)=4$ as the first nontrivial case. The matrix-algebra conventions matter: $k=1$ in the Turán number asks for **two** orthogonal codewords. See [[rank-two-quantum-turan]] for the rank-two case in arbitrary dimension.

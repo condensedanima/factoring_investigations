@@ -1,0 +1,5 @@
+# Quertier: effective Hasse principle for the intersection of two quadrics
+
+[arXiv:1602.05041v1](https://arxiv.org/abs/1602.05041) · [PDF](quertier-two-quadrics.pdf), SHA-256 `ba00b5b4881ed898bfe26b1c5bd7fb2d6204a09dc40700c7e2f76b44e54bd9af`.
+
+Algorithm 17 and Theorem 10 give an explicit construction for a smooth pair over $\mathbb Q$ in $n\ge13$ variables, assuming a nonempty real intersection. Algorithms 12, 15 and 16 supply real and rational vectors of controlled sign, then Algorithm 8 splits hyperbolic planes. The final indefinite five-variable form is the other quadratic form restricted to a totally isotropic space of the first. This is a rational-point algorithm, not a published polynomial-bit-time bound, and it does not cover smooth 9-variable pairs. To claim polynomial bit time one must control heights, real approximations, the number of trials and the algorithm for the final rational quadratic form.

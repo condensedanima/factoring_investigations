@@ -1,0 +1,7 @@
+# Scope of the adversarial check of the strict simulator
+
+`SpineAdversary` checked [[strict-sequential-factorization-pzk]] from a fixed verifier tape and auxiliary input. Before encountering a binary certificate node with two valid responses, every fully passing path must follow a unique child. If this persists for all $K$ levels, the unique factor word contributes the correct $2^{-K}$ live mass. After the independent failure draw, rejection at level $j$ has mass $(1-2^{-K})2^{-j}$, and the passing path has mass $(1-2^{-K})2^{-K}$. These are complete prefixes with their verifier states, not just accept/reject counts.
+
+At each passing prefix one guessed response retains half of every real continuation, including selective aborts or reveals that depend on the commitment. The bounded trials therefore give a second prefix-independent multiplier $1-2^{-L}$. Dummy rounds keep these same multipliers after termination. For each fixed tape the resulting GO subdistribution is $q$ times the real one, so the STOP substitution on the remaining mass is exact even when the verifier behaves differently after GO and STOP. The check also covered sequential witness indistinguishability against an adaptive main prover and the polynomial lookahead bound off yes.
+
+Verdict: no defect found in this simulation argument given the declared exact encoding and honest-setup properties. The check did **not** independently audit all the arithmetic proving those properties. The complete theorem remains at `proved`.

@@ -1,0 +1,17 @@
+# A prescribed cyclotomic unit with opposite signs on every Blum semiprime
+
+Let $N=pq$ for distinct $p,q\equiv3\pmod4$, $\chi(a)=(a/N)$ and $\zeta=e^{2\pi i/N}$. The two real quadratic periods used here are **products**, not quadratic Gauss sums:
+\[
+ U_\pm=\prod_{1\le a<N,\ \chi(a)=\pm1}(1-\zeta^a).
+\]
+Both are positive by pairing $a,-a$. They are conjugate in the quadratic subfield $\mathbb Q(\sqrt N)$ (quadratic Gauss sum, $N\equiv1\bmod4$), and $U_+U_-=\Phi_N(1)=1$. Put $A=U_++U_-\in\mathbb Z$. This is the trace $A_N(1)$ of the classical Gauss–Dirichlet factors in [Brent, §§2.2, 3.1, 4](https://maths-people.anu.edu.au/~brent/pd/rpb135.pdf). Computing all their coefficients by the cited quadratic-arithmetic-operation algorithm is not polynomial in $\log N$.
+
+**Local calculation.** Reduce at any prime of $\mathbb Q(\zeta)$ over $p$. The image of $\zeta$ has order $q$: its $p$-part dies, and its primitive $q$-part stays primitive since $\Phi_q(1)=q$ is prime to $p$. Above every nonzero residue $b\bmod q$ exactly $(p-1)/2$ lifts $a$ have either specified Jacobi sign. Consequently either product reduces to
+\[
+ \left[\prod_{b=1}^{q-1}(1-\bar\zeta^b)\right]^{(p-1)/2}=q^{(p-1)/2}=(q/p)\pmod p.
+\]
+At $q$ the residue is $(p/q)$. Quadratic reciprocity makes the signs opposite. Thus $\gcd(A-2,N)$ is always a proper divisor. Unlike an arbitrary Pell unit this public description fixes the useful sign for **every** input in the stated class. It is a length-$\Theta(\varphi(N))$ product, not a polynomial-time factoring algorithm. Knowing only that $A^2=4\bmod N$ or multiplying the conjugates loses the sign. Nothing in this calculation requires a short regulator.
+
+**Real position rather than huge digits.** The positive real coordinate obeys $\log U_+=-\sqrt N\,L(1,\chi)/2$. Indeed subtract the two log-products, expand $\log|1-re^{2\pi i a/N}|=-\sum_{m\ge1}r^m\cos(2\pi ma/N)/m$ for $0<r<1$, and use the positive quadratic Gauss sum $\sqrt N$. Let $r\uparrow1$; $\chi$ is nonprincipal so its Dirichlet series converges at 1. Add the identity $\log U_++\log U_-=0$. This identifies a specific distance in the [real quadratic infrastructure](../papers/hallgren-pell.md), not an estimate of that distance. An interval of polynomial width about the correct distance would be more useful than a long decimal expansion of the unit; an inverse-polynomial *relative* estimate of $L(1,\chi)$ does not in general give that width after the factor $\sqrt N$. The [exact bounded-height norm catalog](../claims/bounded-tilt-ideal-norm-catalog.md) by itself enumerates about zero, not an arbitrary exponentially distant center. The integral Pell order can be used by cubing the unit: at the conductor 2 the unit group of $\mathcal O_K/2\mathcal O_K$ has order 1 or 3 since $N$ is odd and $1\bmod4$. Thus $U_+^3\in\mathbb Z[\sqrt N]$ and still has the mixed sign. A proof of how to compute the trace residue, or how to jump to a sufficiently accurate center from $N$ in polynomial time, is not supplied here.
+
+[Exact control](../checks/mixed_twist_pell.py): Newton's identities in the integral quadratic basis give the two conjugate factors' trace without any real rounding. The [public small multiplier lemma](../claims/short-twists-force-mixed-pell.md) extends the fundamental-unit sign guarantee beyond Blum inputs; it does not assert that the composite-conductor cyclotomic product itself stays mixed after an auxiliary prime is introduced.

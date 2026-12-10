@@ -1,0 +1,1411 @@
+{
+  "python": "3.14.8",
+  "held_count_order": [
+    "neither",
+    "both",
+    "correct_only",
+    "wrong_only"
+  ],
+  "parity_order": [
+    "even",
+    "odd"
+  ],
+  "interval_convention": "[start,end)",
+  "toy": {
+    "p": 311,
+    "q": 419,
+    "N": 130309,
+    "g": 3,
+    "i": 1,
+    "h": 9,
+    "order": 32395,
+    "n": 17,
+    "m": 306,
+    "D": 46971,
+    "L": 15657,
+    "T": 32395,
+    "rank_anchors": [
+      1,
+      2
+    ],
+    "homogeneous_orbit_ranks": [
+      32395,
+      32395
+    ],
+    "unit_anchors": 129580,
+    "nonunit_anchors": 729,
+    "held_interval": [
+      31314,
+      32395
+    ],
+    "held_per_unit_anchor": [
+      [
+        541,
+        0,
+        0,
+        0
+      ],
+      [
+        540,
+        0,
+        0,
+        0
+      ]
+    ],
+    "numpy": "2.5.4",
+    "sage": "10.10",
+    "m4ri": "20260122"
+  },
+  "scale": {
+    "p": 549755815199,
+    "q": 1030792152539,
+    "N": 566683980119809902640261,
+    "n": 79,
+    "S": 549755813888,
+    "B": 67108864,
+    "U": 33554432,
+    "T": 34359738368,
+    "i": 1,
+    "eta": "1/79",
+    "full_L": 6658120,
+    "shifts": [
+      0,
+      1,
+      32,
+      302231454903657293676544
+    ],
+    "bit_indices": [
+      0,
+      26,
+      52,
+      78
+    ],
+    "m": 16,
+    "D": 136,
+    "training": [
+      45,
+      136,
+      152
+    ],
+    "held_interval": [
+      13316240,
+      34359738368
+    ],
+    "even_odd_pairs": 256,
+    "seed": 20261204,
+    "trials": [
+      {
+        "g": 246535676460567190814052,
+        "h": 501329733625391231997614,
+        "order": 141670995029557338668131,
+        "anchor": 1,
+        "jacobi_control": false,
+        "permutation_seed": 20261304,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                255,
+                0,
+                1,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 1
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              135,
+              134
+            ],
+            "held": [
+              [
+                104,
+                36,
+                83,
+                33
+              ],
+              [
+                102,
+                32,
+                36,
+                86
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              134
+            ],
+            "held": [
+              [
+                140,
+                21,
+                48,
+                47
+              ],
+              [
+                164,
+                15,
+                39,
+                38
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 2
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 246535676460567190814052,
+        "h": 501329733625391231997614,
+        "order": 141670995029557338668131,
+        "anchor": 342683618287602429105080,
+        "jacobi_control": false,
+        "permutation_seed": 20261305,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              135
+            ],
+            "held": [
+              [
+                93,
+                37,
+                26,
+                100
+              ],
+              [
+                105,
+                37,
+                80,
+                34
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 0
+            },
+            "signed_sum": -28
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                255,
+                0,
+                0,
+                1
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": -1
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              135,
+              134
+            ],
+            "held": [
+              [
+                87,
+                26,
+                105,
+                38
+              ],
+              [
+                97,
+                36,
+                25,
+                98
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 1
+            },
+            "signed_sum": -6
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 11455846777281772821011,
+        "h": 509800380997811503125315,
+        "order": 141670995029557338668131,
+        "anchor": 1,
+        "jacobi_control": false,
+        "permutation_seed": 20261404,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                254,
+                0,
+                2,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 0
+            },
+            "signed_sum": 2
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              133,
+              133
+            ],
+            "held": [
+              [
+                198,
+                4,
+                27,
+                27
+              ],
+              [
+                197,
+                3,
+                33,
+                23
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 0
+            },
+            "signed_sum": 10
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                255,
+                0,
+                0,
+                1
+              ],
+              [
+                255,
+                0,
+                1,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              135,
+              135
+            ],
+            "held": [
+              [
+                65,
+                69,
+                58,
+                64
+              ],
+              [
+                58,
+                71,
+                65,
+                62
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": -3
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 3,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 11455846777281772821011,
+        "h": 509800380997811503125315,
+        "order": 141670995029557338668131,
+        "anchor": 316898571886475582242278,
+        "jacobi_control": false,
+        "permutation_seed": 20261405,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                255,
+                0,
+                0,
+                1
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": -1
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              135
+            ],
+            "held": [
+              [
+                96,
+                39,
+                30,
+                91
+              ],
+              [
+                95,
+                28,
+                100,
+                33
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 2
+            },
+            "signed_sum": 6
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 2
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              135
+            ],
+            "held": [
+              [
+                82,
+                35,
+                44,
+                95
+              ],
+              [
+                91,
+                34,
+                102,
+                29
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 2
+            },
+            "signed_sum": 22
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 2
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 237812113597339152577274,
+        "h": 306950048821805577746022,
+        "order": 141670995029557338668131,
+        "anchor": 1,
+        "jacobi_control": false,
+        "permutation_seed": 20261504,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                255,
+                0,
+                0,
+                1
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": -1
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              135
+            ],
+            "held": [
+              [
+                104,
+                38,
+                30,
+                84
+              ],
+              [
+                99,
+                31,
+                93,
+                33
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 6
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                255,
+                0,
+                0,
+                1
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": -1
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              133,
+              134
+            ],
+            "held": [
+              [
+                161,
+                8,
+                30,
+                57
+              ],
+              [
+                163,
+                8,
+                53,
+                32
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 1
+            },
+            "signed_sum": -6
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 237812113597339152577274,
+        "h": 306950048821805577746022,
+        "order": 141670995029557338668131,
+        "anchor": 336207075913269649097182,
+        "jacobi_control": false,
+        "permutation_seed": 20261505,
+        "rows": [
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              135,
+              134
+            ],
+            "held": [
+              [
+                98,
+                35,
+                90,
+                33
+              ],
+              [
+                94,
+                41,
+                28,
+                93
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": -8
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 2
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              134
+            ],
+            "held": [
+              [
+                136,
+                17,
+                50,
+                53
+              ],
+              [
+                143,
+                19,
+                51,
+                43
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": 5
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          }
+        ]
+      },
+      {
+        "g": 2,
+        "h": 2,
+        "order": 283341990059114677336262,
+        "anchor": 1,
+        "jacobi_control": true,
+        "permutation_seed": 20261604,
+        "rows": [
+          {
+            "mode": "Jacobi_only",
+            "L": 1,
+            "affine_ranks": [
+              0,
+              0
+            ],
+            "held": [
+              [
+                0,
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 512,
+              "wrong": 0
+            },
+            "signed_sum": 512
+          },
+          {
+            "mode": "arithmetic",
+            "L": 45,
+            "affine_ranks": [
+              42,
+              43
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic_plus_Jacobi",
+            "L": 45,
+            "affine_ranks": [
+              42,
+              43
+            ],
+            "held": [
+              [
+                256,
+                0,
+                0,
+                0
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic",
+            "L": 136,
+            "affine_ranks": [
+              133,
+              134
+            ],
+            "held": [
+              [
+                177,
+                6,
+                28,
+                45
+              ],
+              [
+                166,
+                9,
+                55,
+                26
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 12
+          },
+          {
+            "mode": "arithmetic_plus_Jacobi",
+            "L": 136,
+            "affine_ranks": [
+              133,
+              134
+            ],
+            "held": [
+              [
+                222,
+                0,
+                34,
+                0
+              ],
+              [
+                192,
+                0,
+                64,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 98
+          },
+          {
+            "mode": "arithmetic",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 0
+          },
+          {
+            "mode": "arithmetic_plus_Jacobi",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 1,
+              "wrong": 0
+            },
+            "signed_sum": 512
+          },
+          {
+            "mode": "shuffle",
+            "L": 45,
+            "affine_ranks": [
+              44,
+              44
+            ],
+            "held": [
+              [
+                255,
+                0,
+                0,
+                1
+              ],
+              [
+                256,
+                0,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 0,
+              "wrong": 1
+            },
+            "signed_sum": -1
+          },
+          {
+            "mode": "shuffle",
+            "L": 136,
+            "affine_ranks": [
+              134,
+              135
+            ],
+            "held": [
+              [
+                97,
+                29,
+                39,
+                91
+              ],
+              [
+                102,
+                28,
+                97,
+                29
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 16
+          },
+          {
+            "mode": "shuffle",
+            "L": 152,
+            "affine_ranks": [
+              136,
+              136
+            ],
+            "held": [
+              [
+                0,
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0,
+                0
+              ]
+            ],
+            "identical_training_feature": {
+              "correct": 2,
+              "wrong": 1
+            },
+            "signed_sum": 0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+# Peter Bruin: Computing coefficients of modular forms
+
+[Author's paper](https://pub.math.leidenuniv.nl/~bruinpj/coefficients.pdf) · [local PDF](bruin-coefficients.pdf) · [published version](https://doi.org/10.5802/pmb.a-133).
+
+The relevant statement is **Theorem 6.3**, not a black-box polynomial bound in the binary length of a quadratic form. For fixed $n_0$, rank $k$ even, squarefree $n_1$ coprime to $n_0$, level $n=n_0n_1$, it takes the representation numbers $r_L(i)$ up to $(k/2)d(\Gamma_1(n))$ and an index $M$ in factored form. Its time bound is polynomial in $k,n_1,\log M$ under the Riemann hypothesis for number-field zeta functions. Remark 6.4 explicitly distinguishes the initial coefficients from a Gram matrix. Theorem 1.1 specifies the analogous coefficient encoding for a normalized eigenform.
+
+For [[theta-mod-eight-order-bit]] the lattice of norm form $x^2+xy+(N+1)y^2/4$ has Gram matrix $G=\bigl(\begin{smallmatrix}2&1\\1&(N+1)/2\end{smallmatrix}\bigr)$ and level $N$: the off-diagonal entry of $G^{-1}$ is $-1/N$, and $NG^{-1}$ is integral with even diagonal for $N\equiv3\bmod4$. Thus the varying squarefree part of the level is not small. Moreover $M=\ell^{2m}$ is provided by **binary $m$**, whereas $\log M=2m\log\ell$. Even granting Bruin's analytic hypothesis, neither dependence establishes polynomial time in $\log N+\log m$. Working modulo 8 avoids a large output; it does not eliminate either input cost from Theorem 6.3.
+
+[Bach–Charles, §2](https://arxiv.org/abs/0708.1192) is a different direction: it uses coefficients at an unfactored semiprime index and its square for a fixed, normalized, non-CM eigenform of even weight. Here the prime in the index is known; the discriminant and the compressed exponent vary.

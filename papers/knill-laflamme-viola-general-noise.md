@@ -1,0 +1,5 @@
+# Knill, Laflamme and Viola: Theory of Quantum Error Correction for General Noise
+
+[Primary paper](https://arxiv.org/abs/quant-ph/9908066) · [PDF](knill-laflamme-viola-general-noise.pdf).
+
+In the paragraph *Existence of Large Codes*, Theorem 3 constructs a classical code of size at least $\lceil N/D\rceil$ for a $D$-dimensional self-adjoint error-detection space containing the identity on $\mathbb C^N$: the compressed matrices are diagonal, not necessarily scalar. Theorem 4 groups these vectors by Tverberg to obtain a quantum code, requiring $(D+1)r-D\le\lceil N/D\rceil$ for the guarantee of rank $r$. Its general worst-case scaling is $N/D^2$. This does not give the all-ranks $N/D$ *quantum* guarantee of [[all-ranks-quantum-turan]]. For correction of a Kraus family one must take the span of its pairwise adjoint products, not just the Kraus span (Theorem 1, proof).

@@ -1,0 +1,34 @@
+---
+id: polynomial-exact-round-sections
+title: Polynomial ambient dimension for exact round restrictions of real polynomials of every fixed degree
+kind: theorem
+status: proved
+quantifier: "every fixed degree D; uniformly in the requested subspace dimension k, the number t of polynomials, their real coefficients, and the ambient dimension"
+assumes: []
+depends_on: []
+superseded_by: null
+tags: [exact-polynomial-dvoretzky, gromov-milman, colorful-caratheodory, scalar-compression, real-algebraic-geometry]
+---
+
+Write $Q(x)=\sum_i x_i^2$. For each fixed $D$ there is a polynomial $P_D(k,t)$ such that every list of $t$ homogeneous real polynomials of degrees at most $D$ on $\mathbb R^n$, $n\ge P_D(k,t)$, has a common $k$-dimensional **linear** subspace on which each odd-degree member is identically zero and each even-degree member $f$ is exactly $c_f Q^{\deg(f)/2}$. This includes whole subspaces for arbitrary quartics, not just equality at finitely many frame vectors. The Euclidean form here is the given one. For nonhomogeneous polynomials apply the statement to all homogeneous parts. The degree of the ambient-dimension polynomial may grow with $D$; no sharp $k^D$ bound, polynomial-time algorithm in $k$, or divisor of a modular input is claimed.
+
+[Dol’nikov–Karasev, Theorem 1 and the remarks in §§1, 8–9](../papers/dolnikov-karasev-exact-roundness.pdf) prove the even-degree existence theorem (the Gromov–Milman conjecture). Their quartic argument uses enough dimensions for an auxiliary 2-group symmetry, with no known bound from their argument. Their Theorem 5 gives the odd-degree case with a polynomial bound. Here the different quartics left on different blocks do *not* need to coincide: one rotation per block is chosen by colorful Carathéodory, and the mixed terms can be kept rather than made zero.
+
+**Induction.** It is enough to prove a simultaneous bound for all homogeneous degrees up to $D$. Take $P_0(k,t)=k$ and $P_1(k,t)=k+t$ by the common kernel. Enlarge all bounds monotonically. For $D\ge2$ and $k,t\ge1$ set
+\[
+ K=P_{D-2}(k,(D+1)t),\quad h=\binom{K+D-1}{D},\quad L=th+1,\quad W=KL,
+ \quad T=t(D+1)\binom{W+D}{D}.
+\]
+One sufficient bound is $P_D(k,t)=W+P_{D-1}(K,T)$. It is bounded by a polynomial of $k,t$ for fixed $D$, by composition. In particular there is no iteration of $P_{D-1}$ to depth $L$: each block consumes only its own $K$ dimensions, not its entire search space.
+
+Choose $L$ mutually perpendicular $K$-planes $U_i$ one at a time. Given $V=U_1\oplus\cdots\oplus U_{i-1}$, take coordinates $z$ in $V$ and write each $f(z+u)$, $u\in V^\perp$, as a polynomial in $z$. A coefficient indexed by $z^\alpha$ is a homogeneous polynomial of degree $\deg f-|\alpha|$ in $u$. For every coefficient of positive degree **less than $D$** in $u$ impose the induction hypothesis: on $U_i$ it vanishes for odd degree and is a scalar multiple of $Q(u)^j$ for degree $2j$. This includes the pure $u$ term if $\deg f<D$; leave the pure degree-$D$ term unrestricted. The number of coefficient forms is at most $T$ (the number of $z$ monomials of degree at most $D$ is $\binom{\dim V+D}{D}$). The complement has dimension at least $P_{D-1}(K,T)$ when used. Degree-zero coefficients in $u$ belong to the old space and require no condition.
+
+Identify each $U_i$ isometrically with $\mathbb R^K$ by $J_i$. For any positive degree $e$, write $H_e$ for homogeneous degree-$e$ polynomials on $\mathbb R^K$, and use the vector-space quotient $H_e/QH_{e-2}$, with $H_j=0$ for negative $j$. A rotation average in $H_e$ is radial: $O(K)$ acts transitively on the unit sphere, so an invariant homogeneous polynomial is zero for odd $e$ and proportional to $Q^{e/2}$ for even $e$. In particular for $D\ge2$ the class of the Haar average is zero in $H_D/QH_{D-2}$.
+
+For block $i$ take the orbit, under precomposition by $O(K)$, of the tuple of pure degree-$D$ restrictions $f(J_i x)$ in the direct sum of these quotients (one component per degree-$D$ input). Zero lies in its convex hull, since the orbit is compact and its average is zero; the ambient dimension $b$ is at most $th$. By the colorful Carathéodory theorem, among $b+1$ of the blocks there are $R_i\in O(K)$ and weights $w_i\ge0$, $\sum w_i=1$, with weighted tuple sum zero. Discard unused blocks (equivalently weight zero). This uses different orbits as colors; ordinary Carathéodory on their union would not permit using each physical block just once. For reference the colorful statement has an elementary proof: choose a simplex with one point per color minimizing its distance to the origin. If its nearest point $v$ is nonzero, it is a convex combination of at most $b$ vertices in the supporting hyperplane $\langle v,y\rangle=\|v\|^2$ (also when the simplex is deficient). The unused color contains some $y$ with $\langle v,y\rangle\le0$. Replacing its vertex by $y$ keeps $v$ available and allows a small step toward $y$ of strictly smaller norm, a contradiction. Compactness supplies the minimizing simplex.
+
+Define the linear injection $Jx=\sum_i w_i^{1/D}J_iR_i x$. By perpendicularity, $Q(Jx)=(\sum_i w_i^{2/D})Q(x)$ with a strictly positive factor. For each form $f$, expand $f(Jx)$ by adding the blocks in order. In a mixed term take the *last* block that occurs with positive degree. Its coefficient, with respect to the old variables, was made zero for odd last-block degree or a multiple of $Q(u)$ for positive even last-block degree. After substituting $u=w_i^{1/D}J_iR_i x$, every such mixed term is therefore a multiple of $Q(x)$. The same is true of pure lower-degree terms when their degree is at least two, and pure linear terms vanish. For degree $D$ the pure terms sum modulo $Q$ to exactly the colorful combination, by $D$-homogeneity. Consequently for every input of degree $e\ge2$ there is a degree-$(e-2)$ homogeneous polynomial $g_f$ with $f(Jx)=Q(x)g_f(x)$; all degree-one inputs vanish. The case $e=0$ is automatic. This is divisibility in the real polynomial ring, not just an identity at a set of sample directions.
+
+Apply the degree-$D-2$ induction hypothesis to these at most $t$ polynomials in $K$ variables. On the resulting $k$-plane each $g_f$ is zero in odd degree or a multiple of the appropriate power of $Q$ in even degree. Multiplying by $Q$ and using that $J$ is a similarity proves the assertion. Degree zero, all zero forms, and zero colorful weights cause no exception.
+
+The existence bound is effective: evaluate the integer recursion (or use polynomial majorants) and on rational coefficients solve the frame and coefficient identities by real-algebraic sampling. No efficient bit complexity for growing $k,D$ follows from that observation. The argument passes from the quadratic scalar-restriction question underlying [[all-ranks-quantum-turan]] to higher degrees; it does not use the quantum Turán bound as a lemma.

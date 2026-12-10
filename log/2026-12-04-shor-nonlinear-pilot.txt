@@ -1,0 +1,7 @@
+Python 3.14.8 NumPy 2.5.4
+23*47, a=2, odd order=253, clock=3: best excess=0.00938 (k=9), random-word control=0.01029
+47*59, a=2, odd order=667, clock=1: best excess=0.01155 (k=11), random-word control=0.03365
+83*107, a=2, odd order=2173, clock=1: best excess=0.03132 (k=6), random-word control=0.01416
+167*179, a=2, odd order=7387, clock=3: best excess=0.00025 (k=27), random-word control=0.00018
+359*383, a=2, odd order=34189, clock=1: best excess=0.00504 (k=35), random-word control=0.00311
+ALL PASS

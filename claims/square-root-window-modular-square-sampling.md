@@ -1,0 +1,45 @@
+---
+id: square-root-window-modular-square-sampling
+title: Sampling the rooted modular squares in the square-root window in total variation
+kind: theorem
+status: audited
+quantifier: "every product of two distinct odd primes, balanced or not; every prescribed unit square t; every fixed J > 0"
+assumes: []
+depends_on: [prescribed-square-prime-pair-compression, factored-ideal-class-smoothing, prime-multiplier-splitting-bias]
+superseded_by: null
+tags: [small-modular-squares, factoring, randomized-algorithms, genus-theory]
+---
+
+Write $n=\lceil\log_2(3N)\rceil$, $H=\lfloor\sqrt N\rfloor$. Given only $N=pq$ and a unit square $t\bmod N$ (not its root), there is an unconditional expected-$\mathrm{poly}(n)$ classical algorithm sampling valid pairs in
+
+$$\Omega_t=\{(a,w):1\le a\le H,\ a\text{ odd},\ (a,N)=1,\ 0\le w<N,\ w^2\equiv ta\pmod N\}.$$
+
+Its total variation distance from uniform is $O_J((\log n)^{-J})$ for every fixed $J>0$ as $N\to\infty$. Conditional on its label $a$, the root is **exactly** uniform on the four possibilities. The unconditional construction below uses $K=n^{12}$ regardless of $J$. With quadratic Dirichlet GRH, the same algorithm with $K=n^{2J+12}$ gives $O_J(n^{-J})$ distance. Neither assertion promises pointwise relative accuracy on rare labels. No balance condition on $p,q$ and no Hecke GRH are imposed.
+
+**1. Prepare an oriented ideal with a hidden mask.** Let $S$ be as in [[prime-multiplier-splitting-bias]]. If it is empty use trial division and the exact sampler described below; this can occur only for bounded $N$. Otherwise choose $k\in S$ with probability proportional to $\lfloor N\sqrt k\rfloor$ (relative rounding error $O(1/N)$). The exclusions use only $\gcd(k,N)$. Then $D=-kN\equiv1\pmod4$ is an odd fundamental discriminant with exactly three prime discriminants. Use the maximal order $\mathcal O=\mathbb Z[(1+\sqrt D)/2]$.
+
+Here is a capped preparation for this $k$. As in [[prescribed-square-prime-pair-compression]], choose independent uniform units $s,v\bmod N$, form $b_1=s,b_2=tv^2/s$. For each residue independently choose a uniform lift to $[Y,2Y)$ with $Y=N^4$; there are exactly $Y/N$ choices. Require distinct primes $P_1,P_2$ splitting in $D$. Choose a prime ideal over each by a square root of $D$ modulo $P_i$ and multiply to obtain $I$, of norm $M=P_1P_2\equiv tv^2\pmod N$. By [Gauss genus theory, Bosma–Stevenhagen §3](../papers/bosma-stevenhagen.pdf), $\mathrm{Cl}(D)/\mathrm{Cl}(D)^2$ has order four, and its two independent characters on ideals prime to $D$ are the Legendre symbols of the norm at $p,q$. Hence $[I]$ is in the principal genus. No genus character at an unknown divisor is evaluated by the algorithm.
+
+Except for $O(1)$ possible $k$, at least $1/4$ of the rational primes in $[Y,2Y)$ split in $D$. To see this, put the uniform probability measure on these primes. The functions $f_k(P)=(k/P)$ have norm one, and for $k\ne k'$ their inner products are $O_B((\log Y)^{-B})$ for every fixed $B$, by Siegel–Walfisz at modulus $4kk'\le16K^2$, a fixed power of $\log Y$. They are quadratic characters of $P$ by reciprocity. Thus the Gram matrix has operator norm at most $1+o(1)$ by the row-sum bound. Bessel's inequality in this form gives $\sum_k|\langle f_k,(-N/\cdot)\rangle|^2\le1+o(1)$. A split proportion below $1/4$ requires correlation of absolute value greater than $1/2$. This bounds the number of exceptional $k$ without finding them.
+
+For every other $k$, the **unconditional marginal** of either lift is uniform on the $Y\varphi(N)/N$ integers of $[Y,2Y)$ coprime to $N$. All primes in that interval are coprime to $N$. Thus the split proportion just proved and the ordinary prime number theorem give marginal success $\gg1/n$. This asserts nothing about prime density in any individual class modulo $N$. If $g_C$ denotes the conditional success probability given the shared random square coset $C$, simultaneous success before removing repeats is $\mathbb E g_C^2\ge(\mathbb E g_C)^2\gg1/n^2$; repeats cost at most $N/Y$. Try $n^4$ times, restarting the whole proposal if all fail. The preparation probability $e_k$ is $1-O(\exp(-c n^2))$ except on those $O(1)$ multipliers, where $0\le e_k\le1$ suffices. The mask remains uniform on the roots of $M/t$ conditional on the primes; signs, stopping and ideal computations do not inspect which root it is.
+
+**2. Randomize the class and retain small leading coefficients.** Do **one** raw proposal of [[factored-ideal-class-smoothing]] with $Z$ the least power of two at least $|2KN|^4$. Restart the whole trial on rejection. For an accepted ideal $J$ of norm $j$ prime to $N$, compute a shortest nonzero element $\alpha$ of $I J^2$ for the norm by exact binary Gauss reduction, starting from its canonical HNF basis with a deterministic tie rule independent of $v$. Put
+
+$$a=\operatorname{Norm}(\alpha)/(Mj^2),\qquad w=\operatorname{ev}_N(\alpha)/(vj)\pmod N,$$
+
+where $\operatorname{ev}_N(x+y(1+\sqrt D)/2)=x+y/2\pmod N$. Evaluation agrees with conjugation because $D=0\bmod N$. The quotient $a$ is the minimum of the primitive norm form of the ideal, and $w^2=ta\bmod N$. Reject unless $a\le H$ and $(a,2kN)=1$. The retained $w$ is exactly uniform over the four roots by the mask bijection. The ideal and norm calculations have $O(\log Z+\log Y)$-bit coordinates up to polynomial factors; the known split primes can be oriented by ordinary randomized prime-modulus square roots. No factorization of an unspecified integer is used.
+
+For an odd unit $a\le H$ coprime to $k$, a reduced form of discriminant $D$ with first coefficient $a$ is $[a,b,(b^2-D)/(4a)]$, with $b$ odd in a centered interval modulo $2a$ and $b^2\equiv D\pmod{4a}$. Centering picks the usual positive endpoint in the tie. Since $k>4$, $|D|>4a^2$ and the last coefficient is strictly greater than $a$. Reduced-form uniqueness counts these classes without repetition; for $a=1$ there is one. Their number is $R_k(a)$ by CRT and Hensel lifting at each odd prime dividing $a$. Their genus is principal precisely when $(a/p)=(a/q)=1$, since the form represents $a$ coprime to $D$. This condition is equivalent to $a$ occurring in $\Omega_t$, independently of $k$. If $k\mid a$ we rejected, agreeing with $R_k(a)=0$.
+
+**3. Normalize across fields.** Write $\mathcal A$ for the set of labels in $\Omega_t$. The raw ideal proposal gives *each* principal-genus class four preimages of equal mass to uniform relative error $O(\sqrt{2KN/Z})$. This holds for every prepared $I$, even adversarially chosen within that genus. The common mass per class is proportional to $1/\sqrt{kN}$. It cancels the $\sqrt k$ in the initial choice of multiplier. More explicitly, up to a uniform multiplicative $1+O(1/N+\sqrt{2KN/Z})$, the unnormalized probability assigned to $a\in\mathcal A$ is
+
+$$ C_N\,s^{-1}\sum_{k\in S}e_k R_k(a),\qquad C_N=\frac{4\pi s(1-1/p)(1-1/q)}{(1+\log_2 Z)\sqrt N\sum_{k\in S}\sqrt k}\asymp\frac1{n\sqrt{KN}}.$$
+
+The $O(1)$ exceptional preparation rates contribute $O(H\log(2H)/s)$ to the unscaled $L^1$ error, even if all those preparations fail. The exponentially small cap error on the other $k$ costs $O(H\log(2H)\exp(-cn^2))$. The multiplier estimate now gives $\sum_{a\in\mathcal A}|\Pr_{\rm raw}(a)/C_N-1|=O_J(H(\log n)^{-J})$, or $O_J(Hn^{-J})$ in the stated conditional variant.
+
+Finally $|\mathcal A|\asymp H$ uniformly. Expand the two square indicators over odd units as $(1+(a/p))(1+(a/q))/4$. The principal term is $H\varphi(N)/(8N)+O(1)$. Each of the other three character sums, including the exclusions of even terms and nonunits by inclusion-exclusion, is $O_\epsilon(H^{1/2}N^{3/16+\epsilon})=o(H)$ by the classical Burgess bound with moment parameter 2 for primitive characters of conductors $p,q,pq$. The raw acceptance rate is therefore $\asymp1/(n\sqrt K)$ and normalizing proves the total variation bound. All the loops have expected polynomial bit cost. One trial divisor per unsuccessful outer proposal covers finite exceptions: if a divisor is found, both primes are known and rejection from uniform odd integers followed by CRT gives an exactly uniform pair. This fallback has negligible effect when both factors exceed any fixed sufficiently high power of $n$; for general $p,q$, the number of failed independent trials before acceptance is independent of the accepted output, so a deterministic cutoff only mixes the proved law with the uniform one.
+
+**Scope.** [Vallée's earlier construction](https://doi.org/10.1145/73007.73016) gave near-uniform small modular squares at the $N^{2/3}$ scale with a different distribution guarantee. Total variation at $\sqrt N$ does not supply a lower bound for the probability of a subexponentially sparse smoothness event. Nor is the sampler a root oracle for an assigned $a$: it supplies $a$ and $w$ jointly. No improved general factoring time follows here. [Finite checks of the ideal proposal, genus, multiplier expansion and masked shortest vectors](../checks/square_window_sampling.py).
+
+Verified by [independent analytic and arithmetic reviews, with their scopes](../log/2026-12-05-square-window-discovery.md#review-record).

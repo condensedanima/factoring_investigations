@@ -1,0 +1,5 @@
+# Grigoriev and Pasechnik: real algebraic sampling for quadratic maps
+
+[arXiv:cs/0403008](https://arxiv.org/abs/cs/0403008) · [PDF](grigoriev-pasechnik-quadratic-sampling.pdf), SHA-256 `3cc798595c32b0f2c2343c3d2c34113bf9aabe7d663d56015f221e4eb0253e44`.
+
+Theorem 1.2 computes real univariate representations meeting each connected component of $p(Q_1,\ldots,Q_k)=0$, for quadratic functions of $n$ variables, using $(dn)^{O(k)}$ operations, $d=\deg p$. It bounds degrees and, for integer input, intermediate and output bit sizes. To find a **real** projective common point, append the quadratic coordinate $\sum_j x_j^2-1$ and use the sum of squares for $p$. The theorem does not produce a rational point. [[indefinite-compression-quadratic-hasse]] uses it only to start the real approximation and reduce the ambient dimension.

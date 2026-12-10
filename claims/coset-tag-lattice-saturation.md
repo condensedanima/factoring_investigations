@@ -1,0 +1,21 @@
+---
+id: coset-tag-lattice-saturation
+title: Public exponent tags recover the entire ideal-relation lattice
+kind: lemma
+status: proved
+quantifier: "all finite abelian tag images, all ranks s>=1, uniform in the subgroup index"
+assumes: []
+depends_on: []
+superseded_by: null
+tags: [class-groups, integer-relations, sampling, principalization]
+---
+
+Let $\phi:\mathbb Z^s\to G$ be onto a finite group of order $g$, and $L=\ker\phi$. The computational input need not include $G$, its order, or a membership oracle for $L$. The following sufficient condition uses the **conditional distribution of an already sampled tag**, not an ability to draw a new tag for a prescribed rare label.
+
+A batch consists of independent pairs (public tag $u_j\in\{0,\ldots,T-1\}^s$, finite data $H_j$). Given $H_j$, the support of $u_j$ is the intersection of the cube with one coset of $L$. Every point there has probability within fixed multiplicative constants of uniform, with constants independent of $s$ and of the finite data. Further size/scale data may be conditioned on as part of $H_j$. Suppose $T\ge 100sg$. From the finite data alone compute a primitive vector $c\in\mathbb Z^k$ such that $m=\sum_jc_j u_j\in L$ always. Then a fresh $m$ escapes **any** specified proper finite-index subgroup of $L$, or any specified proper rational subspace of $\mathbb Q^s$, with probability at least an absolute positive constant depending only on the two comparison constants.
+
+**Proof.** Extend the proper finite-index subgroup to the kernel of a nonzero homomorphism $L\to\mathbb F_\ell$ for some prime $\ell$. Given the finite data, choose $i$ with $\ell\nmid c_i$, possible by primitivity. A column Hermite basis of $L$ has infinity norms at most $g$, since its positive diagonal entries have product $g$ and each off-diagonal entry is reduced at its pivot. Some basis vector $e$ has nonzero image in $\mathbb F_\ell$. Keep all other tags fixed. Translating $u_i$ by $e$ inside its coset changes $m$ by $c_i e$. At least one of the two tags escapes the kernel. A fixed positive fraction of this coset in the cube is at distance at least $g$ from the boundary: $g\mathbb Z^s\subset L$, every complete cube of side $g$ has precisely $g^{s-1}$ points of the coset, and the upper and lower bounding side lengths differ by at most $4g$. Their volume ratio is bounded absolutely for the asserted $T$. Translation is injective, so counting these pairs and using pointwise comparability gives the lower probability. For a rational subspace take a basis vector outside it and any $c_i\ne0$ instead. No uniformity of the *labels* $H_j$ is needed.
+
+**Saturation.** Independent batches first give $s$ rationally independent rows after $O(s+\lambda)$ tries except with error $2^{-\lambda}$ at a sufficiently large fixed constant. If $d$ is their nonzero determinant, the index in $L$ is at most $|d|$. While the accumulated lattice is proper, each escaping row cuts its index by at least two. Thus another $O(\log(2+|d|)+\lambda)$ independent batches and an integer normal form give all of $L$ with the same error bound (enlarge constants to cover both stages). The tail bounds follow by domination of the success count by below with a binomial of fixed success probability. Every returned row is valid even on failure. If each row carries an explicit witness closed under multiplication and inversion, the same integer column operations recover witnesses for a lattice basis.
+
+**Instantiation.** The [real quadratic ideal construction](../log/2026-12-08-tagged-principalization.md) proves the pointwise conditional law by a two-dimensional tilted lattice count **uniformly in the entire tag vector**. It produces compact generators for the witnessed relations. On a public split-prime test it gives bounded-error $L_D[1/2,O(1)]$ time, without a hypothesis that the split primes generate the class group. The test holds on a density-one set of radicands and is not asserted for all fields. This is not a polynomial-time factoring bound. [Finite check](../checks/tagged_principalization.py) recovers the index-two lattice for the two conjugate primes over $3$ in $\mathbb Z[\sqrt{10}]$, and constructs generators for both basis ideals.

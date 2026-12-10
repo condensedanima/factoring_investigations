@@ -1,0 +1,15 @@
+Python 3.14.8 SymPy 1.14.0
+83*107: power/entry gcds=[]; first determinant split=(11, 3, 83)
+167*179: power/entry gcds=[]; first determinant split=(5, 5, 179)
+227*263: power/entry gcds=[]; first determinant split=(3, 3, 227)
+563*587: power/entry gcds=[]; first determinant split=None
+719*839: power/entry gcds=[]; first determinant split=None
+863*887: power/entry gcds=[]; first determinant split=None
+8423*8543: power/entry gcds=[]; first determinant split=(12, 3, 8543)
+8699*8747: power/entry gcds=[]; first determinant split=None
+8783*8819: power/entry gcds=[]; first determinant split=None
+131267*131303: power/entry gcds=[]; first determinant split=None
+131687*131927: power/entry gcds=[]; first determinant split=None
+132059*132347: power/entry gcds=[]; first determinant split=None
+3x3 centered Gram at L=4096: local ranks (3,2); two determinant-factor gcds 8543, 1
+ALL PASS

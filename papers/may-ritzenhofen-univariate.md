@@ -1,0 +1,3 @@
+# May and Ritzenhofen, Solving systems of modular equations in one variable
+
+[Authors' PDF](https://informatik.rub.de/wp-content/uploads/2022/01/pkc2008.pdf) · [local PDF](may-ritzenhofen-univariate.pdf). Definition 1 and §3 take separate, pairwise coprime moduli $N_i$ as **input**, and Theorem 2 gives their effective CRT interpolation. The different degrees matter in their construction, so accounting for degree is not a new principle. Their public-CRT combination is unavailable in [[weighted-hidden-crt-small-roots]], where only the product of the two moduli is known. The latter proof needs just a public divisible row lattice and a lower bound for its hidden divisor.

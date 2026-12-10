@@ -1,0 +1,133 @@
+# Matching and separating the prime lines in different padded shells
+
+There is a factor-producing trial using two different padded inputs. After removing the factor-exposing contents, its success probability on a balanced Blum semiprime is
+\[
+  \frac{p+q}{(p+1)(q+1)}+O\bigl((1/p+1/q)^2\bigr).
+\]
+A batch gives constant success in $\widetilde O(N^{1/4}\operatorname{polylog}N)$ bit operations for explicit inputs. This beats waiting for a specified zero padding coordinate, but not known factoring algorithms. Sharing the quaternion instead gives a fast exact sampler for **simultaneous** matches at both primes, even across different residuals. Its inverse explains why the latter operation does not make an independent choice at just one prime.
+
+There is also an unconditional answer to the [ramified-line concentration question](2026-12-08-fixed-shell-factor-readout.md#the-remaining-problem-thin-spheres). At squared length $N=pq$, no line modulo a balanced prime factor contains more than a $p^{-2/3+o(1)}$ fraction of the sphere. This bound is uniform even in a line specified using the factors. It concerns actual integral points, not a main term of a theta series with a growing level.
+
+## Removing the common $N^2$ without splitting $N$
+
+Use sphere coordinates for the two lattices in the [Blum equivalence](../claims/fixed-ternary-blum-equivalence.md). Write $S_G(t),S_F(t)$ for their vector sets at squared length $t$ and $g(t),f(t)$ for their sizes. For $t\equiv1\pmod4$ they select, respectively, $c\equiv2,0\pmod4$; both discard $c$ odd. All quaternions below are Hamilton quaternions and $H$ denotes the Hurwitz order. We use the [single-sphere right-ideal lift](2026-12-08-exceptional-field-escape.md#exact-normalization-with-polynomial-advice) and the [unfactored-index shell sampler](2026-12-08-composite-hecke-construction.md#one-exact-sample-from-n). The extra points here are the dyadic choice of lattice, the inverse on tuples, and what the two prime lines do in an actual gcd trial.
+
+Let $s$ be $p,q$, or $N$ for the proof, and use $s=N$ for a computation without the factors. For an integral quaternion $a$ of norm $s$ the lift is
+\[
+                 (a,v)\longmapsto y=a v\bar a.                    \tag{1}
+\]
+Here $v$ is pure, of squared length $t$. If $s\equiv1\pmod4$, (1) preserves each of $F,G$; if $s\equiv3\pmod4$, it exchanges them. Indeed the three diagonal entries of the conjugation matrix are odd. The off-diagonals have the form $2(\pm a_i a_j\pm a_k a_l)$ on disjoint pairs. With one odd coordinate of $a$ they are $0\pmod4$; with three they are $2\pmod4$. The parity of $c$ is preserved. For $c$ even there is exactly one odd coordinate amongst the other two, so precisely the second case toggles $c$ between $0$ and $2$ modulo four.
+
+Take an actual $y$ with $|y|^2=ts^2$, $\gcd(s,y_1,y_2,y_3)=1$. The right ideal
+\[
+                       J_y=yH+sH
+\]
+has norm $s$. Locally at each $r\mid s$, $H/rH=M_2(\mathbb F_r)$ and $y$ is a nonzero nilpotent, so the image of $J_y$ consists of matrices with both columns in $\operatorname{im}y_r=\ker y_r$. This proves index $s^2$ since $s$ is squarefree. Compute a generator $a$ by shortest vector in this four-dimensional lattice: $H$ is norm-Euclidean, and for $J_y=aH$ its shortest vectors are the 24 unit associates. Exactly eight are integral. If a generator $b$ is half-integral, choose a half-integral unit $u$ with $2u\equiv\overline{2b}\pmod4$ coordinatewise. Then $bu$ is integral since $4\mid\operatorname{nrd}(2b)$. For an integral generator of odd norm, only its eight integral unit multiples are integral (the doubled coordinates after a half-unit are all odd). Now $(y/s)J_y\subset J_y$ by $y^2=-ts^2$. Hence the unique inverse at the chosen generator is $v=a^{-1}(y/s)a\in H$, pure and therefore integral. Conversely (1) implies $J_y\subset aH$, hence equality by the index. This is an eight-to-one parametrization onto the points primitive **at $s$**; no primitivity away from $s$ is necessary. The ideal and $v$ are computable with polynomial bit cost, with no split presentation or hidden prime required in the inverse.
+
+For fixed $v$, reduction of (1) at $r\mid s$ vanishes precisely when $\ker a_r$ is a $v_r$-invariant line: $\operatorname{im}\bar a_r=\ker a_r$. Every pair of kernel lines at the primes of $s$ corresponds to eight integral quaternions, by the left-ideal version of the same generator count. The **image** lines likewise form a uniform CRT pair under a uniform $a$, by right ideals. This does not assert independence between the image and kernel of the *same* quaternion.
+
+For $N=pq$ with $p,q\equiv3\pmod4$, $t\equiv1\pmod4$ and $(t,N)=1$, put $b_r=r-({-t}/r)$ using the Legendre symbol. There are $1+({-t}/r)$ invariant lines, so $b_r$ choices survive. The resulting exact counts on $S_G(tN^2)$ are
+
+| gcd of the three coordinates with $N$ | count |
+| --- | ---: |
+| $1$ | $g(t)b_p b_q$ |
+| $p$ | $f(t)b_q$ |
+| $q$ | $f(t)b_p$ |
+| $N$ | $g(t)$ |
+
+For instance divide the content-$p$ points by $p$. Their $q$-primitive lifts start in $F$ because $q\equiv3\pmod4$. Multiplying by an odd scalar never exchanges the two charts. At $t=1$ the table gives $g(1)=0,f(1)=4$ and recovers the two factor-only strata. At nonsquare $t$, $f(t)=g(t)$ by the [spinor identity used in the padding theorem](../claims/constant-width-spinor-padding.md); proper content then has probability $(b_p+b_q)/((b_p+1)(b_q+1))$. The table can be summed over $t=n_0-h_0w^2$ in a scaled padding $(n,h)=N^2(n_0,h_0)$ when its coprimality hypothesis holds. It distinguishes three operations: lifting the base $G$ at index $N$, plain scaling by $N$, and lifting the opposite base $F$ at **one hidden prime**. Subtracting the first two counts is not a way to perform the third operation.
+
+## A joint fiber that can actually be sampled
+
+Take different base vectors $v_i$, possibly with different $t_i$ or different padding coordinates. With one shared $a$ set $y_i=a v_i\bar a$. Whenever $y_i$ survives at $r$, it is a nonzero nilpotent with image line $\operatorname{im}a_r$. Conversely, if supplied $N$-primitive $y_i$ have the same image lines at both primes, their ideals $J_{y_i}$ coincide. Choose one of its eight integral generators; **all** inverse $v_i$ then exist in the required charts. In three-vector coordinates the global incidence test is $N\mid y_i\times y_j$ componentwise: for a fixed matrix line $L$, the nilpotents of kernel and image $L$ form the one-dimensional space $\operatorname{Hom}(\mathbb F_r^2/L,L)$. One common $a$ therefore gives every tuple in this incidence relation, with multiplicity eight, not $8^k$.
+
+For an exact joint sampler, draw the $k$ base points independently and uniformly, draw a uniform integral $a$ of norm $N$, and reject the whole draw if any $y_i$ fails $N$-primitivity. A mixed failure is itself a verified factor. The common multiplicity proves uniformity on the full incidence fiber. This works also for different base padded inputs with $w_i$ retained: take a uniform point of each available base padded shell, including its $w_i$. If each $v_i$ is noncentral modulo both primes, acceptance is at least $1-2k/(p+1)-2k/(q+1)$ by the kernel-line test. Such base points are automatic for $(t_i,N)=1$; fixed small base shells may simply be enumerated. No uniformity claim concerns a coupling made by arbitrarily sharing the random tape of two unrelated rejection samplers.
+
+There is a degree-independent restriction on a natural readout of this joint sampler. Set $Y_i=y_i/N$. For any quaternion ring expression in the $Y_i$ with rational **scalar** coefficients,
+\[
+                  W(Y_1,\ldots,Y_k)=a W(v_1,\ldots,v_k)a^{-1}.       \tag{2}
+\]
+Conjugation, reduced traces and norms, and inverses where defined are compatible as well. Condition on the base data and clear base denominators coprime to $N$. To test the content of $N W(Y)$ modulo $N$ now only requires $D=W(v)$ and the kernel line of $a$. If $D$ is scalar at just one prime, the gcd of its three noncentral coefficients with $N$ splits **before** drawing $a$. If scalar at both primes, the tested output is zero at both. Otherwise $D$ fixes at most two lines per prime, however high the degree or exponent. The unconditional probability of a proper content is at most $2/(p+1)+2/(q+1)$ in this last case. On the accepted joint fiber divide by the acceptance lower bound. A preassigned menu of base expressions costs its size by a union bound, even if the final selection from the menu sees the entire tuple. A base power that becomes scalar at only one prime remains a genuine order-exponent factor test; (2) says it does not need the padding.
+
+For several independent norm-$N$ quaternions $a_j$, there is a related restriction on an alternating product of integral blocks $a_j D\bar a_j$, with base blocks fixed independently of the quaternions. At either prime, a surviving block has rank one and has kernel and image equal to $\operatorname{im}(a_j)$. Its product with the next block vanishes exactly on a collision of the two lines; the full product is nonzero precisely if every block survives and all adjacent pairs avoid collision. Thus for $B$ noncentral blocks and $C$ distinct adjacent pairs of *different* frames the probability of a prime zero is at most $(2B+C)(1/(p+1)+1/(q+1))$, counting distinct frame/block tests for $B$ if they repeat. Consecutive equal frames may first be contracted by $(aD\bar a)(aE\bar a)=N a(DE)\bar a$. This bound is for the specified integral product; it does not bound arbitrary sums mixing frames, data-dependent choices of the base algebra, or further divided products after a block becomes central modulo $N$.
+
+## The independent-input gcd trial
+
+Draw instead a fresh independent $a$ for each input and retain $N$-primitive outputs. Let $U$ denote the uniform law on the CRT pair of image lines, $D=(p+1)(q+1)$, and $\eta=1/(p+1)+1/(q+1)$. For any base-point distribution independent of $a$ and noncentral at both primes, acceptance $A\ge1-2\eta$. Before conditioning, the image law is $U$. Consequently the accepted law $\mu$ has $\|\mu-U\|_{\rm TV}\le1-A$ and $\max\mu\le1/(AD)$. Its marginal at $r$ satisfies the same assertions with denominator $r+1$. This bypasses any assumption on the joint distribution of the kernel and image of one $a$.
+
+For two such **different** input laws $\mu,\nu$ the local coincidence probability is their marginal inner product. Its difference from $1/(r+1)$ is at most $\|\mu_r\|_\infty\sum|\nu_r-U_r|=O(\eta/(r+1))$; the two-prime coincidence similarly has error $O(\eta/D)$ around $1/D$. Thus $\gcd(N,(y_1\times y_2)_1,(y_1\times y_2)_2,(y_1\times y_2)_3)$ is proper with probability $\eta-2/D+O(\eta^2)$. These are actual candidates for the divisor, not measurements of a bias to be inverted.
+
+For explicit padded inputs take the two base vectors $(1,0,2)$ and $(3,0,2)$ of lengths squared $5,13$. Use $w_0=\lceil\log_2 N\rceil$, $h=4N^2$ and $n_i=N^2(t_i+4w_0^2)$. Lift the designated base vector to obtain a point of the specified shell with $w=w_0$. These widths even tend to infinity. Alternatively enumerate all of $S_G(5),S_G(13)$ and choose a uniform base point to sample the respective $N$-primitive slots exactly. There is no need to wait for the full padded sampler to hit either slot.
+
+With $K=\lceil 3N^{1/4}\rceil$ independent accepted samples alternated across the two inputs, their joint projective-line law is within $O(K\eta)=o(1)$ of $K$ independent uniform CRT lines on balanced inputs. At the smaller prime the probability of no repeated line is at most $\exp(-K(K-1)/(2(p+1)))$; the probability of any exact two-prime repeat is at most $\binom K2/D=o(1)$. This gives constant splitting probability, allowing all pairs. Restricting to cross-input comparisons alone still gives a constant: in the uniform law the expected number of same-list colliding pairs at $p$ among the first $K/2$ entries is $O(1)$ for balanced $p,q$, so with probability $1-o(1)$ these occupy at least $K/3$ distinct labels. The second list misses them with probability at most $\exp(-\lfloor K/2\rfloor K/(3(p+1)))$.
+
+A quadratic-time comparison loop is unnecessary. Under the public split-matrix model of $H/NH$, take an image generator from a nonzero column of each nilpotent. A column vanishing at just one prime gives a factor by gcd; skip one vanishing at both. Normalize to an affine slope when its first coordinate is a unit; otherwise get a factor or the global infinity label. On the no-factor path global infinity cannot have a mixed match with an affine label. Build the monic polynomial of the first list's affine slopes by a product tree, and evaluate on the second by a remainder tree. Any nonunit value triggers a gcd; if it vanishes at both primes, scan its single row for a proper difference. One can abort and restart on an exact two-prime match (the preceding bound prices this event). These operations and the expected costs of the shell draws give the stated soft-linear-in-$K$ bound. Directly sampling public projective lines achieves the same behavior, and [subexponential classical factoring](2026-12-07-class-walk-and-elliptic-pairing.md#a-block-that-splits-391) already beats this exponent.
+
+## A ramified line on a thin integral sphere
+
+Let $S_m=\{x\in\mathbb Z^3:|x|^2=m\}$. For **any** prime $r$, any line $L\subset\mathbb F_r^3$, any $m\ge1$, and every $\epsilon>0$,
+\[
+ \#\{x\in S_m:x\bmod r\in L\}
+ \ll_\epsilon (mr)^\epsilon\bigl(1+\sqrt m/r^{2/3}\bigr).         \tag{3}
+\]
+Pick $0\ne u\in L$. The residues $d\cdot u$ for integer $d$ in $[0,\lfloor r^{1/3}\rfloor]^3$ repeat. Subtraction gives $a\ne0$ with $|a|\ll r^{1/3}$ and $a\cdot u=0\bmod r$. All the desired integral points have $a\cdot x=h$ on at most $1+2|a|\sqrt m/r$ possible planes, since $r\mid h$.
+
+Here is a uniform count per plane, including degenerate and displaced slices. Choose an integral $b\perp a$ with $0<|b|\le |a|$ (interchange and negate two components, or choose a coordinate axis); put $c=a\times b$. At a fixed $h$ the pair $(c\cdot x,b\cdot x)$ determines $x$ and satisfies
+\[
+ (c\cdot x)^2+|a|^2(b\cdot x)^2=|b|^2(|a|^2m-h^2)=M.
+\]
+The tangent case $M=0$ contributes at most one. At $M>0$ the pairs inject into algebraic integers of norm $M$ in $\mathbb Q(\sqrt{-|a|^2})$. Its maximal order has at most $\tau(M)$ ideals of that norm: a split prime power gives at most $e+1$ choices at exponent $e$, an inert or ramified one at most one. Each principal ideal has at most six generators of that norm. Since $M\ll mr^{4/3}$, the divisor bound proves (3). In particular the implied power saving needs no equidistribution theorem.
+
+For a balanced Blum $N=pq$, Gauss's three-square formula gives $|S_N|=12h(-4N)$ and the unconditional Siegel lower bound gives $|S_N|\gg_\epsilon N^{1/2-\epsilon}$ (ineffective constant). Here $N>1$ is squarefree and $1\bmod4$, so $-4N$ is fundamental and all sphere points are primitive. Equation (3) gives $p^{1/3+o(1)}$ points per line against $p^{1-o(1)}$ on the sphere. The same estimate of the fraction holds for $S_{kN}$ with fixed $k$ and squarefree admissible $kN$, by the corresponding Gauss class number formula. In particular an independent point on a different shell can name the line arbitrarily without raising a fresh thin sphere's collision probability past $p^{-2/3+o(1)}$. A homogeneous degree-$d$ readout not divisible by the norm form modulo $p$ cuts the nonsingular projective conic in at most $2d$ points by Bézout. Its zero probability there is $O(d\,p^{-2/3+o(1)})$, including degrees growing polynomially in $\log N$.
+
+For completeness a single *affine* plane condition modulo $p$ has fraction at most $p^{-1/3+o(1)}$ on this thin sphere. Take a nonzero normal $b_0\bmod p$ and represent a nonzero scalar multiple of it by an integer normal of norm $O(p^{2/3})$: among the $p$ scalar multiples in the residue cube two occupy the same box in a partition into fewer than $p$ boxes of side $O(p^{2/3})$. The integer heights for this normal occupy one prescribed residue modulo $p$, so the same slicing proof applies.
+
+The earlier log's passage from a finite-field point count to an integral one in Corollary 6 has a separate problem: different primitive points can be lifts of the same residue vector. For example, on the radius-$3^e$ sphere there are $8\cdot3^e$ primitive points by the [primitive count](2026-12-08-shell-to-factor.md#what-the-hopf-fiber-supplies). One of the five planes $x_1=j\bmod5$ takes at least a fifth of them. The claimed $4(5+1)\tau(3^{2e})$ bound for each such degree-one readout is only linear in $e$. Equation (3) does not use that passage. It resolves the stated concentration question for a line, not the case of every inhomogeneous nonlinear congruence.
+
+A proper gcd is still missing with inverse-polynomial-in-bit-length probability on arbitrary balanced inputs. The joint inverse and the alternating product calculation isolate a specific missing move: partial alignment at one hidden prime, rather than exact alignment at both, or a readout using more than the stated conjugation and incidence tests. Neither the concentration bound nor the sampling constructions exclude more general readouts of the integer quaternions.
+
+## Transport across the width-two boundary
+
+Consider the [two-slice construction](../claims/two-slice-blum-search.md). Take distinct odd $0<s_-<\sqrt3 N/2<s_+<N$, with $h_\pm=N^2-s_\pm^2$ divisible by four and $s_\pm$ units modulo $N$. One can use $k^2+1$ for consecutive even $k$ bracketing the boundary; both $w=1$ slices are then empty. The hard side has only factor-exposing points at $w=0$. On the easy side $w=2$ gives $|y|^2=m=4s_+^2-3N^2$ in the $G$ lattice. The following tests use actual arithmetic on the coefficients or this point.
+
+**A divisor from compatible determinants.** If $h_+/h_-$ is a rational square, the two padding coefficients alone factor $N$. Compute $g=\gcd(h_+,h_-)$ and $u_\pm=\sqrt{h_\pm/g}$ by integer square root. (The two quotients are coprime, so they are both squares.) Return
+\[
+                  \gcd(N,s_+u_- - s_-u_+).
+\]
+Indeed
+\[
+ (s_+u_- - s_-u_+)(s_+u_-+s_-u_+)=(u_-^2-u_+^2)N^2.
+\]
+Neither hidden prime divides both factors, since $2s_+u_-$ is a unit modulo $N$. The difference is positive. By Cauchy–Schwarz applied to $(s_+,\sqrt g\,u_+)$ and $(\sqrt g\,u_-,s_-)$, the sum is at most $N^2/\sqrt g<N^2$, since $4\mid g$. Both prime squares therefore cannot go to the same factor. The gcd is proper, with no probability loss. This argument applies to any two such distinct square residuals at different inputs, independent of their nearness to the boundary. Each prime's full valuation, not just its first power, matters in the size bound.
+
+This settles rational linear similarity between these two quaternaries as a route to transport: taking determinants of $A^t Q_- A=\lambda Q_+$ gives $h_+/h_-$ a rational square, even for arbitrary nonzero rational $\lambda$. If the test fails, no such map exists; if it passes, compute the divisor above and construct a hard-side point by the norm-prime Hopf lift. On the two *ternary slices* a nonconstant affine-linear map taking the entire easy sphere to the hard sphere likewise requires $m$ to be a square. Comparing the quadratic parts gives $A^tA=(N^2/m)I$ for a linear map; for an affine map the linear term forces the translation to vanish once its linear part is invertible. A nonconstant affine map cannot have smaller rank, since its quadratic part on a sphere must be scalar. The determinant in dimension three now forces the squareclass. In that case the first and second easy residuals are already squares, and the two-slice difference of squares gives a divisor. Neither test asserts that compatible determinants occur for every $N$.
+
+**A supplied rational isometry can be used without sampling.** There is also a constructive test when the easy coefficient $h_e$ has **no known square first residual**. Suppose $h_e$ is a unit modulo $N$, $W_e=2$, and an exact rational isometry $A$ from its quaternary form to the specified hard form is supplied. One can deterministically find any hard image it has from a nonzero easy padding coordinate in polynomial bit time, using $A,N,h_e,h_-$ alone. Use sphere coordinates, so the two Gram matrices are $Q_e=\operatorname{diag}(1,1,1,h_e)$ and $Q_-=\operatorname{diag}(1,1,1,h_-)$. The dyadic image lattice is imposed in the final integer test. Write $A=B/D$ with minimal positive common denominator. A proper $\gcd(D,N)$ finishes. If $D$ is a unit at both primes, $A$ is invertible there since the two Gram determinants are units. For $w=\pm1,\pm2$ the input is primitive at both primes; every hard image is imprimitive at one. No such image exists in this case.
+
+Otherwise $N\mid D$. At $r=p,q$, minimality of $D$ gives $B_r\ne0$. Its image is totally isotropic because $B^t Q_- B=D^2 Q_e$. The nondegenerate four-space $Q_-$ has Witt index one: its determinant $h_-\equiv-s_-^2\pmod r$ is nonsquare for a Blum prime. The source has the same determinant squareclass at $r$ by the rational isometry and the unit determinants. Thus $B_r$ has rank one. For $B^\dagger=Q_e^{-1}B^tQ_-$, the identity $BB^\dagger=D^2 I$ shows that $\operatorname{im} B_r^\dagger$ is a null line of $Q_e$, and $\ker B_r=(\operatorname{im}B_r^\dagger)^\perp$. The only null vectors in that perpendicular are on the line itself: a second independent one would give a totally isotropic plane.
+
+Compute columns of $B^\dagger\bmod N$, using $h_e^{-1}\bmod N$. A column nonzero at just one prime gives a factor by gcd; otherwise some column $v$ spans the line at both. If $v_4$ gives a proper gcd, finish; if $v_4=0\bmod N$, neither line can contain an input with $w=\pm1,\pm2$. In the remaining case integrality of $Ax$ implies $Bx=0\bmod N$, while $x$ is null modulo $N$. Thus for each of the four possible $w$ its first three coordinates are already specified by
+\[
+                  y\equiv w(v_1,v_2,v_3)/v_4\pmod N.
+\]
+Each has at most two lifts in $(-N,N)$, since $|y|^2=N^2-h_e w^2<N^2$. Enumerate these at most eight triples for each $w$ and test the actual integer equations and dyadic lattices. This either constructs the hard image and divisor or certifies there is no such image. The test also works on an isometry computed from a witness after the fact; it does not explain how to construct a successful witness-dependent isometry. A precomputed list needs no easy-side oracle.
+
+**A nonlinear readout of the actual near-boundary point.** Write $T=2s_+$, $R=\sqrt{T^2-3N^2}$. The Gaussian Hermitian matrix
+\[
+ M_y=\begin{pmatrix}T+y_1&y_2+i y_3\\ y_2-i y_3&T-y_1\end{pmatrix}
+\]
+is positive definite of determinant $3N^2$ and eigenvalues $T\pm R$. For a primitive Gaussian column $z\in\mathbb Z[i]^2$ of height $H=z^*z$, take the gcd of $N$ with the four integer coefficients of $M_yz$. If $r\mid N$ divides them, then $r^2\mid z^*M_yz$. Indeed $r$ is inert in $\mathbb Z[i]$, $M_y$ has rank one modulo $r$ since its trace $2T$ is a unit, and $z$ extends to a local Gaussian basis. In that basis the first row and column of the Gram matrix vanish mod $r$ and the remaining diagonal is a unit. Its determinant is divisible by $r^2$, so its first diagonal is divisible by $r^2$. Consequently **any** hit is a proper factor when $H<N^2/(T+R)$: both hits would make the positive integer $z^*M_yz<N^2$ divisible by $N^2$. This gives a point-to-divisor operation and hence a transport to the hard shell whenever it hits.
+
+There is an arithmetic restriction independent of how one picks the short column, including choices tailored to $y$. A hit requires an integer $j\ge1$ satisfying
+\[
+              |jr^2-HT|\le HR.
+\]
+For $p,q\in[X,2X]$ and the first $s_+=k^2+1$ above the boundary, $T=\sqrt3N+O(\sqrt N)$, $R=O(N^{3/4})$, and $j=O(H)$. Writing $r'$ for the other prime gives $|r'-jr/(\sqrt3 H)|=O(\sqrt X)$. For every fixed $C$, at most $X^{3/2+o(1)}$ pairs in this balanced interval can have **any** hit with $H\le(\log N)^C$ on **any** easy point: fix $r$, sum over the polylogarithmically many $H,j$, then count even all integers $r'$ in the indicated interval. Thus most balanced pairs admit none of these short-column transports. There do exist longer certificates: the inverse image of $\ker(M_y\bmod r)$ in $\mathbb Z[i]^2$ has real lattice index $r^2$, so Minkowski supplies a nonzero column of height $O(r)$. Its coordinates cannot all be divisible by $r$ at large $r$; dividing out their Gaussian gcd gives a primitive column with the same local alignment. Computing that hidden-prime lattice would already require the missing local choice. The known full-modulus lattice instead aligns at both primes, which the height inequality forbids in this range.
+
+The whole short-column family has a deterministic polynomial-bit splitter without the point $y$. Enumerate $H\le(\log N)^C$, $1\le j\le6H$. At a hit, $r^2\in[N/2,2N]$ and $T-R\sim\sqrt3N$ give $j/H\ge1/3$ for large $N$. The integer center $b=\lfloor\sqrt{HT/j}\rfloor$ thus satisfies $|r-b|\le 1+5R/\sqrt N=O(N^{1/4})$. Use the univariate small-divisor-root lattice on a constant number of subintervals of that interval. For an explicit bound take an integer center $b_0$, radius $X_0=\lfloor N^{1/4}/8\rfloor$, even $d=2\lceil\log_2 N\rceil$, $u=d/2$. In the basis of powers of $X$, scale the coefficient of $X^i$ by $X_0^i$ and use the rows of $N^{(u-i)_+}(b_0+X)^i$, $0\le i\le d$. At $x=r-b_0$ each polynomial value is a multiple of $r^u$. The LLL evaluation bound for a nonzero lattice polynomial at $|x|\le X_0$ is
+\[
+ \sqrt{d+1}\,2^{d/4}X_0^{d/2}N^{u(u+1)/(2(d+1))}<r^u.
+\]
+Indeed after division by $2^{-d/4}N^{d/4}\le r^u$, the left side is at most $\sqrt{d+1}\,2^{-d}N^{d/(8(d+1))}<1$. The polynomial therefore vanishes at the integer $x$; find its integer roots and check divisibility. Dimensions and coefficient bit lengths are polynomial in $\log N$; bounded small $N$ can be trial-divided. This shows precisely what the near-boundary archimedean information buys for these Hermitian readouts, without a claim of improvement over small-root factoring.
+
+In particular the near equality $4s_+^2\approx3N^2$ does not make the fixed denominator $3N^2$ in the Hermitian determinant into an unconditional transport. The determinant-square test above supplies an actual factor on its indicated inputs; I found no construction ensuring either that test or the Hermitian gcd on arbitrary balanced Blum inputs.

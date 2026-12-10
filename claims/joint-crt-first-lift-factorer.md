@@ -1,0 +1,19 @@
+---
+id: joint-crt-first-lift-factorer
+title: One lifted sum per CRT block splits a counted family of separated balanced semiprimes
+kind: theorem
+status: proved
+quantifier: "all sufficiently large X, distinct primes X<p<q<=2X; deterministic public-input algorithm, lower and upper coverage exponents for its two schedules"
+assumes: []
+depends_on: []
+superseded_by: null
+tags: [factoring, CRT, Fermat, small-prime-blocks, prime-progressions]
+---
+
+There is a deterministic polynomial-bit splitter on $N$ alone which never enumerates factor residues and splits $X^{3/2-o(1)}$ distinct $pq$ with $X<p<q\le2X$, $q-p\gg X$. Its two schedules together split at most $X^{3/2+o(1)}$ products in the shell. The stronger separation on the power-scale schedule holds for $\gg X^{10/7}/\log^2 X$ products: ordinary Fermat needs $X^{4/7+o(1)}$ increments **even if given the successful multiplier**. The counts are not time exponents or improvements in general factoring complexity.
+
+For $1<B<\min(p,q)$ coprime to $N$, put $R=N\bmod B$ and take the first $S\ge2\sqrt{NR}$ congruent to $N+R\bmod B^2$. If $S^2-4NR$ is a square, take gcds of the two roots with $N$. Let $u=p\bmod B$, $v=q\bmod B$ in the usual ranges. There is a proper gcd **if and only if** $uv=R$ as integers and $(\sqrt{pv}-\sqrt{qu})^2<B^2$. Indeed $pv+qu=N+R-(p-u)(q-v)$ under the product condition. Conversely any successful roots are $pv',qu'$ with $u'v'=R<\min(p,q)$. For $\ell^a\parallel B$, $p(q-v')\equiv-v'(p-u')\pmod{\ell^a}$ while their difference factors obey $B^2\mid(p-u')(q-v')$. Neither difference can have valuation less than $a$ since then both would have that same valuation. Thus $u'=u,v'=v$ and choosing the first permitted $S$ is precisely the strict real inequality. Only the product of the low limbs has zero carry; the middle carry can be exponentially large.
+
+With $n=\operatorname{bitlength}N$, start at each of the first $n$ odd primes and test the longest consecutive product below each threshold $N^{1/7}$ and $2^{\lfloor\sqrt n\rfloor}$, plus its predecessor. Check gcds first. This makes $O(n)$ block tests. The [count and its matching upper bound](../log/joint-box-wave.md#uniform-choice-of-blocks) proceed as follows. Greedy disjoint proof-only blocks near $X^{2/7}$ (or the smaller threshold) are tried throughout the shell. [Alford–Granville–Pomerance, Theorem 2.1](../papers/alford-granville-pomerance.pdf#page=10) allows a bounded exceptional list, so at least one coprime block has $\asymp X/(\varphi(B)\log X)$ primes in each reduced class in the octave. Keep odd unit residues $u\in[U,2U]$, $U=\lfloor\sqrt B/8\rfloor$. Bin $p/u$ at width $B\sqrt{XU}/(16U^2)$. There are $P\asymp XU/(B\log X)$ primes and $O(\sqrt{XU}/B)$ bins. Pairs in the same bin satisfy the two conditions; Cauchy gives $\gg X^{3/2}B^{-1/4}/\log^2 X$. Interval Brun–Titchmarsh removes pairs with small $q-p$ or with $S-2\sqrt{NR}$ too small while preserving a constant fraction. For this choice of $U$, if $pi,qj$ were an earlier pair on $NR$, $ij=uv$ and $|iu-jv|\le(u+j)|pv-qu|/p<1$. This forces $i=v,j=u$. Thus the actual first Fermat hit at the correct multiplier costs $\Theta(B^2)$ increments. The full proof also excludes smaller multipliers over an explicit window.
+
+For the upper bound the iff criterion gives $u\asymp v\ll\sqrt B$ and at most $O(\sqrt{X/u})$ candidate integers $q\equiv v\bmod B$ for each $p,u,v$. Summing gives $O(X^{3/2}B^{-1/4})$ per block. Only polylogarithmically many blocks occur across the whole shell. Consequently selecting the successful low-carry blocks cannot solve the general joint-range question. Failure is *not* an emptiness certificate. See [[crt-one-range-rectangle-obstruction]] for the different intermediate-rank obstruction. [Public splitter and exhaustive finite checks](../checks/joint_box_wave.py).

@@ -1,0 +1,5 @@
+# Edward G. Begle: The Vietoris Mapping Theorem for Bicompact Spaces
+
+*Annals of Mathematics* 51 (1950), 534–543. [DOI](https://doi.org/10.2307/1969366) · [primary PDF](begle-vietoris-bicompact.pdf).
+
+§3, Theorem 2, printed p. 538 (PDF p. 6), applies to a surjection of compact Hausdorff spaces and coefficients in a field, in particular $\mathbb F_p$. If every fiber has zero reduced Vietoris homology through degree $b$, the map induces an isomorphism of the degree-$b$ groups. Apply this separately for each $b<s$ to the sphere fibers in [[all-ranks-quantum-turan]]. All the total spaces and bases there are compact triangulable, so this agrees with ordinary homology, and dualizing over $\mathbb F_p$ gives cohomology. No conclusion about homotopy fibers, and no assumption that the spheres have constant dimension. [McLennan §4](vietoris-begle-semialgebraic-source.md) gives the standard cohomological formulation.

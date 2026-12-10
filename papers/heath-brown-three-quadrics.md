@@ -1,0 +1,5 @@
+# Heath-Brown: rational points on the intersection of three quadrics
+
+[arXiv:1510.01191v1](https://arxiv.org/abs/1510.01191) · [PDF](heath-brown-three-quadrics.pdf), SHA-256 `243c0033a90bfcd6001b81a9fb32e41127a515ff2dec25838cb79abcd1f18e6c`.
+
+The theorem in §1 proves the Hasse principle and weak approximation for three nonsingular homogeneous quadrics in at least 19 variables over a number field. Over $\mathbb Q$, finite-place solubility already holds when $n\ge17$ (same page). The construction in [[effective-weak-approximation-quadrics]] needs 29 variables over $\mathbb Q$ for this case. Its improvement is computational: it outputs a rational point in expected polynomial bit time even with good projective congruence constraints at an unfactored modulus. It does not improve Heath-Brown's dimension bound.

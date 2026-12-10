@@ -1,0 +1,1641 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\OO}{\mathcal{O}}
+
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\AM}{\mathsf{AM}}
+\newcommand{\coAM}{\mathsf{coAM}}
+\newcommand{\BPP}{\mathsf{BPP}}
+\newcommand{\BQP}{\mathsf{BQP}}
+\newcommand{\PZK}{\mathsf{PZK}}
+\newcommand{\SPZK}{\mathsf{SPZK}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\CZK}{\mathsf{CZK}}
+\newcommand{\NC}{\mathsf{NC}}
+\newcommand{\TC}{\mathsf{TC}}
+\newcommand{\AC}{\mathsf{AC}}
+
+\DeclareMathOperator{\Fac}{Fac}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\View}{View}
+\DeclareMathOperator{\GO}{GO}
+\DeclareMathOperator{\STOP}{STOP}
+\DeclareMathOperator{\ABORT}{ABORT}
+
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\Supp}{\operatorname{Supp}}
+
+\title{Integer Factorization in Super-Perfect Zero Knowledge}
+
+\begin{document}
+
+\begin{abstract}
+For an integer $N \ge 2$ with prime factorization $N = \prod_{i=1}^k p_i^{e_i}$ ($p_1 < \cdots < p_k$), let $\Fac(N)$ denote the sorted list of prime--exponent pairs $(p_i, e_i)$, padded with trailing $(0,0)$ pairs to fixed length $n = \lceil \log_2(2N) \rceil$ and encoded with $n$ bits per coordinate.
+We show unconditionally that for any fixed polynomial $p_{\mathrm{aux}}(n)$ and every $\mathsf{P}$-uniform $\NC^1$ predicate $F$ of $\Fac(N)$ and a public auxiliary input $y$ with $|y| \le p_{\mathrm{aux}}(n)$, the language
+\[
+  L_F = \bigl\{(N, y) : N \ge 2,\; |y| \le p_{\mathrm{aux}}(n), \text{ and } F(\Fac(N), y) = 1\bigr\}
+\]
+admits an interactive proof system with completeness error and information-theoretic soundness error at most $2^{-n}$ that is \emph{super-perfect zero knowledge}: for every malicious probabilistic polynomial-time verifier with auxiliary input, there is a strict worst-case polynomial-time simulator, using only fair coin tosses and never outputting a failure symbol, whose output distribution is identical to the verifier's real view.
+In particular, both truth values of any specified bit of $\Fac(N)$, testing whether $\omega(N) = k$, and the threshold decision ``$N$ has a prime factor below $B$'' lie in super-perfect zero knowledge.
+
+The proof combines five ingredients: (i) a deterministic polynomial-time construction of oriented odd prime-power cyclotomic torsors from Gauss resolvents via the principal-ideal generator algorithm for CM-orders of Lenstra and Silverberg, coupled with an unconditional full-rank character-row lemma via effective Chebotarev estimates of Lagarias--Odlyzko and Stark on single-radical Kummer extensions; (ii) a single simultaneous squareclass-basis guard that yields exact complementary commitment rails across arbitrary prime multiplicities; (iii) exact controlled linear algebra over $\ZZ/h^f$ whose dual consistency test collapses to a single target $h^{f-1}$; (iv) a shallow Boolean validator for candidate prime divisors of public $N$ obtained by preprocessing AKS polynomial powers modulo $N$; and (v) a sequential special-soundness verifier-knowledge protocol whose unique unextractable accepting path of mass $2^{-K}$ is matched to the unique canonical factor encoding $w_N$, enabling strict-time exact simulation without an exponential fallback.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+\subsection{Main result}
+Every integer $N \ge 2$ admits a unique prime factorization
+\[
+  N = \prod_{i=1}^k p_i^{e_i}, \qquad 2 \le p_1 < p_2 < \cdots < p_k, \qquad e_i \ge 1.
+\]
+Put $n = \lceil \log_2(2N) \rceil$, so that $2 \le N \le 2^{n-1}$ and in particular $k \le n - 1 < n$, $p_i < 2^n$, and $e_i < n < 2^n$ for all $i$.
+We encode the complete prime factorization of $N$ as the canonical binary string $\Fac(N) \in \{0,1\}^{2n^2}$ consisting of $n$ consecutive pairs of $n$-bit unsigned binary integers:
+\[
+  \Fac(N) = \bigl((p_1, e_1), \ldots, (p_k, e_k), \underbrace{(0,0), \ldots, (0,0)}_{n-k \text{ pairs}}\bigr).
+\]
+A family $\{F_{m,r}\}$ of Boolean predicates taking $\Fac(N)$ (of length $m = 2n^2$) together with a public auxiliary string $y \in \{0,1\}^r$ is said to lie in \emph{$\mathsf{P}$-uniform $\NC^1$} if there is a deterministic polynomial-time algorithm that, on input $(1^n, 1^r)$, outputs a fan-in-$2$ Boolean circuit of depth $O(\log(n+r))$ (equivalently, a polynomial-size Boolean formula) computing $F_{2n^2, r}$.
+
+\begin{theorem}\label{thm:main}
+Fix a polynomial $p_{\mathrm{aux}}(n)$, and let $F$ be any $\mathsf{P}$-uniform $\NC^1$ predicate of $(\Fac(N), y)$ for $N \ge 2$ (given in binary, with $n = \lceil \log_2(2N) \rceil$) and public strings $y \in \{0,1\}^*$ with $|y| \le p_{\mathrm{aux}}(n)$.
+Then the language
+\[
+  L_F = \bigl\{(N, y) : N \ge 2,\; |y| \le p_{\mathrm{aux}}(n), \text{ and } F(\Fac(N), y) = 1\bigr\}
+\]
+has an interactive proof system $(P, V)$ satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Completeness:} For every $(N, y) \in L_F$, $\Pr[\langle P, V \rangle(N, y) = 1] \ge 1 - 2^{-n}$.
+  \item \emph{Information-theoretic soundness:} For every $(N, y) \notin L_F$ and every (computationally unbounded) cheating prover $P^*$, $\Pr[\langle P^*, V \rangle(N, y) = 1] \le 2^{-n}$.
+  \item \emph{Super-perfect zero knowledge:} For every malicious probabilistic polynomial-time verifier $V^*$, there exists a strict worst-case probabilistic polynomial-time simulator $S^*$ (using only unbiased coin tosses and never outputting a failure symbol) such that for every $(N, y) \in L_F$ and every auxiliary input $z \in \{0,1\}^*$, the output distribution $S^*(N, y, z)$ is identical to the view $\View_{V^*}\langle P, V^*(z) \rangle(N, y)$.
+\end{enumerate}
+\end{theorem}
+
+Replacing $F$ by $1 - F$ yields the same conclusion for the complement of $L_F$ on the domain of well-formed pairs $(N, y)$ (malformed strings, integers $N < 2$, or oversized $y$ are rejected publicly without interaction).
+Several standard decision formulations of integer factoring follow immediately:
+
+\begin{corollary}\label{cor:decision-factoring}
+Each of the following languages and its complement lies in super-perfect zero knowledge:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Factorization bits:} $\{(N, j, b) : \text{the } j\text{-th bit of } \Fac(N) \text{ equals } b\}$.
+  \item \emph{Prime-divisor threshold:} $\{(N, B) : N \text{ has a prime factor strictly less than } B\}$.
+  \item \emph{Prime-support counts:} $\{(N, k) : \omega(N) = k\}$ (number of distinct prime divisors) and $\{(N, k) : \Omega(N) = k\}$ (number of prime divisors counted with multiplicity).
+\end{enumerate}
+In each case, malformed inputs and out-of-range auxiliary parameters are decided publicly without interaction before invoking Theorem~\ref{thm:main}: in \textup{(1)}, inputs with $j < 1$, $j > 2n^2$, or $b \notin \{0,1\}$ are rejected publicly; in \textup{(2)}, inputs with $B \le 2$ are rejected publicly while inputs with $B > N$ are accepted publicly (as every integer $N \ge 2$ has a prime divisor at most $N < B$); in \textup{(3)}, inputs with $k < 1$ or $k > n$ are rejected publicly.
+For the complement of each language, all such public boundary decisions are reversed (and $F$ is replaced by $1 - F$ on the remaining domain).
+\end{corollary}
+
+In particular, Theorem~\ref{thm:main} places the decision version of integer factoring unconditionally in $\SPZK \subseteq \PZK$.
+It says nothing about computing factors without a prover: as usual for interactive proofs, the prover possesses the factorization while the verifier and simulator do not.
+
+\subsection{Background and related work}
+Zero-knowledge interactive proof systems were introduced by Goldwasser, Micali, and Rackoff \cite{GMR89}, who gave the first perfect zero-knowledge ($\PZK$) proof systems for Quadratic Residuosity and Quadratic Non-Residuosity.
+Shortly thereafter, Goldreich, Micali, and Wigderson \cite{GMW91} exhibited $\PZK$ proofs for Graph Isomorphism and Graph Non-Isomorphism and proved that every language in $\NP$ admits a computational zero-knowledge proof assuming one-way permutations (later weakened to any one-way function via \cite{Nao91,HILL99}).
+Further natural problems shown to lie in $\PZK$ include random self-reducible problems such as square-root languages modulo $N$ \cite{TW87} and a decision problem equivalent to the Discrete Logarithm \cite{GK93}; approximate lattice problems were likewise placed in $\SZK$ \cite{GG00,MV03}.
+
+On the structural side, Fortnow \cite{For89} and Aiello and H\aa stad \cite{AH91} proved that every language in $\SZK$ lies in $\AM \cap \coAM$, so no $\NP$-complete problem can have a statistical or perfect zero-knowledge proof unless the polynomial hierarchy collapses.
+For statistical zero knowledge ($\SZK$), a comprehensive structural theory is known: Okamoto \cite{Oka00} proved that honest-verifier $\SZK$ is closed under complement and admits public-coin protocols, Goldreich, Sahai, and Vadhan \cite{GSV98} showed that honest-verifier $\SZK$ equals cheating-verifier $\SZK$ (extending those properties to general verifiers), and Sahai and Vadhan \cite{SV03} established that \textsc{Statistical Difference} is complete for $\SZK$ and deduced closure under $\NC^1$ truth-table reductions.
+
+For \emph{perfect} zero knowledge, none of those general closure theorems are known to hold.
+Both polarization of statistical difference and the honest-to-malicious compiler of \cite{GSV98,Oka00} introduce an exponentially small statistical deviation between real and simulated views, leaving open whether $\PZK$ equals $\SZK$ (see \cite[\S 6]{SV03}) and even whether $\PZK$ is closed under complement or monotone formulas in general.
+A further subtlety concerns the definition of the simulator itself \cite{GO94,Gol01,GT14}.
+The classical definition of $\PZK$ either allows an expected polynomial-time simulator with no failure output, or a strict polynomial-time simulator permitted to output a special failure symbol $\bot$ with probability at most $1/2$ whose output conditioned on not failing is exact.
+Goldreich and Teichner \cite{GT14} initiated a systematic study of \emph{super-perfect zero knowledge} ($\SPZK$) (building on a formulation of Malka), demanding a strict worst-case polynomial-time simulator that never outputs $\bot$, and showed that any $\PZK$ proof whose simulator failure probability is independent of the malicious verifier can be converted into an $\SPZK$ proof (at an exponentially small cost in completeness).
+They also constructed a super-perfect non-interactive zero-knowledge proof for Blum integers (integers of the form $p^e q^d$ with $p \equiv q \equiv 3 \pmod 4$ distinct primes and $e, d$ odd).
+
+Integer factoring sits in a remarkable position in complexity theory: it lies in $\NP \cap \coNP$ (via Pratt certificates \cite{Pra75} or AKS primality \cite{AKS04}), lies in $\BQP$ by Shor's algorithm \cite{Sho97}, and yet its classical polynomial-time solvability remains open.
+Because Quadratic Residuosity and Non-Residuosity lie in $\PZK$ \cite{GMR89}, integer factoring has long served as a central test case in zero knowledge, raising the natural question of whether the decision problem of factoring itself---such as deciding a specified bit of the prime factorization---admits a perfect zero-knowledge proof.
+Theorem~\ref{thm:main} answers this question affirmatively in the strongest strict-time, fair-coin, malicious-verifier sense, unconditionally for every integer $N \ge 2$.
+
+\subsection{Overview of the proof}
+After trial-dividing $N$ by small primes (which already decides $(N, y)$ publicly if $N$ factors completely), let $A > 1$ be the remaining odd cofactor.
+For well-formed inputs $(N, y)$ with $A > 1$, we construct from $N$ and public verifier randomness a pair of instance-dependent bit encodings $(C, D)$ with opposite polarities:
+\begin{itemize}
+  \item On every $(N, y) \in L_F$ and \emph{every} syntactically admissible setup, either $C$ is perfectly binding or $D$ is perfectly hiding.
+  \item On every $(N, y) \notin L_F$, an honest random setup simultaneously makes $C$ perfectly hiding and $D$ perfectly binding with probability at least $\gamma = 1/\mathrm{poly}(n)$.
+\end{itemize}
+Once such $(C, D)$ are in hand, each round has the verifier precommit to a random bit $e$ via $c = C(e)$, prove knowledge of some opening of $c$, receive a prover commitment $D(b_*)$ (where $b_* = e$ if $C$ binds and $b_* = 0$ if $C$ hides), open $c$ to $e$, and verify the prover's opening of $D$ to $e$.
+Building $(C, D)$ and simulating this interaction in strict worst-case polynomial time requires overcoming five distinct obstacles.
+
+\smallskip
+\noindent\textbf{1. Arbitrary multiplicities and prime-power reconstruction.}
+Modulus-wide Jacobi signs vanish at primes of even exponent (for instance, at $p$ in $N = p^2 q$).
+Worse, an algebraic relation modulo a prime power $d = h^f$ on exponents $e_i$ cannot be divided by $e_i$ when $h \mid e_i$.
+We avoid both pitfalls in two ways.
+First, all local tests are formulated as quadratic-nonresiduosity (squareclass) tests in finite \'etale algebras $E$ over $\ZZ/A$ (where $A$ is the odd cofactor after stripping small prime powers).
+Because the kernel of $(\OO / p^e)^\times \to (\OO / p)^\times$ has odd order for odd $p$, squaring detects nonsquares at every prime divisor of $A$ regardless of whether $v_p(A)$ is even or odd.
+Second, rather than solving for the primes $p_i$ individually, we solve for the \emph{weighted} discrete logarithms $e_i L_\ell(p_i) \bmod (\ell - 1)$ across small target primes $\ell \equiv 3 \pmod 4$ with $\prod \ell > N$, and reconstruct the full prime powers $W_i = p_i^{e_i}$ via the Chinese Remainder Theorem (CRT).
+Taking the largest $j \in \{1, \dots, n\}$ for which $W_i$ is an exact $j$-th power then recovers both $p_i$ and $e_i$ without ever dividing by $e_i$.
+
+\smallskip
+\noindent\textbf{2. Prime isolation, quadratic parities, and odd cyclic Frobenius probes.}
+After trial-dividing $N$ by small primes, we draw a single list of $r = \lceil \log_2(100n^2)\rceil$ uniform units $D_1, \dots, D_r \in (\ZZ/A)^\times$ and partition the unknown primes $p \mid A$ into bins indexed by nonzero sign vectors $v \in \FF_2^r \setminus \{0\}$.
+Adjoining square roots of $D_j D_{g(v)}^{v_j}$ ($j \ne g(v)$, where $g(v)$ is the first $1$-coordinate of $v$) yields a polynomial-rank \'etale algebra $E_v$ in which $D_{g(v)}$ remains nonsquare precisely when bin $v$ is nonempty.
+
+For target primes $\ell \equiv 3 \pmod 4$, the $2$-part of $\ell - 1$ is simply $2$, while every other prime-power factor $d = h^f \parallel (\ell - 1)$ is odd.
+We treat $d = 2$ once globally using $m_2 = n + 10$ additional uniform units $M_t \in (\ZZ/A)^\times$, whose local Legendre bits at bin $v$ are tested deterministically in $E_v[\sqrt{D_{g(v)} M_t}]$; a single controlled $\FF_2$-linear system with the public Jacobi sums $\bit(M_t/A)$ recovers all parities $e_v \bmod 2$ simultaneously, yielding $e_v L_{\ell,2}(p_v) \bmod 2$ for every $\ell$.
+
+For each odd prime power $d = h^f \parallel (\ell - 1)$, we need a pool of explicitly presented cyclic $C_d$-torsors $R_t$ over $\ZZ/A$ with known public aggregates $y_t = \sum_{p \mid A} v_p(A) L_t(p) \in \ZZ/d$ whose rows $(L_t(p) \bmod h)_{p \mid A}$ span $\FF_h^{\omega(A)}$.
+Two tools make this unconditional:
+\begin{itemize}
+  \item For a prime conductor $t \equiv 1 \pmod d$ and primitive $d$-th root $\xi \in \FF_t^\times$, we construct $(R_t, \tau)$ in deterministic time polynomial in $(d, \log t)$ (rather than $t$) by forming the Stickelberger ideal $J = \prod_a P_a^a$ in $\ZZ[\zeta_d]$, recovering the Gauss resolvent $\alpha = G^d$ via the principal-ideal generator algorithm for CM-orders of Lenstra and Silverberg \cite{LS19}, pinning the root-of-unity phase deterministically modulo $(1-\zeta_d)^d$, and descending to the degree-$d$ subfield $F_t \subset \QQ(\zeta_t)$ via prime lifts $x_b = G^b/G_b$ pinned modulo $b$.
+  \item Because this runs in time $\mathrm{poly}(d, \log t)$, we may sample conductors $t$ in a dyadic interval $[2^B, 2^{B+1})$ with $B = \mathrm{poly}(d, n)$.
+  To prove full rank over $\FF_h$ unconditionally, we apply the effective Chebotarev theorem of Lagarias and Odlyzko \cite{LO77} to a \emph{single-radical} Kummer extension $L = \QQ(\zeta_d, a^{1/h})$ for one annihilating relation $a = \prod p_i^{c_i}$ at a time.
+  Because $h$ is odd, any real simple zero $\beta_0$ of $\zeta_L(s)$ must be a zero of a real quadratic Dirichlet $L$-function of conductor $q \mid d = O(n)$, where Stark's effective bound \cite{Sta74} gives $1 - \beta_0 \gg d^{-1/2}$.
+  This makes $\log X = \mathrm{poly}(d, n)$ sufficient unconditionally.
+\end{itemize}
+Localized relations $L_t(p_v) - j L_u(p_v) = 0$ at bin $v$ are detected by forming the saturated integer kernel $R_{t,u,j} = \ker_\ZZ(\tau_1^j \otimes \tau_2 - \mathrm{id})$ inside $R_t \otimes_\ZZ R_u$, drawing a uniform unit $z \in (R_{t,u,j} \otimes \ZZ/A)^\times$, and testing whether $D_{g(v)}$ stays nonsquare after adjoining $\sqrt{D_{g(v)} z \sigma(z)}$ (where $\sigma = \tau^{d/h}$).
+
+\smallskip
+\noindent\textbf{3. Simultaneous dual rails and single-target controlled linear algebra.}
+Raw square-coset tags $w^2 u^b$ bind when $u$ is nonsquare and hide when $u$ is square, giving only \emph{positive} monotone access to nonsquare predicates.
+To obtain exact negations across all polynomially many raw queries $u_i \in E_i^\times$ simultaneously without multiplying inverse-polynomial guesses, we form $G = \prod_i E_i^\times$, guess a single dimension $k \in \{0, \dots, H'\}$ (with $H' + 1$ a power of two) and random $B = (b_1, \dots, b_k) \in G^k$, put $C = \bigvee_i [v_i \notin \langle B \rangle]$ on the verifier's prechallenge, and put $I = \bigwedge_j [b_j \notin \langle B_{-j} \rangle]$ on the prover's response.
+Whenever $C$ hides and $I$ binds, $B$ is a basis of a subspace containing every $v_i$, and $\bigwedge_j [b_j \notin \langle B_{-j}, v_i \rangle]$ is an exact positive encoding of $v_i = 0$.
+
+With both polarities available for every raw query, we test consistency of the secretly selected linear systems over $S = \ZZ/h^f$ in both polarities.
+The primal tag binds iff the selected rows are inconsistent.
+For the dual tag (binding iff consistent), because $S = \ZZ/h^f$ is a local principal ideal ring with unique minimal nonzero ideal $h^{f-1}S$, a target $y$ lies outside the image submodule if and only if there is a left annihilator $\lambda$ supported on the selected rows with $\lambda y = h^{f-1}$: a single primal tag suffices.
+
+\smallskip
+\noindent\textbf{4. Untrusted setups and shallow public-divisor primality validation.}
+A malicious verifier can choose a setup with colliding bins, missing primes, or bad conductors; on such a setup the linear decoder might output a composite base whose product nevertheless equals $N$ (for example, $(pq, 1)$ and $(p, 1)$ at $N = p^2 q$).
+Therefore the commitment $D$ does not trust the decoded list: it validates that every candidate base $x$ is a prime divisor of $N$, that bases are distinct, that exponents lie in $[1, n]$, and that the exact integer product equals $N$.
+Since unique factorization guarantees that at most one sorted list can pass validation, on any $(N, y) \in L_F$ every setup with $C$ hiding and $I$ binding makes $D$ hide, regardless of how malformed the arithmetic parameters were.
+
+To express primality of a hidden divisor $x \mid N$ as a polynomial-size $O(\log n)$-depth Boolean formula, we exploit the fact that $N$ is \emph{public}.
+In deterministic polynomial-time preprocessing from $N$ alone, we precompute $(X + a)^{2^j} \bmod (N, X^r - 1)$ for all small AKS moduli $r \le R = \max(7, n^5)$, bases $a \le \lfloor \sqrt{r} \, n \rfloor$, and bit positions $0 \le j < n$.
+Inside the formula, selecting factors by the bits of $x$, multiplying them as integer polynomials via Kronecker packing and uniform $\TC^0$ iterated integer multiplication \cite{HAB02}, folding modulo $X^r - 1$, and reducing coefficients modulo $x$ computes $(X + a)^x \bmod (x, X^r - 1)$ exactly whenever $x \mid N$.
+Exact integer $j$-th root extraction ($2 \le j \le n$) is likewise implemented in uniform $\TC^0$ via a precomputed dyadic scaling factor and an $O(n)$-term binomial series, yielding a single parallel layer of controlled linear equations feeding into one polynomial-size monotone formula.
+
+\smallskip
+\noindent\textbf{5. Sequential verifier-knowledge proof and strict-time exact simulation.}
+A parallel $K$-bit verifier-knowledge proof permits rewinding extraction in expected polynomial time, with an exponentially rare $2^{-K}$ fallback that factors $N$ by trial division; truncating that fallback destroys exactness because the surviving probability can depend on the verifier's transcript.
+Instead, we have the verifier run $K$ \emph{sequential} binary special-soundness proofs of knowledge of a representation of $c = C(e)$, with $K \ge 2n^2 + n + \lceil \log_2(4t) \rceil + 1$.
+For a fixed malicious verifier tape, the simulator explores only the unique live accepting path before encountering a node where both binary challenges verify (at most $2K$ evaluations, strict polynomial time).
+If a double-answer node is reached, an opening $e_0$ is extracted and ordinary fair challenges are replayed; if the spine dies early, no accepting path exists and ordinary replay suffices.
+If instead every level $1, \dots, K$ has a unique accepting child, the unique fully passing prefix has real probability $2^{-K}$, while first rejection at level $j$ has probability $2^{-j}$.
+Because $N$ has \emph{exactly one} valid padded $K$-bit canonical factorization string $w_N$ (recognizable deterministically by AKS), the simulator draws a uniform $K$-bit word $W$: on the event $W = w_N$ (exact probability $2^{-K}$), it takes the stored passing prefix and uses the now-known prime factors to compute the applicable bit label $b_*$ deterministically via Frobenius idempotent splitting (without polynomial factorization over $\FF_p$ or square roots); on $W \ne w_N$, it selects the first-rejection level $j$ using an independent uniform nonzero $K$-bit draw $U$ (obtained by one $K$-bit draw that outputs $\bot$ on $0^K$, matched by dummy draws on all other branches).
+Finally, $L = n + \lceil \log_2(4t) \rceil + 1$ trials of the response continuation give a second verifier-independent survival factor $1 - 2^{-L}$ per round.
+Over $t$ rounds, the exact real view is reproduced with fixed dyadic survival mass $q = (1 - 2^{-K})^t (1 - 2^{-L})^t \ge 1 - 2^{-n-1}$, independent of the verifier, its coins, and its auxiliary input.
+Prepending an initial prover message $\GO/\STOP$ with exact probability $q$ (following \cite{GT14}) removes the failure symbol $\bot$ altogether.
+
+%======================================================================
+\section{Preliminaries}
+%======================================================================
+
+\subsection{Notation and finite \'etale algebras}
+Throughout the paper, $N \ge 2$ denotes the input integer and $n = \lceil \log_2(2N) \rceil \ge 2$, so $N \le 2^{n-1} < 2^n$.
+For a prime $p$ and nonzero integer $m$, $v_p(m)$ is the $p$-adic valuation of $m$, and $p^e \parallel m$ means $e = v_p(m)$.
+For a bit $b \in \{0,1\}$ we identify $0$ with false and $1$ with true; for an odd modulus $m$ and $\gcd(a, m) = 1$, we write $\bit\leg{a}{m} \in \{0,1\}$ for the additive Jacobi bit defined by $(-1)^{\bit(a/m)} = \leg{a}{m}$.
+
+Let $R = \ZZ/A$ for an odd integer $A$ satisfying $3 \le A \le N$ (so $\omega(A) \le \log_2 A < n$ and $\log A = O(n)$; in our application $A \mid N$).
+A \emph{finite \'etale $R$-algebra} $E$ of constant rank $r$ is presented explicitly as a free $R$-module $R^r$ together with a basis multiplication table $(c_{ijk}) \in R^{r^3}$ and unit element $1_E \in R^r$ such that for every prime $p \mid A$, the reduction $E/pE$ is a finite product of finite fields $\prod_{P \mid p} \FF_{p^{d_P}}$ with $\sum_{P \mid p} d_P = r$.
+We say $E$ is a \emph{cyclic $C_d$-torsor} over $R$ (with $d$ coprime to $A$) if $E$ is a finite \'etale $R$-algebra of rank $d$ equipped with an $R$-algebra automorphism $\tau$ of order $d$ such that for every $p \mid A$, $\langle \tau \rangle$ acts simply transitively on $\Hom_{\FF_p}(E/pE, \overline{\FF}_p)$.
+Every prime $p \mid A$ then determines a unique residue $L(p) \in \ZZ/d$ such that the Frobenius endomorphism $x \mapsto x^p$ on $E/pE$ coincides with $\tau^{L(p)}$.
+
+An element $u \in E$ is a unit ($u \in E^\times$) if and only if the $r \times r$ matrix $M_u$ of multiplication by $u$ on $R^r$ has $\gcd(\det M_u, A) = 1$; lifting entries of $M_u$ to $\{0, \dots, A-1\} \subset \ZZ$, this is tested in deterministic time polynomial in $(r, \log A)$ by computing the integer determinant $\det M_u$ via fraction-free Gaussian elimination and checking $\gcd(\det M_u, A) = 1$ with Euclid's algorithm.
+We record two standard properties of unit groups of finite \'etale algebras over odd $R = \ZZ/A$.
+
+\begin{lemma}\label{lem:etale-units}
+Let $A$ be an odd integer with $3 \le A \le N$, and let $E$ be a finite \'etale algebra of rank $r$ over $R = \ZZ/A$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Squareclasses ignore multiplicities:} Write $E/pE \cong \prod_{P \mid p} \FF_{p^{d_P}}$ for each $p \mid A$.
+  The natural reduction map $E^\times \to \prod_{p \mid A} (E/pE)^\times$ induces an isomorphism of $\FF_2$-vector spaces
+  \[
+    E^\times / (E^\times)^2 \;\cong\; \prod_{p \mid A} \prod_{P \mid p} \FF_{p^{d_P}}^\times / (\FF_{p^{d_P}}^\times)^2 \;\cong\; \FF_2^{\sum_{p \mid A} \#\{P \mid p\}}.
+  \]
+  In particular, $\dim_{\FF_2}(E^\times / (E^\times)^2) \le r \cdot \omega(A) \le r n$.
+  \item \emph{Unit density:} If every prime divisor $p$ of $A$ satisfies $p \ge 4 r n$, then a uniformly random element of $E \cong R^r$ belongs to $E^\times$ with probability at least $3/4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the Chinese Remainder Theorem, $E \cong \prod_{p^e \parallel A} E/p^e E$.
+For each prime power $p^e \parallel A$, the kernel of reduction $(E/p^e E)^\times \to (E/pE)^\times$ is $1 + p(E/p^e E)$, a finite $p$-group.
+Since $p$ is odd, squaring is a bijection on $1 + p(E/p^e E)$, and every element of $(E/pE)^\times$ lifts to $(E/p^e E)^\times$.
+Hence $(E/p^e E)^\times / ((E/p^e E)^\times)^2 \cong (E/pE)^\times / ((E/pE)^\times)^2$, and each finite-field factor $\FF_{p^{d_P}}^\times$ of odd characteristic has squareclass quotient $\FF_2$.
+The number of field factors above $p$ is at most $\rank(E/pE) = r$, and $\omega(A) \le n$, proving (i).
+
+For (ii), a uniformly random element of $E$ has independent uniform projections in each field factor $\FF_{p^{d_P}}$ ($p \mid A$, $P \mid p$), and is a unit iff every projection is nonzero.
+Thus
+\[
+  \Pr_{x \in E}[x \notin E^\times] \le \sum_{p \mid A} \sum_{P \mid p} p^{-d_P} \le \sum_{p \mid A} \frac{r}{p} \le \frac{\omega(A) r}{4 r n} \le \frac{1}{4}. \qedhere
+\]
+\end{proof}
+
+\subsection{Exact fair-coin bounded rejection sampling}
+We work throughout in the standard model of strict probabilistic polynomial-time (PPT) machines whose only source of randomness is a tape of independent unbiased coins.
+To sample uniformly from a finite set of non-power-of-two size without introducing statistical error or unbounded runtime, we use capped rejection sampling with an explicit abort flag.
+
+\begin{lemma}\label{lem:fair-coin-sampler}
+Let $C \ge 1$ be a cap parameter.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For any integer $M \ge 2$, let $\ell = \lceil \log_2 M \rceil$.
+  Drawing up to $C$ independent uniform strings in $\{0, \dots, 2^\ell - 1\}$ and outputting the first one strictly less than $M$ (or $\ABORT$ if none occurs) runs in strict time $O(C \ell)$, aborts with probability $(1 - M/2^\ell)^C \le 2^{-C}$, and conditional on not aborting outputs an \emph{exact} uniform element of $\{0, \dots, M-1\}$.
+  \item Let $A$ be an odd integer with $3 \le A \le N$, and let $E \cong (\ZZ/A)^r$ be a finite \'etale algebra over $R = \ZZ/A$ with every prime factor $p \mid A$ satisfying $p \ge 4 r n$.
+  Sampling a candidate in $E$ by running \textup{(i)} on each of its $r$ coordinates (with cap $C_0$), testing $u \in E^\times$, and repeating up to $C_1$ times (outputting $\ABORT$ if any coordinate cap or the $C_1$ unit attempts fail) runs in strict polynomial time in $(r, n, C_0, C_1)$, aborts with probability at most $C_1 r 2^{-C_0} + (1/4)^{C_1}$ depending only on $(A, E, C_0, C_1)$, and conditional on not aborting outputs an \emph{exact} uniform unit of $E^\times$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) is immediate since $M / 2^\ell > 1/2$.
+In (ii), conditional on no coordinate abort in a given attempt, the $r$ coordinates are independent and uniform in $\ZZ/A$, so the element is uniform in $E$ and lies in $E^\times$ with probability at least $3/4$ by Lemma~\ref{lem:etale-units}(ii).
+The overall abort event is the union of at most $C_1 r$ coordinate-cap failures (each of probability $\le 2^{-C_0}$) and $C_1$ consecutive nonunit draws (joint probability $\le (1/4)^{C_1}$).
+Conditional on accepting at attempt $j$, the output is uniform on $E^\times$.
+\end{proof}
+
+\subsection{Interactive proofs and super-perfect zero knowledge}
+We recall the standard definitions of interactive proof systems \cite{GMR89,GO94} and super-perfect zero knowledge \cite{GT14}.
+An interactive proof system $(P, V)$ for a language $L \subseteq \{0,1\}^*$ consists of a (possibly computationally unbounded) interactive prover $P$ and a strict PPT verifier $V$.
+We write $\langle P, V \rangle(x)$ for $V$'s output bit at the end of the interaction on common input $x$, and $\View_{V^*}\langle P, V^*(z) \rangle(x)$ for the random variable comprising $(x, z)$, the internal random tape of $V^*$, and the complete sequence of messages received by $V^*$ during its interaction with $P$ on common input $x$ and auxiliary input $z \in \{0,1\}^*$.
+
+\begin{definition}\label{def:spzk}
+An interactive proof system $(P, V)$ for $L$ has \emph{completeness error $\varepsilon_c$} and \emph{soundness error $\varepsilon_s$} if:
+\begin{itemize}
+  \item for every $x \in L$, $\Pr[\langle P, V \rangle(x) = 1] \ge 1 - \varepsilon_c(|x|)$;
+  \item for every $x \notin L$ and every interactive strategy $P^*$, $\Pr[\langle P^*, V \rangle(x) = 1] \le \varepsilon_s(|x|)$.
+\end{itemize}
+It is \emph{perfect zero knowledge} ($\PZK$) against auxiliary-input verifiers if for every strict PPT strategy $V^*$ there is a strict PPT simulator $S^*$ such that for every $x \in L$ and every $z \in \{0,1\}^*$:
+\[
+  \Pr[S^*(x, z) = \bot] \le \tfrac{1}{2},
+\]
+and conditioned on $S^*(x, z) \ne \bot$, the distribution of $S^*(x, z)$ is identical to $\View_{V^*}\langle P, V^*(z) \rangle(x)$.
+It is \emph{super-perfect zero knowledge} ($\SPZK$) if in addition $\Pr[S^*(x, z) = \bot] = 0$ for all $x \in L$ and $z \in \{0,1\}^*$ (see \cite[Definition~2.2]{GT14}).
+\end{definition}
+
+\subsection{Two-mode exact bit encodings}
+Our protocol composes instance-dependent bit commitments that satisfy a strict dichotomy between perfect hiding and perfect binding.
+
+\begin{definition}\label{def:exact-encoding}
+An \emph{exact bit encoding} $T$ consists of a finite nonempty randomness space $\Omega_T$ (whose membership $\omega \in \Omega_T$ is decidable in deterministic polynomial time), a deterministic polynomial-time commitment algorithm $\mathrm{Com}_T : \{0,1\} \times \Omega_T \to \{0,1\}^*$, and a capped fair-coin sampler $\mathrm{Samp}_T$ that outputs either $\ABORT$ (with some probability $p_{\mathrm{abort}}(T) < 1$ independent of the bit $b$) or a pair $(\mathrm{Com}_T(b, \omega), \omega)$ with $\omega$ strictly uniform in $\Omega_T$, such that $T$ satisfies one of the following two mutually exclusive modes:
+\begin{itemize}
+  \item \emph{binding} (value $1$): $\mathrm{Com}_T(0, \Omega_T) \cap \mathrm{Com}_T(1, \Omega_T) = \emptyset$;
+  \item \emph{hiding} (value $0$): there exists a bijection $\Phi_T : \Omega_T \to \Omega_T$ such that $\mathrm{Com}_T(1, \Phi_T(\omega)) = \mathrm{Com}_T(0, \omega)$ for every $\omega \in \Omega_T$.
+\end{itemize}
+A valid opening of a commitment $y$ to bit $b$ is any $\omega \in \Omega_T$ satisfying $\mathrm{Com}_T(b, \omega) = y$.
+In particular, when $T$ hides, $\mathrm{Com}_T(0, \omega)$ and $\mathrm{Com}_T(1, \omega)$ are identically distributed for uniform $\omega \in \Omega_T$, and $\Phi_T$ maps the uniform opening distribution in each commitment fiber for bit $0$ to the uniform opening distribution in the same fiber for bit $1$.
+\end{definition}
+
+Notice that every exact bit encoding $T$ is closed under monotone Boolean operations:
+\begin{itemize}
+  \item \emph{Disjunction} $T_1 \lor T_2$: on bit $b$, run $\mathrm{Samp}_{T_1}$ and $\mathrm{Samp}_{T_2}$ independently on the same bit $b$ (aborting if either aborts) and output the pair of commitments $(\mathrm{Com}_{T_1}(b, \omega_1), \mathrm{Com}_{T_2}(b, \omega_2))$.
+  This binds iff $T_1$ binds or $T_2$ binds; if both hide, $(\omega_1, \omega_2) \mapsto (\Phi_{T_1}(\omega_1), \Phi_{T_2}(\omega_2))$ is the switching bijection.
+  \item \emph{Conjunction} $T_1 \land T_2$: on bit $b$, draw a fair bit $s \in \{0,1\}$, run $\mathrm{Samp}_{T_1}$ on $s$ and $\mathrm{Samp}_{T_2}$ on $b \oplus s$ (aborting if either subsampler aborts), and output the pair of commitments (opening reveals $(s, \omega_1, \omega_2)$).
+  This binds iff both $T_1$ and $T_2$ bind; if $T_1$ hides, $(s, \omega_1, \omega_2) \mapsto (s \oplus 1, \Phi_{T_1}^{\pm 1}(\omega_1), \omega_2)$ (taking $\Phi_{T_1}$ when $s=0$ and $\Phi_{T_1}^{-1}$ when $s=1$) is a switching bijection, and symmetrically if $T_2$ hides.
+\end{itemize}
+The atomic exact bit encodings in our proof are \emph{squareclass nonmembership tags}.
+Let $G$ be a finite abelian group, $S = (g_1, \dots, g_\ell) \in G^\ell$, and $m \in G$.
+Define the encoding $[m \notin G^2 \langle S \rangle]$ on randomness $\Omega = \{0,1\}^\ell \times G$ by
+\begin{equation}\label{eq:coset-tag}
+  \mathrm{Com}(b; a_1, \dots, a_\ell, w) = m^b \Bigl(\prod_{j=1}^\ell g_j^{a_j}\Bigr) w^2.
+\end{equation}
+If $m \notin G^2 \langle S \rangle$, then the cosets $G^2 \langle S \rangle$ and $m G^2 \langle S \rangle$ are disjoint, so the tag binds.
+If $m \in G^2 \langle S \rangle$, write $m = \bigl(\prod_{j=1}^\ell g_j^{u_j}\bigr) \eta^2$ for fixed $u \in \{0,1\}^\ell$ and $\eta \in G$; then
+\begin{equation}\label{eq:coset-bijection}
+  \Phi(a, w) = \Bigl(a \oplus u,\; w \eta^{-1} \prod_{j : a_j = 0,\, u_j = 1} g_j^{-1}\Bigr)
+\end{equation}
+satisfies $m \bigl(\prod g_j^{a_j \oplus u_j}\bigr) \bigl(w \eta^{-1} \prod_{a_j=0, u_j=1} g_j^{-1}\bigr)^2 = \bigl(\prod g_j^{a_j}\bigr) w^2$ (since $a_j \oplus u_j = a_j - u_j + 2 \mathbf{1}_{a_j=0,u_j=1}$), and $\Phi$ is visibly a bijection on $\{0,1\}^\ell \times G$.
+Hence $[m \notin G^2 \langle S \rangle]$ is an exact bit encoding whose mode is $1$ iff $m \notin G^2 \langle S \rangle$.
+
+%======================================================================
+\section{Simultaneous Dual Rails for Squareclasses}
+%======================================================================
+
+Raw square-coset tags $[u_i \notin (E_i^\times)^2]$ provide only positive encodings of nonsquareness.
+To evaluate arbitrary Boolean formulas and controlled linear equations over raw square tests without losing exactness or multiplying inverse-polynomial success probabilities, we guard all raw queries together with a single randomly guessed basis in their direct product.
+
+\begin{lemma}[Simultaneous dual-rail basis guard]\label{lem:dual-rails}
+Let $A$ be an odd integer with $3 \le A \le N$, let $M \ge 1$, let $E_1, \dots, E_M$ be explicitly presented finite \'etale algebras over $\ZZ/A$ of ranks $r_1, \dots, r_M$, and let $u_i \in E_i^\times$ ($1 \le i \le M$).
+Put $G = \prod_{i=1}^M E_i^\times$, let $\iota_i : E_i^\times \hookrightarrow G$ embed $E_i^\times$ into the $i$-th factor (identity elsewhere), and let $v_i \in V := G / G^2$ be the class of $\iota_i(u_i)$.
+Let $H \ge n \sum_{i=1}^M r_i$ be any integer upper bound, and set $H' = 2^{\lceil \log_2(H+1) \rceil} - 1$.
+
+For any $k \in \{0, \dots, H'\}$ and any tuple $B = (b_1, \dots, b_k) \in G^k$, write $\bar b_j \in V$ for the class of $b_j$ and $B_{-j}$ for $B$ with $b_j$ omitted, and define the exact bit encodings:
+\begin{align*}
+  C &= \bigvee_{i=1}^M \bigl[\iota_i(u_i) \notin G^2 \langle B \rangle\bigr], &
+  I &= \bigwedge_{j=1}^k \bigl[b_j \notin G^2 \langle B_{-j} \rangle\bigr], \\
+  R_{i,1} &= \bigl[\iota_i(u_i) \notin G^2\bigr], &
+  R_{i,0} &= \bigwedge_{j=1}^k \bigl[b_j \notin G^2 \langle B_{-j}, \iota_i(u_i) \rangle\bigr] \qquad (1 \le i \le M),
+\end{align*}
+where an empty conjunction ($k=0$) is the constant binding encoding.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $k \in \{0, \dots, H'\}$ and every $B \in G^k$, if $C$ hides and $I$ binds, then for every $1 \le i \le M$ the encodings $R_{i,1}$ and $R_{i,0}$ are exact complements: $R_{i,1}$ binds iff $u_i \notin (E_i^\times)^2$, and $R_{i,0}$ binds iff $u_i \in (E_i^\times)^2$.
+  \item If $k$ is chosen uniformly in $\{0, \dots, H'\}$ (using $\lceil \log_2(H+1) \rceil$ fair coins) and $b_1, \dots, b_k$ are chosen independently and uniformly in $G$, then
+  \[
+    \Pr\bigl[C \text{ hides and } I \text{ binds}\bigr] > \frac{1}{4(H' + 1)} \ge \frac{1}{8(H + 1)}.
+  \]
+  \item $C$ is itself a single square-coset encoding of the form \eqref{eq:coset-tag} in the product group $G^M$ (with $kM$ generator bits).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:etale-units}(i), $\dim_{\FF_2} V = \sum_{i=1}^M \dim_{\FF_2}(E_i^\times / (E_i^\times)^2) \le n \sum_{i=1}^M r_i \le H \le H'$, and $v_i = 0$ in $V$ iff $u_i \in (E_i^\times)^2$.
+In particular $R_{i,1}$ always binds iff $v_i \ne 0$.
+
+For (i), suppose $C$ hides and $I$ binds.
+Because $I$ binds, no $\bar b_j$ lies in $\operatorname{span}_{\FF_2}\{\bar b_\ell : \ell \ne j\}$, so $(\bar b_1, \dots, \bar b_k)$ is linearly independent in $V$.
+Because $C$ hides, every $v_i$ lies in $\operatorname{span}_{\FF_2}(\bar b_1, \dots, \bar b_k)$ and thus has a unique expansion $v_i = \sum_{j=1}^k c_{ij} \bar b_j$ with $c_{ij} \in \FF_2$.
+For each $j \in \{1, \dots, k\}$, we have $\bar b_j \in \operatorname{span}_{\FF_2}(B_{-j}, v_i)$ if and only if $c_{ij} = 1$.
+Therefore $R_{i,0}$ binds iff $c_{ij} = 0$ for every $j \in \{1, \dots, k\}$, which holds iff $v_i = 0$.
+When $k = 0$, $C$ hiding forces every $v_i = 0$, and both $I$ and $R_{i,0}$ are empty conjunctions (binding), matching $v_i = 0$.
+
+For (ii), set $d_V = \dim_{\FF_2} V \le H'$.
+We have $k = d_V$ with probability $1/(H' + 1)$.
+Conditional on $k = d_V$, each $\bar b_j$ is independent and uniform in $V$ (since the quotient map $G \to V$ is a surjective homomorphism), so $(\bar b_1, \dots, \bar b_{d_V})$ is a basis of $V$ with probability
+\[
+  \prod_{j=1}^{d_V} \bigl(1 - 2^{-j}\bigr) > \prod_{j=1}^\infty \bigl(1 - 2^{-j}\bigr) > \frac{1}{4}
+\]
+(using $1 - 2^{-1} = 1/2$, $1 - 2^{-2} = 3/4$, and $\prod_{j \ge 3}(1 - 2^{-j}) > 1 - \sum_{j \ge 3} 2^{-j} = 3/4$, with $9/32 > 1/4$; for $d_V = 0$ the empty product is $1 > 1/4$).
+Whenever $(\bar b_1, \dots, \bar b_{d_V})$ is a basis of $V$, it is linearly independent and spans every $v_i \in V$, so $C$ hides and $I$ binds.
+
+For (iii), an OR of $M$ square-coset tags $m_i^e (\prod_{j=1}^k b_j^{a_{ij}}) w_i^2$ in $G$ is the single tag
+\[
+  \mathbf{m}^e \Bigl(\prod_{i=1}^M \prod_{j=1}^k \mathbf{b}_{i,j}^{a_{ij}}\Bigr) \mathbf{w}^2 \in G^M,
+\]
+where $\mathbf{m} = (\iota_1(u_1), \dots, \iota_M(u_M))$ and $\mathbf{b}_{i,j}$ places $b_j$ in coordinate $i$ and $1_G$ elsewhere.
+\end{proof}
+
+Notice that $R_{i,1}$ and $R_{i,0}$ are well-defined exact bit encodings even when $C$ binds or $I$ hides; Lemma~\ref{lem:dual-rails}(i) simply guarantees that on the good-mode domain ($C$ hides and $I$ binds), they are exact complements computing $[u_i \notin (E_i^\times)^2]$ and $[u_i \in (E_i^\times)^2]$.
+Moreover, each individual tag inside $R_{i,0}$ can be compressed into the single factor $E_i^\times$ only if $b_j$ were projected, which would lose cross-ring linear relations; keeping $b_j \in G$ preserves the exact subspace dimension $d_V$ across all $M$ rings, while each factor coordinate is still sampled separately in its own algebra $E_i^\times$.
+
+%======================================================================
+\section{Exact Controlled Linear Equations over \texorpdfstring{$\ZZ/h^f$}{Z/h\textasciicircum f}}
+%======================================================================
+
+Our arithmetic decoder solves systems of linear equations over $S = \ZZ/h^f$ (where $h$ is prime and $h^f$ is numerically bounded by a polynomial in $n$) whose row equations are public, while which rows are active is controlled by hidden exact bit encodings.
+We need exact bit encodings for \emph{both} consistency and inconsistency of such a secretly selected system.
+
+\begin{lemma}[Dual-polarity controlled linear consistency]\label{lem:controlled-linear}
+Let $S = \ZZ/h^f$ with $h$ prime and $d = h^f \ge 2$, let $\ell = \lceil \log_2 d \rceil$, and let $F_j(x) = y_j$ ($1 \le j \le m$) be public $S$-linear equations in $x \in S^v$ (where each $F_j : S^v \to S$ is $S$-linear and $y_j \in S$).
+Suppose that for each $j \in \{1, \dots, m\}$ we are given a pair of exact bit encodings $(T_j, \overline{T}_j)$.
+Then there exist polynomial-size exact bit encodings $\mathrm{Incon}$ and $\mathrm{Con}$ (of size polynomial in $m, v, d$, and the sizes of $T_j, \overline{T}_j$) such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Always-defined dichotomy:} Regardless of whether $T_j$ and $\overline{T}_j$ are complementary (relying only on the individual dichotomy of each $T_j, \overline{T}_j$ in Definition~\ref{def:exact-encoding}), both $\mathrm{Incon}$ and $\mathrm{Con}$ are exact bit encodings.
+  \item \emph{Primal correctness:} Letting $J_{\mathrm{sel}} = \{j : T_j \text{ binds}\}$, the encoding $\mathrm{Incon}$ binds if and only if the system $\{F_j(x) = y_j : j \in J_{\mathrm{sel}}\}$ has no solution $x \in S^v$.
+  \item \emph{Dual correctness:} Whenever $T_j$ and $\overline{T}_j$ are exact complements for all $j$ (so $\overline{T}_j$ binds iff $j \notin J_{\mathrm{sel}}$), the encoding $\mathrm{Con}$ binds if and only if $\{F_j(x) = y_j : j \in J_{\mathrm{sel}}\}$ is consistent over $S^v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Represent each residue $z \in S = \{0, \dots, d-1\}$ by its $\ell$-bit binary expansion $\beta(z) = (\beta_0(z), \dots, \beta_{\ell-1}(z)) \in \{0,1\}^\ell$.
+
+\smallskip
+\noindent\emph{Primal construction ($\mathrm{Incon}$).}
+To commit to a bit $b \in \{0,1\}$, sample $x \in S^v$ uniformly (using capped fair-coin rejection per coordinate as in Lemma~\ref{lem:fair-coin-sampler}(i)) and, for each $1 \le j \le m$ and $0 \le s < \ell$, independently commit to the bit $\beta_s(F_j(x) - b y_j)$ using $T_j$ (aborting if any sampler aborts).
+The opening is $(x, (\omega_{j,s}))$, and verification checks that each $\omega_{j,s}$ validly opens the $(j,s)$-th commitment to $\beta_s(F_j(x) - b y_j)$.
+
+Suppose first that the selected system $\{F_j(x) = y_j : j \in J_{\mathrm{sel}}\}$ has no solution in $S^v$.
+If some commitment could be validly opened to both $0$ and $1$, with witnesses $x^{(0)}, x^{(1)} \in S^v$, then for every $j \in J_{\mathrm{sel}}$ the binding property of $T_j$ forces $\beta_s(F_j(x^{(0)})) = \beta_s(F_j(x^{(1)}) - y_j)$ for all $s$, whence $F_j(x^{(1)} - x^{(0)}) = y_j$, contradicting inconsistency.
+Hence $\mathrm{Incon}$ binds.
+
+Suppose conversely that there exists $x_0 \in S^v$ with $F_j(x_0) = y_j$ for every $j \in J_{\mathrm{sel}}$.
+Define $\Phi$ on $\Omega_{\mathrm{Incon}}$ by sending $(x, (\omega_{j,s}))$ to $(x', (\omega'_{j,s}))$, where $x' = x + x_0$ and:
+\begin{itemize}
+  \item for $j \in J_{\mathrm{sel}}$, $F_j(x') - y_j = F_j(x) + F_j(x_0) - y_j = F_j(x)$, so every bit $\beta_s$ is unchanged and we set $\omega'_{j,s} = \omega_{j,s}$;
+  \item for $j \notin J_{\mathrm{sel}}$, $T_j$ hides with switching bijection $\Phi_{T_j}$; we set $\omega'_{j,s} = \omega_{j,s}$ if $\beta_s(F_j(x') - y_j) = \beta_s(F_j(x))$, else apply $\Phi_{T_j}$ (if the bit flips $0 \to 1$) or $\Phi_{T_j}^{-1}$ (if $1 \to 0$).
+\end{itemize}
+Then $\Phi$ is a bijection on $\Omega_{\mathrm{Incon}}$ sending bit-$0$ openings to bit-$1$ openings with the same commitment, so $\mathrm{Incon}$ hides.
+This proves (ii) and shows $\mathrm{Incon}$ is always an exact bit encoding.
+Notice also that for always-imposed rows ($T_j$ constant binding), one may simply output $F_j(x) - b y_j$ in the clear.
+
+\smallskip
+\noindent\emph{Dual construction ($\mathrm{Con}$).}
+Define $\mathrm{Con}$ to be the primal inconsistency encoding $\mathrm{Incon}$ applied to the dual linear system in variables $\lambda = (\lambda_1, \dots, \lambda_m) \in S^m$ consisting of:
+\begin{itemize}
+  \item the $v$ always-imposed equations $\sum_{j=1}^m \lambda_j F_j(e_r) = 0$ ($1 \le r \le v$, where $e_r$ is the $r$-th standard basis vector of $S^v$);
+  \item the single always-imposed equation $\sum_{j=1}^m \lambda_j y_j = h^{f-1}$;
+  \item for each $1 \le j \le m$, the equation $\lambda_j = 0$ controlled by the complementary encoding $\overline{T}_j$.
+\end{itemize}
+Because $\mathrm{Con}$ is an instance of $\mathrm{Incon}$, part (i) holds automatically.
+
+To prove (iii), assume $\overline{T}_j$ binds iff $j \notin J_{\mathrm{sel}}$.
+Write $F_{\mathrm{sel}} : S^v \to S^{J_{\mathrm{sel}}}$ for the $S$-linear map $x \mapsto (F_j(x))_{j \in J_{\mathrm{sel}}}$, let $U = \operatorname{Im}(F_{\mathrm{sel}}) \subseteq S^{J_{\mathrm{sel}}}$, and let $y_{\mathrm{sel}} = (y_j)_{j \in J_{\mathrm{sel}}} \in S^{J_{\mathrm{sel}}}$.
+A vector $\lambda \in S^m$ satisfies the active dual constraints iff $\lambda_j = 0$ for all $j \notin J_{\mathrm{sel}}$, the restricted functional $\tilde\lambda = (\lambda_j)_{j \in J_{\mathrm{sel}}} \in \Hom_S(S^{J_{\mathrm{sel}}}, S)$ vanishes on $U$, and $\tilde\lambda(y_{\mathrm{sel}}) = h^{f-1}$.
+
+If $y_{\mathrm{sel}} \in U$, then every $\tilde\lambda$ vanishing on $U$ satisfies $\tilde\lambda(y_{\mathrm{sel}}) = 0 \ne h^{f-1}$ in $S$, so the dual system is inconsistent and hence $\mathrm{Con}$ binds.
+Conversely, suppose $y_{\mathrm{sel}} \notin U$, and consider the finite quotient $S$-module $Q = S^{J_{\mathrm{sel}}} / U$ and the nonzero class $\bar y \in Q$ of $y_{\mathrm{sel}}$.
+By the structure theorem for finitely generated modules over $\ZZ/h^f$, $Q \cong \bigoplus_{i=1}^t \ZZ/h^{b_i}$ with $1 \le b_i \le f$.
+Since $\bar y \ne 0$, some coordinate of $\bar y$ in a summand $\ZZ/h^{b_i}$ is nonzero; write it as $u h^c \pmod{h^{b_i}}$ with $0 \le c < b_i$ and $h \nmid u$.
+Because $b_i + (f - 1 - c) \ge f$, multiplication by $u^{-1} h^{f - 1 - c}$ defines a well-defined $S$-module homomorphism $\ZZ/h^{b_i} \to \ZZ/h^f = S$ sending $u h^c \mapsto h^{f-1}$.
+Composing the projection $S^{J_{\mathrm{sel}}} \to Q \to \ZZ/h^{b_i}$ with this map gives an $S$-linear functional $\tilde\lambda : S^{J_{\mathrm{sel}}} \to S$ vanishing on $U$ with $\tilde\lambda(y_{\mathrm{sel}}) = h^{f-1}$.
+Extending $\tilde\lambda$ by $0$ outside $J_{\mathrm{sel}}$ yields a solution to the active dual system, so $\mathrm{Con}$ hides.
+\end{proof}
+
+%======================================================================
+\section{Oriented Prime-Conductor Torsors and Unconditional Row Span}
+%======================================================================
+
+In this section we construct explicit cyclic $C_d$-torsors of odd prime-power degree $d = h^f$ with prescribed conductor $t$ in deterministic time polynomial in $(d, \log t)$, form their integral quotient torsors for linear combinations $L_t - j L_u$, and prove unconditionally that polynomially many randomly sampled conductors give rows spanning $\FF_h^{\omega(A)}$ over any hidden prime support.
+
+\subsection{Deterministic construction of oriented prime-conductor torsors}
+For a prime $t$, an odd prime power $d = h^f \mid (t - 1)$, and a primitive $d$-th root of unity $\xi \in \FF_t^\times$, define the oriented Dirichlet character logarithm $L_{t,d} : (\ZZ/t)^\times \to \ZZ/d$ by
+\[
+  \xi^{L_{t,d}(x)} \equiv x^{(t-1)/d} \pmod t.
+\]
+Note that for any integer $A$ coprime to $t$, $L_{t,d}(A)$ is computed in time $\mathrm{poly}(d, \log t, \log A)$ by computing $A^{(t-1)/d} \bmod t$ via repeated squaring and enumerating the $d$ powers $\xi^0, \dots, \xi^{d-1} \bmod t$.
+
+\begin{theorem}\label{thm:compact-torsor}
+There is an unconditional deterministic algorithm that, given an odd prime power $d = h^f$ ($h$ an odd prime, $f \ge 1$), a prime $t \equiv 1 \pmod d$, and a primitive $d$-th root $\xi \in \FF_t^\times$, runs in bit time polynomial in $(d, \log t)$ and outputs:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item an integral basis multiplication table for an order $R_t$ of rank $d$ inside the unique cyclic degree-$d$ subfield $F_t \subset \QQ(\zeta_t)$, which is locally maximal and unramified at every rational prime $p \nmid dt$;
+  \item the integral matrix of a ring automorphism $\tau \in \operatorname{Aut}(R_t)$ of order $d$ generating $\Gal(F_t/\QQ)$, such that for every rational prime $p \nmid dt$, the arithmetic Frobenius $x \mapsto x^p$ on $R_t/pR_t$ equals $\tau^{L_{t,d}(p)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $K = \QQ(\zeta)$ where $\zeta = e^{2\pi i/d}$, with ring of integers $\OO_K = \ZZ[\zeta]$ of rank $\varphi(d) = (h-1)h^{f-1} < d$ and complex conjugation $\bar\zeta = \zeta^{-1}$.
+Then $\OO_K$ is a CM-order in the sense of Lenstra and Silverberg \cite[Definition~1.1]{LS19}.
+Since $t \equiv 1 \pmod d$, the $d$-th cyclotomic polynomial splits modulo $t$ as $\Phi_d(X) \equiv \prod_{a} (X - \xi^a) \pmod t$, where $a$ runs over $U_d := \{1 \le a < d : \gcd(a, d) = 1\}$.
+Hence the ideals $P_a = (t, \zeta - \xi^a) \subset \OO_K$ ($a \in U_d$) are the distinct prime ideals of $\OO_K$ lying above $t$, each of norm $t$, and $\overline{P_a} = P_{d-a}$.
+Form the integral ideal
+\[
+  J = \prod_{a \in U_d} P_a^a \subset \OO_K
+\]
+in the power basis of $\OO_K$ via Hermite normal form; its index in $\OO_K$ is $t^{\sum_{a \in U_d} a} = t^{d\varphi(d)/2}$, of bit length $O(d^2 \log t)$, and $J \overline{J} = \prod_{a \in U_d} P_a^d = t^d \OO_K$.
+
+\smallskip
+\noindent\emph{Step 1: Gauss resolvent and Stickelberger factorization.}
+To prove existence and identify the desired generator, fix in the analysis a primitive $t$-th root of unity $u = \zeta_t$ and the character $\chi : \FF_t^\times \to \langle \zeta \rangle$, $\chi(x) = \zeta^{L_{t,d}(x)}$.
+For each $b \in U_d$, consider the Gauss sum
+\[
+  G_b = \sum_{x=1}^{t-1} \chi(x)^{-b} u^x \in \OO_{K(u)}, \qquad G = G_1, \qquad \alpha = G^d.
+\]
+Because $\gcd(d, t) = 1$, $K \cap \QQ(u) = \QQ$ and $\Gal(K(u)/\QQ) \cong \Gal(K/\QQ) \times \Gal(\QQ(u)/\QQ)$.
+Write $\sigma_r \in \Gal(K(u)/K)$ for the automorphism $u \mapsto u^r$ ($r \in \FF_t^\times$) fixing $K$, and $\gamma_b \in \Gal(K(u)/\QQ(u))$ for $\zeta \mapsto \zeta^b$ ($b \in U_d$) fixing $u$.
+Then $\sigma_r(G) = \chi(r) G$ and $\gamma_b(G) = G_b$.
+It follows that $\alpha = G^d$ is fixed by every $\sigma_r$, hence $\alpha \in \OO_K$, and $K(G) = K F_t$, where $F_t = \QQ(u)^{\ker \chi}$ is the unique cyclic degree-$d$ subfield of $\QQ(u)$.
+The standard Gauss-sum norm identity gives $G_b \overline{G_b} = t$ for all $b \in U_d$, so $\alpha \bar\alpha = t^d$.
+
+Let $\mathfrak{P}_a$ be the unique prime ideal of $K(u)$ lying over $P_a$; since $t$ is totally ramified in $\QQ(u)/\QQ$, $\pi = u - 1$ is a uniformizer at $\mathfrak{P}_a$ with $v_{\mathfrak{P}_a}(P_a) = t - 1$.
+Put $B = a(t-1)/d \in \{1, \dots, t-2\}$.
+Expanding $u^x = (1 + \pi)^x = \sum_{k=0}^{t-1} \binom{x}{k} \pi^k$ gives $G = \sum_{k=0}^{t-1} c_k \pi^k$ with $c_k = \sum_{x=1}^{t-1} \chi(x)^{-1} \binom{x}{k} \in \OO_K$.
+Modulo $P_a$, we have $\zeta \equiv \xi^a$, so $\chi(x)^{-1} \equiv x^{-B} \pmod{P_a}$.
+For $0 \le k < B$, $\binom{x}{k}$ is a polynomial of degree $k$ over $\FF_t$, so every term $x^{m-B}$ ($0 \le m \le k$) has $-(t-1) < m - B < 0$ and sums to $0$ over $x \in \FF_t^\times$; thus $c_k \in P_a$ and $v_{\mathfrak{P}_a}(c_k \pi^k) \ge t - 1 + k > B$.
+For $k = B$, only the leading term $x^B / B!$ gives exponent $0$, so $c_B \equiv -1/B! \not\equiv 0 \pmod{P_a}$ and $v_{\mathfrak{P}_a}(c_B \pi^B) = B$.
+For $k > B$, $v_{\mathfrak{P}_a}(c_k \pi^k) \ge k > B$.
+Therefore $v_{\mathfrak{P}_a}(G) = B = a(t-1)/d$, whence $v_{P_a}(\alpha) = d B / (t-1) = a$.
+Since $J \mid (\alpha)$ and $N_{K/\QQ}(J) = t^{d\varphi(d)/2} = N_{K/\QQ}(\alpha)$ (from $\alpha \bar\alpha = t^d$), we conclude that $(\alpha) = J$.
+
+\smallskip
+\noindent\emph{Step 2: Recovering $\alpha$ deterministically.}
+Apply Theorem~1.3 of Lenstra and Silverberg \cite{LS19} to the CM-order $\OO_K$, the ideal $J$, and the totally positive element $t^d \in \OO_K$.
+In deterministic time polynomial in $(d, \log t)$, it returns an element $\alpha_0 \in \OO_K$ with $(\alpha_0) = J$ and $\alpha_0 \overline{\alpha_0} = t^d$.
+The quotient $\alpha / \alpha_0$ is a unit of $\OO_K$ of absolute value $1$ at every complex embedding, hence a root of unity in $K$.
+Since $d$ is odd, $\mu(K) = \{\pm \zeta^k : 0 \le k < d\}$ has size $2d$.
+
+We pin $\alpha$ uniquely among the $2d$ associates $\eta \alpha_0$ ($\eta \in \mu(K)$) by the congruence
+\begin{equation}\label{eq:alpha-pin}
+  \alpha \equiv -1 \pmod{\lambda^d \OO_K}, \qquad \lambda := 1 - \zeta.
+\end{equation}
+Indeed, $(\lambda)$ is the unique prime of $\OO_K$ above $h$, with $v_\lambda(h) = \varphi(d) = (h-1)h^{f-1}$.
+Since $\chi(x) \equiv 1 \pmod \lambda$, we have $-G \equiv -\sum_{x=1}^{t-1} u^x = 1 \pmod{\lambda \OO_{K(u)}}$.
+If $z \in 1 + \lambda^i \OO_{K(u)}$ with $1 \le i \le h^{f-1}$, then every binomial term $\binom{h}{k} \lambda^{ki}$ ($1 \le k \le h-1$) has $\lambda$-valuation at least $(h-1)h^{f-1} + i \ge hi$, so $z^h \in 1 + \lambda^{hi} \OO_{K(u)}$.
+Iterating $f$ times starting from $i = 1$ yields $(-G)^d \equiv 1 \pmod{\lambda^d \OO_{K(u)}}$; since $d$ is odd and $\OO_{K(u)}/\lambda^d$ is free over $\OO_K/\lambda^d$ (as $\gcd(d, t) = 1$), contraction to $\OO_K$ gives \eqref{eq:alpha-pin}.
+Conversely, since $\alpha$ is a $\lambda$-unit, $\eta \alpha \equiv -1 \pmod{\lambda^d}$ implies $\eta \equiv 1 \pmod{\lambda^d}$.
+For $\eta = -\zeta^k$, we have $\eta - 1 \equiv -2 \not\equiv 0 \pmod{\lambda}$ because $h$ is odd.
+For $\eta = \zeta^k$ with $k \not\equiv 0 \pmod d$, writing $s = v_h(k) \in \{0, \dots, f-1\}$, $\zeta^k$ is a primitive $h^{f-s}$-th root of unity, so $v_\lambda(1 - \zeta^k) = \varphi(d)/\varphi(h^{f-s}) = h^s \le h^{f-1} < d$.
+Hence testing \eqref{eq:alpha-pin} over $\eta \in \mu(K)$ selects $\alpha$ uniquely.
+
+\smallskip
+\noindent\emph{Step 3: Deterministic Galois descent to $F_t$.}
+Form the field $E = K[Y]/(Y^d - \alpha)$.
+Because $v_{P_1}(\alpha) = 1$, $Y^d - \alpha$ is Eisenstein at $P_1$ and hence irreducible over $K$, so $Y \mapsto G$ defines a $K$-isomorphism $E \xrightarrow{\sim} K F_t$.
+We determine the explicit lifts $\tilde\gamma_b \in \Gal(E/\QQ)$ corresponding to $\gamma_b \in \Gal(KF_t/F_t)$ for every rational prime $b < d$ with $b \ne h$.
+Note that every element of $U_d$ is a product of such primes $b$, so $\{\gamma_b : b < d \text{ prime},\, b \ne h\}$ generates $\Gal(KF_t/F_t)$, and since $t \equiv 1 \pmod d$ we automatically have $b < d < t$.
+
+For each such prime $b$, set $x_b = G^b / G_b \in K$.
+Since $\gamma_b^{-1}(P_a) = (t, \zeta^{b^{-1}} - \xi^a) = P_{ab \bmod d}$ (taking $ab \bmod d \in \{1, \dots, d-1\}$), the Stickelberger valuations give
+\[
+  v_{P_a}(x_b) = \frac{ab - (ab \bmod d)}{d} = \left\lfloor \frac{ab}{d} \right\rfloor \ge 0,
+\]
+while $x_b \overline{x_b} = t^b / t = t^{b-1}$.
+Because $x_b = G^b \overline{G_b}/t$ satisfies $x_b^d = \alpha^b / \gamma_b(\alpha)$, the fractional ideal $(x_b)$ is supported solely on the primes $P_a$ above $t$.
+Writing $J_b = \prod_{a \in U_d} P_a^{\lfloor ab/d \rfloor}$, we have $\lfloor ab/d \rfloor + \lfloor (d-a)b/d \rfloor = b - 1$ for all $a \in U_d$, so $J_b \overline{J_b} = t^{b-1} \OO_K$ and $(x_b) = J_b$.
+Applying \cite[Theorem~1.3]{LS19} to $(\OO_K, J_b, t^{b-1})$ yields an associate of $x_b$ up to $\mu(K) = \mu_{2d}$.
+We pin $x_b$ uniquely among its $2d$ associates by testing the two conditions:
+\begin{equation}\label{eq:xb-pin}
+  x_b^d \gamma_b(\alpha) = \alpha^b \qquad \text{and} \qquad x_b \equiv \chi(b)^b \pmod{b \OO_K}.
+\end{equation}
+Both hold for $x_b = G^b / G_b$: the first is $(G^b/G_b)^d \gamma_b(G^d) = G^{bd} = \alpha^b$, and for the second, Frobenius modulo $b$ in $\OO_{K(u)}$ yields
+\[
+  G^b \equiv \sum_{x=1}^{t-1} \chi(x)^{-b} u^{bx} = \sum_{y=1}^{t-1} \chi(b^{-1} y)^{-b} u^y = \chi(b)^b G_b \pmod{b \OO_{K(u)}}.
+\]
+Since $G_b \overline{G_b} = t$ and $b < t$ is prime, $G_b$ is invertible modulo $b \OO_{K(u)}$, giving $x_b \equiv \chi(b)^b \pmod{b \OO_K}$ by contraction.
+Conversely, for $\eta \in \mu_{2d}$, the first equation in \eqref{eq:xb-pin} forces $\eta^d = 1$, hence $\eta \in \mu_d$ (as $d$ is odd).
+If $\eta \in \mu_d \setminus \{1\}$ satisfied $\eta \equiv 1 \pmod{b \OO_K}$, then $b$ would divide $N_{K/\QQ}(1 - \eta)$, which is a power of $h$ (since $1 - \eta$ divides $d = h^f$ in $\OO_K$), contradicting $b \ne h$.
+Thus \eqref{eq:xb-pin} uniquely identifies $x_b$.
+
+Now $\tilde\gamma_b : \zeta \mapsto \zeta^b,\; Y \mapsto Y^b / x_b$ is a well-defined automorphism of $E/\QQ$ matching $\gamma_b$ under $Y \mapsto G$.
+Note that $1/x_b = \overline{x_b}/t^{b-1}$, so $\tilde\gamma_b(Y^j) = Y^{bj}/x_b^j$ ($0 \le j < d$) has denominator dividing $t^{(b-1)(d-1)}$; hence the matrices of $\tilde\gamma_b$ in the $\QQ$-basis $\{\zeta^i Y^j : 0 \le i < \varphi(d),\, 0 \le j < d\}$ have bit lengths polynomial in $(d, \log t)$.
+
+\smallskip
+\noindent\emph{Step 4: Integral order and Frobenius orientation.}
+Put $U = \OO_K[Y] = \ZZ[\zeta, Y] \subset E$.
+The $\QQ$-subspace $F_t = \bigcap_{b} \ker(\tilde\gamma_b - \mathrm{id}_E) \subset E$ has dimension $d$, and the intersection $R_t = U \cap F_t$ is a free $\ZZ$-module of rank $d$ whose $\ZZ$-basis and multiplication table are computed by exact integer kernel computation (clearing the common denominator $t^{(b-1)(d-1)}$ in each $\tilde\gamma_b - \mathrm{id}_E$) in time polynomial in $(d, \log t)$.
+By the discriminant tower formula, $\disc(U/\ZZ) = \disc(\OO_K/\ZZ)^d \cdot N_{K/\QQ}(\disc(Y^d - \alpha))$ is supported solely on primes dividing $dt$, because $\disc(Y^d - \alpha) = \pm d^d \alpha^{d-1}$ and $(\alpha) = J$ lies over $t$.
+Hence for every rational prime $p \nmid dt$, $U_{(p)} = \OO_{E,(p)}$ and therefore $(R_t)_{(p)} = \OO_{E,(p)} \cap F_t = \OO_{F_t,(p)}$, which is unramified at $p$ since $F_t \subset \QQ(u)$ is unramified outside $t$.
+
+Finally, let $\tau \in \Gal(E/K)$ send $Y \mapsto \zeta Y$.
+Clearly $\tau$ preserves $U$, has order $d$, and commutes with every $\tilde\gamma_b$ because
+\[
+  \tilde\gamma_b(\tau(Y)) = \tilde\gamma_b(\zeta Y) = \zeta^b Y^b / x_b = \tau(Y)^b / x_b = \tau(\tilde\gamma_b(Y)).
+\]
+Thus $\tau$ restricts to a ring automorphism of $R_t$ generating $\Gal(F_t/\QQ)$.
+For any prime $p \nmid dt$, the Frobenius automorphism of $p$ in $\Gal(K(u)/\QQ)$ is $(\gamma_p, \sigma_p)$.
+On $F_t = K(u)^{\Gal(K/\QQ) \times \ker\chi}$, $\gamma_p$ acts trivially while $\sigma_p(G) = \chi(p) G = \zeta^{L_{t,d}(p)} G = \tau^{L_{t,d}(p)}(G)$, so $\Frob_p|_{F_t} = \tau^{L_{t,d}(p)}|_{F_t}$.
+The reduction of $\tau^{L_{t,d}(p)}$ to $R_t/pR_t = \OO_{F_t}/p\OO_{F_t}$ is therefore the arithmetic Frobenius $x \mapsto x^p$.
+\end{proof}
+
+\subsection{Integral quotient torsors for linear relations}
+To detect relations $L_{t_1,d}(p) - j L_{t_2,d}(p) \equiv 0 \pmod d$ at hidden primes $p \mid A$, we take the invariant suborder of the tensor product before reducing modulo $A$.
+
+\begin{lemma}\label{lem:quotient-torsor}
+Let $d = h^f$ be an odd prime power, let $A \ge 3$ be odd with $\gcd(A, d) = 1$, and let $(R_1, \tau_1)$ and $(R_2, \tau_2)$ be rank-$d$ orders over $\ZZ$ with order-$d$ automorphisms whose base changes to $R = \ZZ/A$ are cyclic $C_d$-torsors with Frobenius shifts $L_1(p), L_2(p) \in \ZZ/d$ at each $p \mid A$.
+For any $j \in \ZZ/d$, put
+\[
+  R_{1,2,j} = \ker_\ZZ\bigl(\tau_1^j \otimes \tau_2 - \mathrm{id}\bigr) \subset R_1 \otimes_\ZZ R_2.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $R_{1,2,j}$ is a saturated subring and $\ZZ$-direct summand of $R_1 \otimes_\ZZ R_2$ of rank $d$, computable in deterministic polynomial time in $(d, \text{bit size of } R_1, R_2)$.
+  \item The automorphism $\tau_1 \otimes \mathrm{id}$ restricts to an order-$d$ automorphism $\tau$ of $R_{1,2,j}$, and $T := R_{1,2,j} \otimes_\ZZ (\ZZ/A)$ equipped with $\tau$ is a cyclic $C_d$-torsor over $\ZZ/A$ whose Frobenius shift at every $p \mid A$ is $L_1(p) - j L_2(p) \in \ZZ/d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $M = R_1 \otimes_\ZZ R_2$, a free $\ZZ$-module of rank $d^2$, and $\alpha_j = \tau_1^j \otimes \tau_2 \in \operatorname{Aut}(M)$ of order $d$.
+Since $R_{1,2,j} = \ker_\ZZ(\alpha_j - \mathrm{id})$ is a kernel in a free $\ZZ$-module, $M / R_{1,2,j}$ is torsion-free, so $R_{1,2,j}$ is a $\ZZ$-direct summand of $M$ (computable via integer Hermite/Smith normal form) and clearly closed under multiplication.
+Because $\tau_1 \otimes \mathrm{id}$ commutes with $\alpha_j$, it preserves $R_{1,2,j}$.
+
+Since $R_1/pR_1$ and $R_2/pR_2$ are $C_d$-torsors over $\FF_p$ for every $p \mid A$, their tensor product $M/pM$ is finite \'etale of rank $d^2$ over $\FF_p$, and $C_d \times C_d = \langle \tau_1 \otimes \mathrm{id}, \mathrm{id} \otimes \tau_2 \rangle$ acts simply transitively on its $d^2$ geometric points $\Spec(M \otimes_\ZZ \overline{\FF}_p)$.
+The subgroup $K_j = \langle \alpha_j \rangle = \{(jb, b) : b \in \ZZ/d\}$ has order $d$ and acts freely with $d$ orbits.
+Because $d$ is invertible in $\ZZ/A$, the averaging operator $P_j = \frac{1}{d} \sum_{b=0}^{d-1} \alpha_j^b$ is an idempotent on $M \otimes_\ZZ (\ZZ/A)$ whose image is the invariant subalgebra $(M \otimes_\ZZ \ZZ/A)^{\alpha_j = 1}$.
+On one hand, $R_{1,2,j} \otimes_\ZZ (\ZZ/A)$ embeds (as a direct summand) into $(M \otimes_\ZZ \ZZ/A)^{\alpha_j = 1}$.
+On the other hand, for every $x \in M$, $\sum_{b=0}^{d-1} \alpha_j^b(x) \in R_{1,2,j}$, and since $d \in (\ZZ/A)^\times$, $P_j(M \otimes_\ZZ \ZZ/A) \subseteq R_{1,2,j} \otimes_\ZZ (\ZZ/A)$.
+Thus $T = R_{1,2,j} \otimes_\ZZ (\ZZ/A) = (M \otimes_\ZZ \ZZ/A)^{\alpha_j = 1}$; in particular, $T/pT = (M/pM)^{K_j}$ has $\FF_p$-dimension $d$ for every $p \mid A$, forcing $\rank_\ZZ R_{1,2,j} = d$.
+
+Moreover, at each $p \mid A$, $T/pT = (M/pM)^{K_j}$ is finite \'etale of degree $d$ with geometric points $(C_d \times C_d)/K_j$, on which $\tau = \tau_1 \otimes \mathrm{id}$ acts simply transitively (as $(1,0)$ generates the quotient).
+Since Frobenius on $M/pM$ is $\tau_1^{L_1(p)} \otimes \tau_2^{L_2(p)} = (\tau_1 \otimes \mathrm{id})^{L_1(p) - j L_2(p)} \alpha_j^{L_2(p)}$, its restriction to the $\alpha_j$-invariants $T/pT$ is $\tau^{L_1(p) - j L_2(p)}$.
+\end{proof}
+
+Notice that Lemma~\ref{lem:quotient-torsor} holds uniformly for every $j \in \ZZ/d$ (including $j = 0$ and nonunits $j$) and even when $R_1 = R_2$, because $R_1 \otimes_\ZZ R_1$ still carries a simply transitive $C_d \times C_d$-action on its $d^2$ geometric points.
+
+\subsection{Unconditional full-rank character row span}
+We now show that sampling prime conductors from a dyadic interval of polynomial bit length yields rows spanning $\FF_h^k$ modulo $h$ unconditionally.
+
+\begin{theorem}\label{thm:row-span}
+There exists an effective absolute constant $C_0 \ge 100$ with the following property.
+Let $A \ge 3$ be an odd integer, let $n \ge \lceil \log_2(2A) \rceil$ be any integer, write $p_1, \dots, p_k$ for the distinct prime factors of $A$, and let $d = h^f$ be any odd prime power with $\gcd(A, d) = 1$.
+Set $B = \lceil C_0 (d^8 n^2 + d) \rceil$ and $X = 2^B$ (so $X > \max(A, d)$).
+For any nonzero vector $c = (c_1, \dots, c_k) \in \FF_h^k$, a uniformly random integer $t \in [X, 2X)$ is a prime satisfying $t \equiv 1 \pmod d$ and
+\begin{equation}\label{eq:escape}
+  \sum_{i=1}^k c_i L_{t,d}(p_i) \not\equiv 0 \pmod h \qquad \text{for every primitive $d$-th root } \xi \in \FF_t^\times
+\end{equation}
+with probability at least $\frac{1}{4 d B}$.
+\end{theorem}
+
+\begin{proof}
+Choose representatives $c_i \in \{0, 1, \dots, h-1\}$ (not all zero) and put $a = \prod_{i=1}^k p_i^{c_i}$.
+Then $a \le A^{h-1} < 2^{h n}$ and $v_{p_{i_0}}(a) = c_{i_0} \in \{1, \dots, h-1\}$ for some $i_0$.
+Set $K = \QQ(\zeta_d)$ and $L = K(a^{1/h})$.
+Since $p_{i_0} \nmid d$, $p_{i_0}$ is unramified in $K$, so any prime ideal $\mathfrak{p}$ of $K$ above $p_{i_0}$ has $v_{\mathfrak p}(a) = c_{i_0}$ coprime to $h$.
+Thus $a \notin (K^\times)^h$; since $h$ is prime, $X^h - a$ is irreducible over $K$.
+Because $\zeta_h = \zeta_d^{d/h} \in K$, $L$ is the splitting field of $(X^d - 1)(X^h - a)$ over $\QQ$, hence Galois over $\QQ$ with Galois group $G = \Gal(L/\QQ)$ of order
+\[
+  n_L = [L : \QQ] = h \varphi(d) \le d^2.
+\]
+Put $H = \Gal(L/K) \cong C_h$.
+For $\tau \in H$ sending $a^{1/h} \mapsto \zeta_h a^{1/h}$ and any lift $\tilde\sigma_b \in G$ sending $\zeta_d \mapsto \zeta_d^b$ ($b \in (\ZZ/d)^\times$) and fixing $a^{1/h}$, we have $\tilde\sigma_b \tau \tilde\sigma_b^{-1}(a^{1/h}) = \zeta_h^b a^{1/h} = \tau^b(a^{1/h})$.
+As $b \bmod h$ sweeps all of $\FF_h^\times$, the $h - 1$ nonidentity elements of $H$ form a single conjugacy class $C = H \setminus \{1\}$ in $G$, of density $|C|/|G| = (h - 1)/(h \varphi(d)) = 1/d$.
+
+Let $t \in [X, 2X)$ be any prime with $\Frob_t \in C$.
+Since $X > \max(A, d)$, $t$ is automatically unramified in $L$ (the ramified primes divide $da$).
+The restriction $\Frob_t|_K = 1$ means $t$ splits completely in $K = \QQ(\zeta_d)$, i.e., $t \equiv 1 \pmod d$.
+The condition $\Frob_t \in H \setminus \{1\}$ means $X^h - a$ has no root in $\FF_t$, i.e., $a^{(t-1)/h} \not\equiv 1 \pmod t$.
+For any primitive $d$-th root $\xi \in \FF_t^\times$, raising $\xi^{\sum c_i L_{t,d}(p_i)} \equiv a^{(t-1)/d} \pmod t$ to the $(d/h)$-th power shows that $\sum c_i L_{t,d}(p_i) \not\equiv 0 \pmod h$ iff $a^{(t-1)/h} \not\equiv 1 \pmod t$.
+Thus every prime $t \in [X, 2X)$ counted by $\pi_C(2X) - \pi_C(X)$ satisfies \eqref{eq:escape}.
+
+We bound the absolute discriminant $\Delta_L = |\disc(L/\QQ)|$.
+Since $\Delta_K \mid d^{\varphi(d)}$ and the relative discriminant ideal $\mathfrak{d}_{L/K}$ divides $(\disc(X^h - a))\OO_K = (h^h a^{h-1})\OO_K$, whence $N_{K/\QQ}(\mathfrak{d}_{L/K}) \le (h^h a^{h-1})^{\varphi(d)}$, the discriminant tower formula gives
+\[
+  \log \Delta_L = h \log \Delta_K + \log N_{K/\QQ}(\mathfrak{d}_{L/K})
+  \le h \varphi(d) \log d + \varphi(d)\bigl(h \log h + h^2 n \log 2\bigr)
+  \le 3 d^3 n
+\]
+(using $\varphi(d) h^2 = (h-1) h^{f+1} \le d h^2 \le d^3$ for $d = h^f \ge 3$ and $n \ge 2$).
+
+By the unconditional effective Chebotarev density theorem of Lagarias and Odlyzko \cite[Theorem~1.3]{LO77}, $\zeta_L(s)$ has at most one zero $\beta_0$ in the region $1 - (4 \log \Delta_L)^{-1} \le \operatorname{Re}(s) \le 1$, $|\operatorname{Im}(s)| \le (4 \log \Delta_L)^{-1}$, and if $\beta_0$ exists it is real and simple; moreover, there exist effective absolute constants $c_3, c_4 > 0$ such that for all $x \ge \exp(10 n_L (\log \Delta_L)^2)$,
+\begin{equation}\label{eq:lo-cheb}
+  \left|\pi_C(x) - \frac{|C|}{|G|}\Li(x)\right|
+  \le \frac{|C|}{|G|}\Li(x^{\beta_0}) + c_3 x \exp\!\left(-c_4 n_L^{-1/2} \sqrt{\log x}\right),
+\end{equation}
+where the $\beta_0$ term is omitted if $\beta_0$ does not exist.
+
+We bound $1 - \beta_0$ if $\beta_0$ exists.
+Factor $\zeta_L(s) = \zeta_K(s) \prod_{\chi \in \widehat{H} \setminus \{1\}} L(s, \chi, L/K)$.
+Because $|H| = h$ is odd, every nontrivial Hecke character $\chi \in \widehat{H}$ is nonreal, so $\chi \ne \bar\chi$.
+Each $L(s, \chi, L/K)$ ($\chi \ne 1$) is entire, and $L(\beta_0, \chi, L/K) = 0$ would imply $L(\beta_0, \bar\chi, L/K) = 0$, contradicting simplicity of $\beta_0$.
+Therefore $\zeta_K(\beta_0) = 0$.
+Factoring $\zeta_K(s) = \zeta_\QQ(s) \prod_{\psi \ne 1} L(s, \psi)$ over primitive Dirichlet characters modulo divisors of $d$, $\zeta_\QQ(s)$ has no real zero in $(0, 1)$ and nonreal Dirichlet characters again occur in conjugate pairs; simplicity of $\beta_0$ thus forces $L(\beta_0, \psi) = 0$ for a real primitive quadratic Dirichlet character $\psi$ of conductor $q \mid d$.
+Hence $\beta_0$ is a real zero of the Dedekind zeta function of the quadratic field $E_\psi$ of absolute discriminant $|\disc E_\psi| = q \le d$.
+If $1 - \beta_0 > (4 \log q)^{-1}$, then $1 - \beta_0 \gg q^{-1/2}$ immediately; otherwise $\beta_0$ lies in the exceptional region $1 - (4 \log q)^{-1} \le \sigma \le 1$ of $E_\psi$, and Stark's effective bound \cite[p.~148]{Sta74} (quoted as \cite[Theorem~1.4]{LO77}) applied to the normal degree-$2$ extension $E_\psi/\QQ$ gives $1 - \beta_0 > \min((4\log q)^{-1}, (c_5 \sqrt{q})^{-1})$.
+In either case, there is an effective absolute constant $c_6 > 0$ such that
+\[
+  1 - \beta_0 \ge \frac{c_6}{\sqrt{q}} \ge \frac{c_6}{\sqrt{d}}.
+\]
+
+Now set $X = 2^B$ with $B = \lceil C_0 (d^8 n^2 + d) \rceil$ and $C_0 \ge 100$ large enough.
+Then $\log X = B \log 2 \ge 10 n_L (\log \Delta_L)^2$ (as $10 n_L (\log \Delta_L)^2 \le 90 d^8 n^2$, so $C_0 \ge 140$ suffices), so \eqref{eq:lo-cheb} applies at both $x = X$ and $x = 2X$.
+Note first that
+\[
+  \Li(2X) - \Li(X) = \int_X^{2X} \frac{dt}{\log t} \ge \frac{X}{\log(2X)} \ge \frac{X}{2 \log X}.
+\]
+For any $y \ge e^4$, splitting $\int_2^y \frac{dt}{\log t}$ at $\sqrt{y}$ gives $\Li(y) \le \frac{\sqrt{y}}{\log 2} + \frac{2y}{\log y} \le \frac{3y}{\log y}$.
+Since $\beta_0 \ge 1 - (4 \log \Delta_L)^{-1} \ge 1/2$, applying this to $y = X^{\beta_0}$ and $y = (2X)^{\beta_0}$ gives
+\[
+  \Li(X^{\beta_0}) + \Li((2X)^{\beta_0})
+  \le \frac{6 X^{\beta_0}}{\log X} + \frac{12 X^{\beta_0}}{\log X}
+  = \frac{18 X^{\beta_0 - 1} X}{\log X}
+  \le 36 \exp\!\bigl(-c_6 (\log 2) C_0 \sqrt{d}\bigr) \bigl(\Li(2X) - \Li(X)\bigr).
+\]
+Choosing $C_0$ large enough makes $36 \exp(-c_6 (\log 2) C_0) \le 1/4$.
+Likewise, for the error term in \eqref{eq:lo-cheb}, since $n_L \le d^2$ we have $n_L^{-1/2} \sqrt{\log X} \ge \sqrt{C_0 (\log 2)}\, d^3 n$, so choosing $C_0$ sufficiently large guarantees
+\[
+  c_3 (X + 2X) \exp\!\left(-c_4 n_L^{-1/2} \sqrt{\log X}\right)
+  \le \frac{1}{4} \cdot \frac{1}{d} \cdot \frac{X}{2 \log X}
+  \le \frac{1}{4} \frac{|C|}{|G|} \bigl(\Li(2X) - \Li(X)\bigr).
+\]
+Subtracting \eqref{eq:lo-cheb} at $x = X$ from $x = 2X$ therefore yields
+\[
+  \pi_C(2X) - \pi_C(X)
+  \ge \frac{1}{2} \frac{|C|}{|G|} \bigl(\Li(2X) - \Li(X)\bigr)
+  \ge \frac{1}{2d} \cdot \frac{X}{2 \log X}
+  = \frac{X}{4 d B \log 2}
+  > \frac{X}{4 d B}.
+\]
+Dividing by the $X$ integers in $[X, 2X)$ completes the proof.
+\end{proof}
+
+\begin{corollary}[Full-rank pool sampler]\label{cor:row-pool}
+Under the hypotheses of Theorem~\ref{thm:row-span}, consider a single trial that draws a uniform $B$-bit offset $U_B \in \{0, \dots, 2^B - 1\}$, sets $t = 2^B + U_B \in [2^B, 2^{B+1})$, tests whether $t$ is prime (via AKS \cite{AKS04}) and $t \equiv 1 \pmod d$, and if so draws a single uniform $(B+1)$-bit integer $s \in [0, 2^{B+1})$, accepts iff $1 \le s < t$ and $\xi := s^{(t-1)/d} \bmod t$ satisfies $\xi^{d/h} \not\equiv 1 \pmod t$, and otherwise discards the trial.
+Each trial runs in worst-case time $\mathrm{poly}(d, n)$, and on every fixed nonzero vector $c \in \FF_h^k$, a single trial produces a valid pair $(t, \xi)$ satisfying \eqref{eq:escape} with probability at least $\frac{1}{12 d B}$.
+Consequently, running $n$ blocks of $T_d := 12 d B \lceil \log_2(100 n^3) \rceil$ independent trials (at most $n T_d = \mathrm{poly}(d, n)$ valid pairs $(t, \xi)$) produces a pool whose rows $(L_{t,d}(p_1), \dots, L_{t,d}(p_k)) \bmod h$ span $\FF_h^k$ with probability at least $1 - \frac{1}{100 n^2}$.
+\end{corollary}
+
+\begin{proof}
+Given a prime $t \in [2^B, 2^{B+1})$ with $t \equiv 1 \pmod d$, we have $t - 1 \ge 2^B = \frac{1}{2} \cdot 2^{B+1}$, so $\Pr[1 \le s < t] = (t-1)/2^{B+1} \ge 1/2$.
+Conditional on $1 \le s < t$, $s$ is uniform in $\FF_t^\times$, so $\xi = s^{(t-1)/d} \bmod t$ is uniform in the cyclic subgroup of order $d$, and has exact order $d$ (equivalently $\xi^{d/h} \not\equiv 1 \pmod t$) with probability $1 - 1/h \ge 2/3$.
+Combining with Theorem~\ref{thm:row-span} gives per-trial escape probability at least $\frac{1}{4 d B} \cdot \frac{1}{2} \cdot \frac{2}{3} = \frac{1}{12 d B}$.
+
+Condition on the outcomes of the first $j - 1$ blocks ($1 \le j \le n$).
+If the row span in $\FF_h^k$ at the start of block $j$ is still proper, fix a nonzero annihilator $c \in \FF_h^k$ of that span; each trial in block $j$ independently escapes that fixed span with probability at least $\frac{1}{12 d B}$, so block $j$ fails to strictly increase the rank with probability at most $(1 - \frac{1}{12 d B})^{T_d} \le e^{-\lceil \log_2(100 n^3) \rceil} < 2^{-\lceil \log_2(100 n^3) \rceil} \le \frac{1}{100 n^3}$.
+Since the rank can increase at most $k \le n$ times, a union bound over all $n$ blocks bounds the failure probability by $n \cdot \frac{1}{100 n^3} = \frac{1}{100 n^2}$.
+\end{proof}
+
+%======================================================================
+\section{Quadratic Prime Isolation and Localized Frobenius Probes}
+%======================================================================
+
+Let $A \ge 3$ be the odd cofactor obtained after stripping small prime powers from $N$, and put $R = \ZZ/A$.
+We now isolate the distinct unknown prime divisors $p \mid A$ into polynomial-sized bins and localize both quadratic and odd prime-power Frobenius observations to individual bins.
+
+\subsection{Quadratic binning}
+Set $r = \lceil \log_2(100 n^2) \rceil$, and let $D_1, \dots, D_r \in R^\times$ be units.
+Each prime $p \mid A$ has a Legendre sign vector
+\[
+  \nu(p) = \Bigl(\bit\leg{D_1}{p}, \dots, \bit\leg{D_r}{p}\Bigr) \in \FF_2^r.
+\]
+We index \emph{bins} by the $2^r - 1 < 200 n^2$ nonzero vectors $v \in \FF_2^r \setminus \{0\}$.
+For each bin $v$, let $g(v) = \min\{j \in \{1, \dots, r\} : v_j = 1\}$, and define the finite \'etale $R$-algebra
+\begin{equation}\label{eq:bin-algebra}
+  E_v = R\Bigl[\sqrt{D_j D_{g(v)}^{v_j}} : 1 \le j \le r,\; j \ne g(v)\Bigr],
+\end{equation}
+meaning the $(r-1)$-fold tensor product over $R$ of the quadratic algebras $R[X_j]/(X_j^2 - D_j D_{g(v)}^{v_j})$ ($j \ne g(v)$).
+Note that $\rank_R(E_v) = 2^{r-1} < 100 n^2$, and $E_v$ is \'etale over $R$ because $2$ and every $D_j$ are units in $R$.
+
+\begin{lemma}[Quadratic bin occupancy]\label{lem:bins}
+For any tuple $D_1, \dots, D_r \in R^\times$ and any bin $v \in \FF_2^r \setminus \{0\}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The scalar $D_{g(v)} \in E_v^\times$ is nonsquare in $E_v$ if and only if there exists at least one prime $p \mid A$ with $\nu(p) = v$.
+  \item If $D_1, \dots, D_r$ are independent and uniform in $R^\times$, then the event $\mathcal{E}_{\mathrm{iso}}$ that every prime $p \mid A$ has $\nu(p) \ne 0$ and the vectors $\{\nu(p) : p \mid A\}$ are pairwise distinct holds with probability at least $1 - \frac{1}{100}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:etale-units}(i), $D_{g(v)}$ is nonsquare in $E_v$ iff it is nonsquare in at least one residue-field factor of $E_v / p E_v$ for some $p \mid A$.
+Fix $p \mid A$.
+If $D_{g(v)}$ is already a square in $\FF_p$, it stays a square in every field factor of $E_v / p E_v$.
+Suppose $D_{g(v)}$ is nonsquare in $\FF_p$ (i.e., $\nu(p)_{g(v)} = 1$).
+If some $j \ne g(v)$ has $D_j D_{g(v)}^{v_j}$ nonsquare in $\FF_p$, then adjoining its square root embeds $\FF_{p^2}$ into every residue-field factor of $E_v / p E_v$, in which every element of $\FF_p^\times$—and in particular $D_{g(v)}$—becomes a square.
+Conversely, if $D_j D_{g(v)}^{v_j}$ is a square in $\FF_p$ for every $j \ne g(v)$, then $E_v / p E_v \cong \FF_p^{2^{r-1}}$ splits completely over $\FF_p$, so $D_{g(v)}$ remains nonsquare in every factor.
+Now for $D_{g(v)}$ nonsquare mod $p$, $D_j D_{g(v)}^{v_j}$ is square mod $p$ iff $\nu(p)_j = v_j$.
+Hence $D_{g(v)}$ is nonsquare in $E_v / p E_v$ iff $\nu(p) = v$, proving (i).
+
+For (ii), by the Chinese Remainder Theorem the vectors $\nu(p) \in \FF_2^r$ ($p \mid A$) are independent and uniform in $\FF_2^r$ (regardless of the multiplicities $v_p(A)$).
+By a union bound over the $k \le n$ distinct primes dividing $A$,
+\[
+  \Pr[\neg \mathcal{E}_{\mathrm{iso}}] \le k \cdot 2^{-r} + \binom{k}{2} 2^{-r} = \binom{k+1}{2} 2^{-r} \le \frac{n(n+1)}{2 \cdot 100 n^2} < \frac{1}{100}. \qedhere
+\]
+\end{proof}
+
+\subsection{Localized odd prime-power Frobenius probes}
+Let $d = h^f$ be an odd prime power coprime to $A$, and let $(T, \tau)$ be a cyclic $C_d$-torsor over $R = \ZZ/A$ with Frobenius shift $\phi(p) \in \ZZ/d$ at each $p \mid A$.
+Write $\sigma = \tau^{d/h}$ for the automorphism of $T$ of prime order $h$.
+
+\begin{lemma}[Localized Frobenius square-subgroup probe]\label{lem:frob-probe}
+Let $v \in \FF_2^r \setminus \{0\}$ be a bin with algebra $E_v$ from \eqref{eq:bin-algebra}, and let $z \in T^\times$.
+Form the finite \'etale $R$-algebra
+\[
+  E_{v,T,z} = (E_v \otimes_R T)\bigl[\sqrt{D_{g(v)} z \sigma(z)}\bigr]
+\]
+of rank $2^r d$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Zero false positives:} If $D_{g(v)}$ is nonsquare in $E_{v,T,z}$, then there exists a prime $p \mid A$ such that \emph{both} $\nu(p) = v$ and $\phi(p) = 0$.
+  \item \emph{Detection probability:} If $z \in T^\times$ is drawn uniformly and there exists a prime $p \mid A$ with $\nu(p) = v$ and $\phi(p) = 0$, then $D_{g(v)}$ is nonsquare in $E_{v,T,z}$ with probability at least $1 - 2^{-(d - d/h)} \ge 1/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:etale-units}(i), $D_{g(v)}$ is nonsquare in $E_{v,T,z}$ iff there is a prime $p \mid A$ and a residue-field factor $F$ of $(E_v \otimes_R T)/p(E_v \otimes_R T)$ in which $D_{g(v)}$ is nonsquare \emph{and} $D_{g(v)} z \sigma(z)$ is square (otherwise adjoining $\sqrt{D_{g(v)} z \sigma(z)}$ creates a quadratic extension of $F$ in which $D_{g(v)}$ becomes square).
+Fix $p \mid A$.
+Just as in Lemma~\ref{lem:bins}(i), $D_{g(v)}$ can only remain nonsquare in a residue-field factor of $(E_v \otimes_R T)/p$ if $\nu(p) = v$, in which case $E_v/pE_v \cong \FF_p^{2^{r-1}}$ and $(E_v \otimes_R T)/p \cong (T/pT)^{2^{r-1}}$.
+
+Now inspect $T/pT$.
+Its Frobenius automorphism $\tau^{\phi(p)}$ has order $m := d/\!\gcd(d, \phi(p)) = h^s$ in $C_d$ for some $0 \le s \le f$, so $T/pT \cong \FF_{p^m}^{d/m}$ with factors indexed by the orbits of $\langle \tau^{\phi(p)} \rangle$ on $C_d$.
+\begin{itemize}
+  \item If $\phi(p) \ne 0$, then $s \ge 1$, so $\langle \tau^{\phi(p)} \rangle$ contains the unique subgroup $\langle \sigma \rangle$ of order $h$.
+  Hence $\sigma$ acts inside each residue-field factor $\FF_{p^m}$ as a power of Frobenius (an automorphism of $\FF_{p^m}$), so $z$ and $\sigma(z)$ have the same quadratic character in $\FF_{p^m}^\times$, and therefore $z \sigma(z)$ is always a \emph{square} in $\FF_{p^m}^\times$.
+  Since $D_{g(v)}$ is nonsquare in $\FF_p^\times$ and $m = h^s$ is odd, $D_{g(v)}$ is also nonsquare in $\FF_{p^m}^\times$, so $D_{g(v)} z \sigma(z)$ is nonsquare in $\FF_{p^m}^\times$.
+  Adjoining $\sqrt{D_{g(v)} z \sigma(z)}$ therefore makes $D_{g(v)}$ a square in every factor above $p$.
+  \item If $\phi(p) = 0$, then $T/pT \cong \FF_p^d$ splits completely, with $\sigma$ permuting the $d$ coordinates in $d/h$ disjoint $h$-cycles.
+  In each copy of $\FF_p$, $D_{g(v)}$ is nonsquare, so $D_{g(v)} z \sigma(z)$ is square in coordinate $c \in C_d$ iff $z_c z_{\sigma(c)}$ is nonsquare in $\FF_p^\times$.
+\end{itemize}
+This immediately establishes (i).
+
+For (ii), suppose $p \mid A$ satisfies $\nu(p) = v$ and $\phi(p) = 0$.
+When $z$ is uniform in $T^\times$, its sign vector $w \in \FF_2^d$ across the $d$ copies of $\FF_p^\times$ in $T/pT$ is uniform in $\FF_2^d$.
+The sign vector of $z \sigma(z)$ is $(I + P) w \in \FF_2^d$, where $P$ is the permutation matrix of $\sigma$ ($d/h$ disjoint cycles of length $h$).
+The kernel of $I + P$ over $\FF_2$ consists of vectors constant on each of the $d/h$ cycles, so $\dim_{\FF_2} \ker(I + P) = d/h$ and $\dim_{\FF_2} \operatorname{Im}(I + P) = d - d/h$.
+Hence $z \sigma(z)$ is nonsquare in at least one factor above $p$ (i.e., $(I + P) w \ne 0$) with probability $1 - 2^{-(d - d/h)} \ge 1 - 2^{-2} = 3/4 \ge 1/2$ (as $d \ge 3$ and $h \ge 3$).
+\end{proof}
+
+\subsection{Deterministic quadratic parity recovery at \texorpdfstring{$d = 2$}{d = 2}}
+For the even part $d = 2$ of $\ell - 1$ (for target primes $\ell \equiv 3 \pmod 4$), no cyclic Frobenius probe or random unit $z$ is needed: quadratic characters at bin $v$ are tested deterministically, and a single $\FF_2$-linear system recovers every exponent parity $e_v \bmod 2$ simultaneously.
+
+\begin{lemma}[Global $d=2$ parity recovery]\label{lem:parity-d2}
+Let $D_1, \dots, D_r \in R^\times$ define the bins $v \in \FF_2^r \setminus \{0\}$ with algebras $E_v$, and let $M_1, \dots, M_{m_2} \in R^\times$ with $m_2 = n + 10$.
+For each bin $v$ and each $u \in R^\times$, the scalar $D_{g(v)}$ is nonsquare in $E_v[\sqrt{D_{g(v)} u}]$ if and only if there exists $p \mid A$ with $\nu(p) = v$ and $\leg{u}{p} = -1$, and $D_{g(v)}$ is nonsquare in $E_v[\sqrt{u}]$ if and only if there exists $p \mid A$ with $\nu(p) = v$ and $\leg{u}{p} = +1$.
+
+Consider the following linear system over $\FF_2$ in variables $\varepsilon_v$ (one per bin $v$) and $x_{v,t}$ (one per bin $v$ and $1 \le t \le m_2$):
+\begin{itemize}
+  \item $\varepsilon_v = 0$ if bin $v$ is empty (i.e., $D_{g(v)}$ is square in $E_v$);
+  \item $x_{v,t} = 0$ if $D_{g(v)}$ is square in $E_v[\sqrt{D_{g(v)} M_t}]$ (i.e., no prime in bin $v$ has $M_t$ nonsquare);
+  \item $x_{v,t} = \varepsilon_v$ if $D_{g(v)}$ is nonsquare in $E_v[\sqrt{D_{g(v)} M_t}]$;
+  \item $\sum_v x_{v,t} = \bit\leg{M_t}{A}$ for all $1 \le t \le m_2$ (always imposed).
+\end{itemize}
+If $\mathcal{E}_{\mathrm{iso}}$ holds and $M_1, \dots, M_{m_2}$ are independent uniform units of $R^\times$, then with probability at least $1 - 2^{-10}$ this system has the unique solution $\varepsilon_v = v_{p_v}(A) \bmod 2$ at each occupied bin $v$ (containing unique prime $p_v$) and $\varepsilon_v = 0$ at each empty bin $v$.
+\end{lemma}
+
+\begin{proof}
+The first claim follows by the same splitting argument as Lemma~\ref{lem:bins}(i): at $p \mid A$ with $\nu(p) = v$, $D_{g(v)}$ stays nonsquare in $E_v/pE_v \cong \FF_p^{2^{r-1}}$ and survives adjoining $\sqrt{D_{g(v)} u}$ (resp., $\sqrt{u}$) iff $D_{g(v)} u$ (resp., $u$) is square in $\FF_p$, i.e., iff $\leg{u}{p} = -1$ (resp., $+1$).
+
+Assume $\mathcal{E}_{\mathrm{iso}}$, so the occupied bins biject with the $k \le n$ prime factors $p_v \mid A$.
+The system eliminates $x_{v,t} = \alpha_{v,t} \varepsilon_v$ where $\alpha_{v,t} = \bit\leg{M_t}{p_v} \in \FF_2$ at occupied bins $v$, reducing to
+\[
+  \sum_{v \text{ occupied}} \alpha_{v,t} \varepsilon_v = \bit\leg{M_t}{A} = \sum_{v \text{ occupied}} \alpha_{v,t} (v_{p_v}(A) \bmod 2) \qquad (1 \le t \le m_2).
+\]
+By CRT, the $m_2 \times k$ matrix $M$ with entries $M_{t,v} = \alpha_{v,t}$ is uniformly random in $\FF_2^{m_2 \times k}$.
+For any nonzero $w \in \FF_2^k$, $\Pr[M w = 0] = 2^{-m_2}$; a union bound over the $2^k - 1 < 2^n$ nonzero vectors shows that $M$ has full column rank $k$ with probability at least $1 - 2^{n - m_2} = 1 - 2^{-10}$.
+\end{proof}
+
+%======================================================================
+\section{Public-Divisor Primality and Shallow Canonical Validation}
+%======================================================================
+
+Before building the interactive proof, we construct a polynomial-size $O(\log n)$-depth Boolean formula (from $N$ alone, via deterministic polynomial-time preprocessing) that validates a candidate sorted factorization of $N$, including exact $j$-th root extraction and primality of candidate divisors of $N$.
+
+\subsection{Exact integer roots in shallow circuits with preprocessing}
+We use the fact that integer division and iterated integer multiplication lie in DLOGTIME-uniform $\TC^0$ \cite[Corollary~6.3]{HAB02}.
+In particular, any constant number of layers of integer additions, comparisons, divisions, and iterated products of polynomially many polynomial-bit integers, together with polynomially precomputed public tables hardwired into the circuit, compiles in deterministic polynomial time into a polynomial-size fan-in-$2$ Boolean circuit of depth $O(\log n)$, and hence into a polynomial-size Boolean formula.
+
+\begin{lemma}[Exact $j$-th root extraction]\label{lem:exact-root}
+On input $1^n$, a deterministic polynomial-time preprocessing algorithm outputs a polynomial-size, depth-$O(\log n)$ fan-in-$2$ Boolean circuit (hence polynomial-size formula) that, given an $n$-bit integer $W$ ($2 \le W < 2^n$) and a unary exponent $2 \le j \le n$, determines whether $W$ is an exact $j$-th power and, if so, outputs $W^{1/j}$.
+\end{lemma}
+
+\begin{proof}
+Let $a = \lfloor \log_2 W \rfloor + 1 \in \{2, \dots, n\}$ (determined directly by the highest $1$-bit of $W$), so $2^{a-1} \le W < 2^a$.
+Write $W = 2^a(1 - u)$ with $u = (2^a - W)/2^a \in (0, 1/2]$.
+In preprocessing, for every $a \in \{2, \dots, n\}$ and $j \in \{2, \dots, n\}$, compute by integer binary search (testing exact $j$-th powers) the integer
+\[
+  C_{a,j} = \bigl\lfloor 2^{n+5} \cdot 2^{a/j} \bigr\rfloor,
+\]
+so that $\alpha_{a,j} := C_{a,j} / 2^{n+5}$ satisfies $0 \le 2^{a/j} - \alpha_{a,j} < 2^{-n-5}$.
+
+Set $M = n + 6$ and consider the truncated binomial series $S_M(u) = \sum_{m=0}^{M-1} c_{j,m} u^m$, where $c_{j,m} = (-1)^m \binom{1/j}{m}$.
+Note that $c_{j,0} = 1$, and for every $m \ge 1$,
+\[
+  c_{j,m} = -\frac{1}{jm} \prod_{t=1}^{m-1} \left(1 - \frac{1}{jt}\right) \in \left[-\frac{1}{jm}, 0\right).
+\]
+Hence $0 < (1 - u)^{1/j} < S_M(u) \le 1$, and since $0 < u \le 1/2$,
+\[
+  0 < S_M(u) - (1 - u)^{1/j} = \sum_{m=M}^\infty |c_{j,m}| u^m < \sum_{m=M}^\infty 2^{-m} = 2^{1-M} = 2^{-n-5}.
+\]
+Because $2^{a/j} \le 2^{n/2}$, we obtain
+\[
+  \bigl|\alpha_{a,j} S_M(u) - W^{1/j}\bigr|
+  \le 2^{a/j} \bigl|S_M(u) - (1-u)^{1/j}\bigr| + \bigl|2^{a/j} - \alpha_{a,j}\bigr| S_M(u)
+  < 2^{n/2 - n - 5} + 2^{-n-5} < \frac{1}{8}.
+\]
+Therefore, if $W^{1/j}$ is an integer $r$, then necessarily $r \in \{r_0, r_0 + 1\}$ where $r_0 = \lfloor \alpha_{a,j} S_M(u) \rfloor$.
+
+To compute $r_0$ in constant threshold depth given the precomputed tables, put $S_M(u)$ over the common public denominator $D_{j,a} = M!\, j^M \, 2^{a(M-1)}$, which has bit length $O(n^2)$.
+Each scaled coefficient $D_{j,a} \cdot c_{j,m} \cdot 2^{-am}$ is a precomputed integer of $O(n^2)$ bits; multiplying it by $(2^a - W)^m$ (an iterated product of at most $M$ integers of $n$ bits), summing over $0 \le m < M$, multiplying by $C_{a,j}$, and dividing by $2^{n+5} D_{j,a}$ all lie in DLOGTIME-uniform $\TC^0$ by \cite[Corollary~6.3]{HAB02}.
+Finally, test whether $r_0^j = W$ or $(r_0 + 1)^j = W$ by uniform $\TC^0$ iterated multiplication ($j \le n$ factors).
+\end{proof}
+
+\subsection{Shallow primality verification for divisors of public \texorpdfstring{$N$}{N}}
+Primality is not known to lie in $\NC^1$ in general.
+However, when the candidate $x$ is required to divide a \emph{public} integer $N$, all long modular polynomial exponentiations in the AKS primality test \cite{AKS04} can be lifted to the public modulus $N$ and precomputed once.
+
+\begin{proposition}[Public-divisor primality formula]\label{prop:divisor-aks}
+There is a deterministic polynomial-time algorithm that, given $N \ge 2$ in binary (with $n = \lceil \log_2(2N) \rceil$), constructs a polynomial-size fan-in-$2$ Boolean formula of depth $O(\log n)$ in $n$ input bits $x \in \{0, \dots, 2^n - 1\}$ that evaluates to $1$ if and only if $x$ is a prime divisor of $N$.
+\end{proposition}
+
+\begin{proof}
+Set $R = \max(7, n^5)$.
+In deterministic polynomial-time preprocessing from $N$ alone:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Compute the list of all primes $q \le R$.
+  \item For every integer $2 \le r \le R$, every integer $1 \le a \le \lfloor \sqrt{r}\, n \rfloor$, and every $0 \le j < n$, compute by repeated squaring the polynomial
+  \[
+    P_{r,a,j}(X) \equiv (X + a)^{2^j} \pmod{N,\; X^r - 1}
+  \]
+  represented with integer coefficients in $\{0, 1, \dots, N-1\}$ and degree $< r$.
+  \item Set $B_r = \lceil n \log_2(r N) \rceil + 1$ and precompute the packed integers $P_{r,a,j}(2^{B_r})$ (each of bit length $< r B_r = O(n^7)$).
+\end{enumerate}
+
+We now describe the constant-layer threshold circuit (using the precomputed tables hardwired from preprocessing) on hidden input $x \in \{0, \dots, 2^n - 1\}$ (writing $x = \sum_{j=0}^{n-1} x_j 2^j$; to keep all division gates total on invalid inputs $x \in \{0, 1\}$, every division by $x$ below uses $\max(1, x)$ internally while step~(a) gates acceptance on $x \ge 2$):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Check $2 \le x \le N$ and $x \mid N$ (by integer division with remainder \cite[Corollary~6.3]{HAB02}).
+  \item If $x \le R$, accept iff $x$ is in the precomputed table of primes $\le R$.
+  \item If $x > R$:
+  \begin{itemize}
+    \item Reject if $q \mid x$ for any prime $q \le R$.
+    \item Reject if $x$ is an exact $j$-th power for any $2 \le j \le n$ (Lemma~\ref{lem:exact-root}).
+    \item For each $2 \le r \le R$, compute $x \bmod r$ and test in parallel whether $x^i \not\equiv 1 \pmod r$ for all $1 \le i \le n^2$ (iterated multiplication modulo $r$, $i \le n^2$).
+    Let $r^*$ be the smallest $r \le R$ passing this test (reject if none exists).
+    \item For $r = r^*$ and every $1 \le a \le \lfloor \sqrt{r}\, n \rfloor$ in parallel, compute the iterated integer product
+    \[
+      Z_{r,a} = \prod_{j=0}^{n-1} \Bigl(x_j P_{r,a,j}(2^{B_r}) + (1 - x_j)\Bigr)
+    \]
+    in uniform $\TC^0$ \cite[Corollary~6.3]{HAB02}.
+    Write $Z_{r,a} = \sum_{d=0}^{nr-1} q_d 2^{d B_r}$ with $0 \le q_d < 2^{B_r}$ (reading bit blocks), sum $s_c = \sum_{m=0}^{n-1} q_{c + mr}$ for each $0 \le c < r$, compute $s_c \bmod x$ by integer division, and check that
+    \[
+      \sum_{c=0}^{r-1} (s_c \bmod x) X^c = X^{x \bmod r} + a \pmod x.
+    \]
+    Accept iff this congruence holds for every $1 \le a \le \lfloor \sqrt{r^*}\, n \rfloor$.
+  \end{itemize}
+\end{enumerate}
+
+We verify correctness.
+If $x$ is not a divisor of $N$ or $x < 2$, step (a) rejects; if $2 \le x \le R$, step (b) is exact.
+Assume $x > R$ and $x \mid N$.
+For the packed polynomial product $Q(X) = \prod_{j : x_j = 1} P_{r,a,j}(X) \in \ZZ[X]$, each factor has nonnegative integer coefficients $< N$ and degree $< r$, so $P_{r,a,j}(1) < r N$ and hence every coefficient of $Q(X)$ lies in $[0, (rN)^n - 1] \subset [0, 2^{B_r} - 1]$, while $\deg Q < nr$.
+No carries occur between base-$2^{B_r}$ blocks of $Z_{r,a} = Q(2^{B_r})$, so $q_d$ is literally the coefficient of $X^d$ in $Q(X)$, and $\sum_{c=0}^{r-1} (s_c \bmod x) X^c$ is $Q(X) \bmod (x, X^r - 1)$.
+Because $x \mid N$, each $P_{r,a,j}(X)$ agrees with $(X+a)^{2^j}$ modulo $(x, X^r - 1)$, so $Q(X) \equiv (X+a)^x \pmod{x, X^r - 1}$ identically.
+
+Now suppose $x > R$ is prime (and divides $N$).
+Then $x$ passes trial division up to $R$, is not a proper power, and is coprime to every $r \le R$.
+We claim some $r \le R$ satisfies $\ord_r(x) > n^2$: otherwise every $r \in \{1, \dots, R\}$ would divide $\prod_{i=1}^{n^2} (x^i - 1)$, whence $\lcm(1, \dots, R) \mid \prod_{i=1}^{n^2} (x^i - 1)$.
+Since $R \ge 7$, Nair's inequality \cite{Nai82} (see also \cite[Lemma~3.1]{AKS04}) gives $\lcm(1, \dots, R) \ge 2^R$, whereas since $x < 2^n$ and $n \ge 2$,
+\[
+  \prod_{i=1}^{n^2} (x^i - 1) < x^{n^2(n^2+1)/2} < 2^{(n^5 + n^3)/2} < 2^{n^5} \le 2^R,
+\]
+a contradiction.
+Thus $r^* \le R$ exists, and since $x$ is prime, $(X+a)^x \equiv X^x + a \pmod{x, X^{r^*} - 1}$ holds for all $a$ by \cite[Lemma~2.1]{AKS04}; hence $x$ is accepted.
+
+Conversely, suppose $x > R$ is accepted.
+Then $x$ is not a proper power, every prime factor $p$ of $x$ satisfies $p > R \ge r^*$, $\gcd(x, r^*) = 1$, $\ord_{r^*}(x) > n^2 > (\log_2 x)^2$, and $(X+a)^x \equiv X^x + a \pmod{x, X^{r^*} - 1}$ holds for every $1 \le a \le \lfloor \sqrt{r^*}\, n \rfloor$, which includes all $1 \le a \le \lfloor \sqrt{\varphi(r^*)} \log_2 x \rfloor$.
+The correctness proof of \cite[Section~4, Lemmas~4.5--4.9]{AKS04} uses only these exact conditions (and never minimality of $r^*$), concluding that $x$ is prime.
+Finally, the circuit consists of a constant number of uniform $\TC^0$ layers, hence compiles to a fan-in-$2$ Boolean circuit of depth $O(\log n)$ and polynomial size, which unfolds to a polynomial-size Boolean formula.
+\end{proof}
+
+\subsection{Assembly of the two-mode encoding pair \texorpdfstring{$(C, D)$}{(C, D)}}
+We now combine Sections~3--7 into a public randomized setup algorithm that constructs the exact bit encoding pair $(C, D)$ for any input $(N, y)$.
+
+\begin{proposition}[Two-mode encoding pair for $\Fac(N)$]\label{prop:CD-pair}
+Fix a polynomial $p_{\mathrm{aux}}(n)$, let $F$ be a $\mathsf{P}$-uniform $\NC^1$ predicate of $(\Fac(N), y)$, and fix $(N, y)$ with $N \ge 2$, $n = \lceil \log_2(2N) \rceil$, and $|y| \le p_{\mathrm{aux}}(n)$.
+There is a deterministic polynomial-time preprocessing procedure (deciding $(N, y) \in L_F$ immediately if $N$ factors completely during small-prime stripping) and, in the remaining case, a deterministic polynomial-time computable upper bound $H_{\max} = \mathrm{poly}(n)$ (independent of the factors of $N$) such that for any polynomial target abort bound $\delta = 2^{-r_{\mathrm{ab}}(n)} \le \frac{1}{100(H_{\max}+1)}$, there is a strict fair-coin PPT setup algorithm outputting parameters $\pi$ (or $\ABORT$) together with a deterministic polynomial-time compiler $(\pi \mapsto (C_\pi, D_\pi))$ producing exact bit encodings $C_\pi, D_\pi$ (including deterministic polynomial-time membership tests for $\Omega_{C_\pi}$ and $\Omega_{D_\pi}$) such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $C_\pi$ is a square-coset encoding of the form \eqref{eq:coset-tag} in a product group $G_\pi^{M_\pi}$, where $G_\pi = \prod_{i=1}^{M_\pi} E_i^\times$ is the product of the unit groups of explicitly presented finite \'etale algebras $E_i$ over $\ZZ/A$ ($A \mid N$ odd, $A > 1$), all of whose prime factors exceed $4 n \max_i \rank(E_i)$.
+  \item \emph{Yes-case universality:} Every nonaborting honest setup $\pi$ is syntactically admissible (checked in deterministic polynomial time). If $(N, y) \in L_F$, then for \emph{every} syntactically admissible setup $\pi$, either $C_\pi$ binds or $D_\pi$ hides.
+  \item \emph{No-case gap:} If $(N, y) \notin L_F$, then an honest setup $\pi$ satisfies
+  \[
+    \Pr_\pi\bigl[\pi \text{ is admissible, } C_\pi \text{ hides, and } D_\pi \text{ binds}\bigr] \ge \gamma := \frac{1}{10 (H_{\max} + 1)}.
+  \]
+  \item \emph{Bounded sampler failures:} An honest setup $\pi$ aborts with probability at most $\delta$, and for every syntactically admissible setup $\pi$, the prover sampler $\mathrm{Samp}_{D_\pi}$ aborts with probability $p_{\mathrm{abort}}(D_\pi) \le \delta$ (which may depend on $\pi$, but is independent of the committed bit $b$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We specify the public preprocessing, the setup $\pi$, and the compiler $(C_\pi, D_\pi)$.
+
+\smallskip
+\noindent\emph{Step 1: Target primes and small-prime stripping.}
+Enumerate primes $\ell_1 < \ell_2 < \cdots < \ell_s$ congruent to $3 \pmod 4$ until their product $M_{\mathrm{crt}} = \prod_{u=1}^s \ell_u > N$; by the prime number theorem for arithmetic progressions, $\ell_s = O(n)$ and $s = O(n/\log n)$.
+For each $\ell \in \{\ell_1, \dots, \ell_s\}$, write $L_{\ell,2}(p) := \bit\leg{p}{\ell}$, factor $\ell - 1 = 2 \prod_{d \in \mathcal{D}_\ell} d$ into $2$ and its exact odd prime-power divisors $d = h^f \parallel (\ell - 1)$ ($\mathcal{D}_\ell = \emptyset$ if $\ell = 3$), and fix a public primitive root $g_\ell \bmod \ell$.
+Let $d_{\max} = \max(3, \max_\ell (\ell - 1)/2) = O(n)$, put $r = \lceil \log_2(100 n^2) \rceil$, and let $R_{\max} = 2^r d_{\max}$ be an upper bound on the rank of every individual \'etale algebra constructed below.
+Set the trial-division cutoff $P_{\max} = \max(\ell_s, 4 n R_{\max}) = \mathrm{poly}(n)$.
+
+Trial-divide $N$ by all primes $q \le P_{\max}$, dividing out full prime powers $q^{e_q} \parallel N$ and recording the list $\mathcal{S}_{\mathrm{small}}$ of stripped pairs $(q, e_q)$.
+Let $A$ be the remaining cofactor.
+If $A = 1$, then $\Fac(N)$ is completely known publicly and $(N, y) \in L_F$ is decided deterministically without interaction.
+Otherwise $A > 1$ is odd and every prime factor $p \mid A$ satisfies $p > P_{\max} \ge \max(\ell_s, 4 n R_{\max})$.
+Put $R = \ZZ/A$.
+Also run the deterministic preprocessing of Lemma~\ref{lem:exact-root} and Proposition~\ref{prop:divisor-aks} for $N$, and for each target $\ell$ and odd prime power $d \in \mathcal{D}_\ell$, run Theorem~\ref{thm:compact-torsor} with conductor $t = \ell$ and $\xi_{\ell,d} = g_\ell^{(\ell-1)/d} \bmod \ell$ to obtain the target torsor $(R_{\ell,d}, \tau_{\ell,d})$ and its public aggregate $y_{\ell,d} = L_{\ell,d}(A) \in \ZZ/d$.
+
+\smallskip
+\noindent\emph{Step 2: Randomized setup $\pi$ and admissibility checks.}
+Let $\mathcal{D} = \bigcup_{u=1}^s \mathcal{D}_{\ell_u}$ be the set of distinct odd prime powers appearing in $\ell_u - 1$.
+Note that if $P = \prod_{u=1}^{s-1} \ell_u \le N$, then $4P - 1$ has a prime divisor $\equiv 3 \pmod 4$ not dividing $P$, so $\ell_s \le 4N - 1$ and $M_{\mathrm{crt}} = \ell_s P < 4 N^2 \le 2^{2n}$; since each $\ell_u - 1$ has fewer than $\log_2 \ell_u$ odd prime-power divisors, we have the explicit bound $|\mathcal{D}| < \sum_{u=1}^s \log_2 \ell_u = \log_2 M_{\mathrm{crt}} < 2n \le n^2$.
+For each $d \in \mathcal{D}$, set $B_d = \lceil C_0(d^8 n^2 + d) \rceil$ using the global $n = \lceil \log_2(2N) \rceil$ (Theorem~\ref{thm:row-span}).
+An honest setup $\pi$ draws the following parameters using capped fair-coin samplers of Lemma~\ref{lem:fair-coin-sampler}, with uniform polynomial caps chosen from worst-case counts so that the total setup abort probability (even summed across all possible choices of $k \le H'$) is at most $\delta$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Binning units $D_1, \dots, D_r \in R^\times$ (defining the $2^r - 1$ bins $v \in \FF_2^r \setminus \{0\}$ and algebras $E_v$).
+  \item Global parity units $M_1, \dots, M_{m_2} \in R^\times$ ($m_2 = n + 10$).
+  \item For each $d = h^f \in \mathcal{D}$, run the $n$ blocks of $T_d$ trials from Corollary~\ref{cor:row-pool} (with parameter $B_d$), keeping the list $\mathcal{P}_d^{\mathrm{samp}}$ of all valid pairs $(t, \xi)$ with $t \in [2^{B_d}, 2^{B_d+1})$ prime, $t \equiv 1 \pmod d$, and $\xi \in \FF_t^\times$ of exact order $d$ (so $|\mathcal{P}_d^{\mathrm{samp}}| \le n T_d$).
+  Append the fixed public target pairs $\{(\ell, \xi_{\ell,d}) : d \in \mathcal{D}_\ell\}$ to $\mathcal{P}_d^{\mathrm{samp}}$ in canonical order to form the indexed \emph{row pool} $\mathcal{P}_d = \{(t_{d,\iota}, \xi_{d,\iota}) : 1 \le \iota \le |\mathcal{P}_d|\}$ (indexing by position $\iota$ avoids collisions if a conductor $t$ is sampled twice with different orientations).
+  For each index $\iota \in \{1, \dots, |\mathcal{P}_d|\}$, compute $(R_{d,\iota}, \tau_{d,\iota})$ via Theorem~\ref{thm:compact-torsor} and the public aggregate $y_{d,\iota} = L_{t_{d,\iota},d}(A) \in \ZZ/d$ (with respect to $\xi_{d,\iota}$).
+  For every pair $\iota_1, \iota_2 \in \{1, \dots, |\mathcal{P}_d|\}$ and every $j \in \ZZ/d$, form the quotient torsor $T_{d,\iota_1,\iota_2,j} = R_{d,\iota_1,\iota_2,j} \otimes_\ZZ R$ via Lemma~\ref{lem:quotient-torsor}.
+  \item Set $Q_{\mathrm{probe}} = \lceil \log_2(100 n^2 \cdot 2^r \sum_{d \in \mathcal{D}} (n T_d + s)^2 d) \rceil = O(\log n)$.
+  For each $d \in \mathcal{D}$, each bin $v$, each pair $\iota_1, \iota_2 \in \{1, \dots, |\mathcal{P}_d|\}$, and each $j \in \ZZ/d$, sample $Q_{\mathrm{probe}}$ independent uniform units $z_{d,v,\iota_1,\iota_2,j,\alpha} \in T_{d,\iota_1,\iota_2,j}^\times$ ($1 \le \alpha \le Q_{\mathrm{probe}}$).
+\end{enumerate}
+Collect the finite list of all raw square queries $(E_i, u_i)$ ($1 \le i \le M_\pi$) formed from the above parameters:
+\begin{itemize}
+  \item $(E_v, D_{g(v)})$ for each bin $v$ (bin occupancy);
+  \item $(E_v[\sqrt{D_{g(v)} M_t}], D_{g(v)})$ for each bin $v$ and $1 \le t \le m_2$ (parity rows);
+  \item $(E_v[\sqrt{-D_{g(v)} \ell}], D_{g(v)})$ for each bin $v$ and target $\ell \in \{\ell_1, \dots, \ell_s\}$ (note $\leg{p}{\ell} = \leg{-\ell}{p}$ by quadratic reciprocity since $\ell \equiv 3 \pmod 4$, so on a singleton bin $v$ containing $p_v$ this tests $L_{\ell,2}(p_v) = 1$);
+  \item $(E_{v, T_{d,\iota_1,\iota_2,j}, z_{d,v,\iota_1,\iota_2,j,\alpha}}, D_{g(v)})$ for each $d \in \mathcal{D}$, bin $v$, $\iota_1, \iota_2 \in \{1, \dots, |\mathcal{P}_d|\}$, $j \in \ZZ/d$, and $1 \le \alpha \le Q_{\mathrm{probe}}$ (localized Frobenius probes).
+\end{itemize}
+Note that the total count $M_\pi$ and the rank sum $\sum_{i=1}^{M_\pi} \rank(E_i)$ are bounded by a deterministic polynomial $H_{\max} / n$ (determined solely by the maximum pool sizes $n T_d + s$); set $H' = 2^{\lceil \log_2(H_{\max} + 1) \rceil} - 1$ (note $H' + 1 \le 2(H_{\max} + 1)$).
+\begin{enumerate}[label=\textup{(\arabic*)}, resume]
+  \item Draw $k \in \{0, \dots, H'\}$ uniformly using $\lceil \log_2(H_{\max} + 1) \rceil$ fair coins, and sample $b_1, \dots, b_k \in G_\pi = \prod_{i=1}^{M_\pi} E_i^\times$ independently and uniformly (componentwise across the $M_\pi$ factors).
+\end{enumerate}
+
+A setup $\pi$ transmitted by an arbitrary (possibly malicious) verifier consists of the raw parameters $(D_j)_{j=1}^r$, $(M_t)_{t=1}^{m_2}$, $(\mathcal{P}_d^{\mathrm{samp}})_{d \in \mathcal{D}}$, $(z_{d,v,\iota_1,\iota_2,j,\alpha})$, $k$, and $(b_1, \dots, b_k)$.
+It is \emph{syntactically admissible} if: every $D_j, M_t \in R^\times$; for every $d \in \mathcal{D}$, $|\mathcal{P}_d^{\mathrm{samp}}| \le n T_d$ and every $(t, \xi) \in \mathcal{P}_d^{\mathrm{samp}}$ satisfies $t \in [2^{B_d}, 2^{B_d+1})$ prime (verified by AKS), $t \equiv 1 \pmod d$, $\xi^d \equiv 1 \pmod t$, and $\xi^{d/h} \not\equiv 1 \pmod t$; upon appending the fixed public targets $\{(\ell, \xi_{\ell,d}) : d \in \mathcal{D}_\ell\}$ to form the indexed pool $\mathcal{P}_d$ and deterministically rebuilding every $T_{d,\iota_1,\iota_2,j}$, the probe array $(z_{d,v,\iota_1,\iota_2,j,\alpha})$ has exact matching dimensions and every entry is a unit in $T_{d,\iota_1,\iota_2,j}$; $0 \le k \le H'$; and every $b_j$ is a unit in $G_\pi$.
+No algebra multiplication table is accepted on trust; every $E_i$ is reconstructed deterministically from the raw parameters, and every nonaborting honest setup $\pi$ is visibly syntactically admissible.
+
+\smallskip
+\noindent\emph{Step 3: Single-tier linear decoding and shallow validation.}
+Apply Lemma~\ref{lem:dual-rails} to the list $(E_i, u_i)_{i=1}^{M_\pi}$ and $(k, B)$ to obtain $C_\pi$, $I$, and the dual rails $(R_{i,1}, R_{i,0})$ for every raw query $i$.
+For each localized relation $(d, v, \iota_1, \iota_2, j)$, define the positive and negative relation tags
+\[
+  \mathrm{Rel}_{1}(d, v, \iota_1, \iota_2, j) = \bigvee_{\alpha=1}^{Q_{\mathrm{probe}}} R_{i(d,v,\iota_1,\iota_2,j,\alpha), 1}, \qquad
+  \mathrm{Rel}_{0}(d, v, \iota_1, \iota_2, j) = \bigwedge_{\alpha=1}^{Q_{\mathrm{probe}}} R_{i(d,v,\iota_1,\iota_2,j,\alpha), 0},
+\]
+which are exact complements whenever $C_\pi$ hides and $I$ binds.
+
+Now form a \emph{single parallel layer} of dual-polarity controlled linear systems (Lemma~\ref{lem:controlled-linear}):
+\begin{itemize}
+  \item \emph{Global $d = 2$ parity system:} For each bin $v$ and each $a \in \{0, 1\}$, append $\varepsilon_v = a$ to the $\FF_2$-linear system of Lemma~\ref{lem:parity-d2} (using the rails $R_{i,0}, R_{i,1}$ for bin emptiness and $M_t$-nonsquareness), obtaining exact encodings $\mathrm{Con}^{(2)}_{v,a}$ and $\mathrm{Incon}^{(2)}_{v,a}$ (complementary whenever $C_\pi$ hides and $I$ binds).
+  \item \emph{Odd prime-power systems:} For each $d \in \mathcal{D}$, each target $\ell$ with $d \in \mathcal{D}_\ell$ (whose index in $\mathcal{P}_d$ we write as $\iota(\ell)$), each bin $v$, and each $a \in \ZZ/d$, consider the linear system over $S = \ZZ/d$ in variables $x_{w,\iota}$ ($w \in \FF_2^r \setminus \{0\}$, $1 \le \iota \le |\mathcal{P}_d|$) consisting of:
+  \begin{itemize}
+    \item always imposed: $\sum_w x_{w,\iota} = y_{d,\iota}$ for all $1 \le \iota \le |\mathcal{P}_d|$, and $x_{v,\iota(\ell)} = a$;
+    \item controlled by bin-$w$ emptiness ($R_{i(w),0}$ / $R_{i(w),1}$): $x_{w,\iota} = 0$ for all $1 \le \iota \le |\mathcal{P}_d|$;
+    \item controlled by $\mathrm{Rel}_1(d, w, \iota_1, \iota_2, j)$ / $\mathrm{Rel}_0(d, w, \iota_1, \iota_2, j)$: $x_{w,\iota_1} - j x_{w,\iota_2} = 0$ for all $w, \iota_1, \iota_2, j$.
+  \end{itemize}
+  Lemma~\ref{lem:controlled-linear} produces exact encodings $\mathrm{Con}^{(d,\ell)}_{v,a}$ and $\mathrm{Incon}^{(d,\ell)}_{v,a}$ (complementary whenever $C_\pi$ hides and $I$ binds).
+\end{itemize}
+
+Feed the output bits of this single parallel layer (together with the raw quadratic target query bits $q_{v,\ell} := [D_{g(v)} \text{ nonsquare in } E_v[\sqrt{-D_{g(v)} \ell}]]$, which are well-defined raw bits on every admissible setup and equal $L_{\ell,2}(p_v)$ when bin $v$ is a singleton containing $p_v$) into a single polynomial-size fan-in-$2$ Boolean formula $\Psi$ of depth $O(\log n)$ (using $|y| \le p_{\mathrm{aux}}(n)$) performing the following computation:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Unique-value selection:} For each bin $v$, set $\hat\varepsilon_v = 1$ if $\mathrm{Con}^{(2)}_{v,1} \land \mathrm{Incon}^{(2)}_{v,0}$ holds, else $0$.
+  For each target $\ell$, each $d \in \mathcal{D}_\ell$, and each bin $v$, set $\hat x_{v,\ell,d} = a$ if $a \in \ZZ/d$ is the unique residue for which $\mathrm{Con}^{(d,\ell)}_{v,a}$ holds (i.e., $\mathrm{Con}^{(d,\ell)}_{v,a} \land \bigwedge_{a' \ne a} \mathrm{Incon}^{(d,\ell)}_{v,a'}$), and otherwise default to $0$.
+  Set $\hat x_{v,\ell,2} = \hat\varepsilon_v \land q_{v,\ell}$.
+  \item \emph{CRT reconstruction:} For each bin $v$ and each target $\ell$, look up the unique residue $w_{v,\ell} \in (\ZZ/\ell)^\times$ whose discrete log modulo $2$ is $\hat x_{v,\ell,2}$ and modulo each $d \in \mathcal{D}_\ell$ is $\hat x_{v,\ell,d}$ (since $\ell = O(n)$ is numerically tiny, this is a polynomial-size lookup table).
+  Compute the unique integer $W_v \in [0, M_{\mathrm{crt}})$ satisfying $W_v \equiv w_{v,\ell} \pmod \ell$ for all $\ell \in \{\ell_1, \dots, \ell_s\}$ via CRT with public coefficients and one integer division by $M_{\mathrm{crt}}$ (uniform $\TC^0$ \cite[Corollary~6.3]{HAB02}).
+  \item \emph{Prime-power extraction:} For each bin $v$, reject if $W_v = 0$ or $W_v > N$.
+  If $W_v = 1$, mark slot $v$ as empty.
+  If $2 \le W_v \le N$, apply Lemma~\ref{lem:exact-root} in parallel for all $2 \le j \le n$, choose the largest $j \in \{1, \dots, n\}$ for which $W_v$ is an exact $j$-th power (always at least $j=1$), and set $(\hat p_v, \hat e_v) = (W_v^{1/j}, j)$.
+  \item \emph{Complete factorization validation:} Append the publicly stripped pairs $\mathcal{S}_{\mathrm{small}}$ to the nonempty pairs $(\hat p_v, \hat e_v)$.
+  Verify all of the following in parallel:
+  \begin{itemize}
+    \item every candidate base $\hat p_v$ is a prime divisor of $N$ (Proposition~\ref{prop:divisor-aks});
+    \item all nonempty candidate bases (including $\mathcal{S}_{\mathrm{small}}$) are pairwise distinct, and at most $n$ slots are nonempty;
+    \item every exponent lies in $\{1, \dots, n\}$, and the full integer product $\prod \hat p_v^{\hat e_v}$ (computed by uniform $\TC^0$ iterated multiplication, expanding each $\hat p_v^{\hat e_v}$ as $\hat e_v \le n$ factors) equals $N$.
+  \end{itemize}
+  \item \emph{Canonical sorting and outer predicate:} Sort the validated nonempty pairs $(\hat p, \hat e)$ in strictly increasing order of $\hat p$ by counting, for each entry, how many nonempty entries have a smaller base (uniform $\TC^0$), pad with trailing $(0,0)$ pairs to length $n$ to form the candidate record $\widehat{\Fac} \in \{0,1\}^{2n^2}$, and output $1$ iff validation succeeded \emph{and} $F(\widehat{\Fac}, y) = 0$.
+\end{enumerate}
+
+Push all negations in the polynomial-size Boolean formula $\Psi$ to its leaves by De Morgan's laws, and replace each positive (resp., negated) leaf by its corresponding positive (resp., complementary) exact bit encoding from the parallel layer above.
+Finally, define
+\[
+  D_\pi = I \;\land\; \widetilde{\Psi},
+\]
+where $\widetilde{\Psi}$ is the resulting monotone encoding of $\Psi$.
+Because $\Psi$ has polynomial size and every leaf encoding has polynomial size (sitting in a single parallel layer of controlled linear equations and raw dual rails), $D_\pi$ has polynomial size and is an exact bit encoding for every admissible $\pi$.
+Choosing uniform worst-case polynomial caps for every primitive sampler inside $\mathrm{Samp}_{D_\pi}$ (using the worst-case formula size over all admissible $\pi$) ensures $p_{\mathrm{abort}}(D_\pi) \le \delta$ for every admissible $\pi$, proving (iv).
+
+\smallskip
+\noindent\emph{Step 4: Correctness on yes instances (part (ii)).}
+Suppose $(N, y) \in L_F$, and let $\pi$ be \emph{any} syntactically admissible setup.
+If $C_\pi$ binds or $I$ hides, then either $C_\pi$ binds or $D_\pi = I \land \widetilde{\Psi}$ hides, as required.
+Suppose instead that $C_\pi$ hides and $I$ binds.
+By Lemma~\ref{lem:dual-rails}(i) and Lemma~\ref{lem:controlled-linear}(ii)--(iii), every leaf encoding of $\widetilde{\Psi}$ and its negation are exact complements, so $\widetilde{\Psi}$ binds if and only if $\Psi$ evaluates to $1$ on the resulting well-defined Boolean assignment.
+However, if validation in step (d) succeeds, then every nonempty $(\hat p_v, \hat e_v)$ has $\hat p_v$ prime, distinct bases, positive exponents, and exact product $\prod \hat p_v^{\hat e_v} = N$.
+By unique factorization in $\ZZ$, the sorted padded string $\widehat{\Fac}$ must equal the true canonical record $\Fac(N)$.
+Since $(N, y) \in L_F$, we have $F(\Fac(N), y) = 1$, so $\Psi$ evaluates to $0$ and $D_\pi$ hides.
+
+\smallskip
+\noindent\emph{Step 5: Good-setup probability on no instances (part (iii)).}
+Suppose $(N, y) \notin L_F$, and write $k_A := \omega(A) \ge 1$ for the number of distinct prime divisors of $A$ (distinct from the basis-length guess $k$ in step~(5)).
+Consider first an \emph{ideal} uncapped setup $\pi_{\mathrm{ideal}}$ in which all unit draws in steps (1)--(5) are performed exactly without rejection caps (and hence never abort).
+Let $\mathcal{E}_{\mathrm{arith}}$ be the conjunction of the following four events on steps (1)--(4) of $\pi_{\mathrm{ideal}}$:
+\begin{itemize}
+  \item $\mathcal{E}_{\mathrm{iso}}$ holds (failure $\le 1/100$ by Lemma~\ref{lem:bins}(ii));
+  \item the global $d=2$ parity system of Lemma~\ref{lem:parity-d2} has full column rank $k_A$ (failure $\le 2^{-10}$ conditional on $\mathcal{E}_{\mathrm{iso}}$);
+  \item for every $d \in \mathcal{D}$, the sampled pool $\mathcal{P}_d^{\mathrm{samp}}$ (and hence $\mathcal{P}_d$) has rows spanning $\FF_h^{k_A}$ modulo $h$ (failure $\le |\mathcal{D}| \cdot \frac{1}{100 n^2} < \frac{2n}{100 n^2} \le \frac{1}{100}$ by Corollary~\ref{cor:row-pool}, using $|\mathcal{D}| < 2n$ and $n \ge 2$);
+  \item for every $d \in \mathcal{D}$, every occupied bin $v$ (containing unique prime $p_v$), and every $(\iota_1, \iota_2, j)$ with $L_{t_{d,\iota_1},d}(p_v) - j L_{t_{d,\iota_2},d}(p_v) \equiv 0 \pmod d$, at least one of the $Q_{\mathrm{probe}}$ frozen units $z_{d,v,\iota_1,\iota_2,j,\alpha}$ makes $D_{g(v)}$ nonsquare in $E_{v, T_{d,\iota_1,\iota_2,j}, z}$ (by Lemma~\ref{lem:frob-probe}(ii), each true zero is missed with probability $\le 2^{-Q_{\mathrm{probe}}}$; a union bound over all $(d, v, \iota_1, \iota_2, j)$ bounds total failure by $1/100$).
+\end{itemize}
+By a union bound, $\Pr[\mathcal{E}_{\mathrm{arith}}] \ge 1 - \left(\frac{1}{100} + 2^{-10} + \frac{1}{100} + \frac{1}{100}\right) > \frac{24}{25}$.
+
+We claim that whenever $\mathcal{E}_{\mathrm{arith}}$ holds together with ``$C_\pi$ hides and $I$ binds'', the formula $\Psi$ evaluates to $1$ and hence $D_\pi$ binds.
+Indeed, let $v$ be any bin.
+\begin{itemize}
+  \item By Lemma~\ref{lem:parity-d2}, $\hat\varepsilon_v = v_{p_v}(A) \bmod 2$ if $v$ contains $p_v$, and $0$ if $v$ is empty; hence $\hat x_{v,\ell,2} = v_{p_v}(A) L_{\ell,2}(p_v) \bmod 2$ at occupied bins and $0$ at empty bins.
+  \item Fix $d = h^f \in \mathcal{D}$ and consider the \emph{unaugmented} active system over $\ZZ/d$ (without any appended constraint $x_{v,\iota(\ell)} = a$).
+  The true weighted assignment $x^*_{w,\iota} = v_{p_w}(A) L_{t_{d,\iota},d}(p_w) \in \ZZ/d$ (at occupied bins $w$, and $0$ at empty bins) satisfies every active constraint: $\sum_w x^*_{w,\iota} = y_{d,\iota}$, empty bins are $0$, and by Lemma~\ref{lem:frob-probe}(i) every firing relation $\mathrm{Rel}_1(d, w, \iota_1, \iota_2, j)$ corresponds to a genuine identity $L_{t_{d,\iota_1},d}(p_w) = j L_{t_{d,\iota_2},d}(p_w)$ at the unique prime $p_w$ of bin $w$, which remains valid after multiplying by $v_{p_w}(A)$ (even when $h \mid v_{p_w}(A)$).
+  Conversely, let $(x_{w,\iota})$ be any solution to the unaugmented active constraints.
+  Because the rows of $\mathcal{P}_d$ span $\FF_h^{k_A}$ over $\FF_h$, for each occupied bin $w$ there exists an index $\iota_w \in \{1, \dots, |\mathcal{P}_d|\}$ with $L_{t_{d,\iota_w},d}(p_w) \not\equiv 0 \pmod h$, i.e., $L_{t_{d,\iota_w},d}(p_w) \in (\ZZ/d)^\times$.
+  For every $\iota \in \{1, \dots, |\mathcal{P}_d|\}$, setting $j = L_{t_{d,\iota},d}(p_w) L_{t_{d,\iota_w},d}(p_w)^{-1} \in \ZZ/d$ gives a true zero of $L_{t_{d,\iota},d} - j L_{t_{d,\iota_w},d}$ at $p_w$; on $\mathcal{E}_{\mathrm{arith}}$, this relation fired, forcing $x_{w,\iota} = \lambda_w L_{t_{d,\iota},d}(p_w)$ for all $\iota$, where $\lambda_w := x_{w,\iota_w} L_{t_{d,\iota_w},d}(p_w)^{-1} \in \ZZ/d$.
+  Substituting into the public aggregates gives $\sum_{w \text{ occ.}} (\lambda_w - v_{p_w}(A)) L_{t_{d,\iota},d}(p_w) = 0$ in $\ZZ/d$ for all $\iota$.
+  Since $(L_{t_{d,\iota},d}(p_w))_{\iota, w}$ has a $k_A \times k_A$ submatrix invertible over $\FF_h$, that submatrix has determinant a unit in $\ZZ/d$ and is therefore invertible over $\ZZ/d$; hence $\lambda_w = v_{p_w}(A) \bmod d$ for every occupied bin $w$.
+  Therefore $x^*$ is the \emph{unique} solution to the unaugmented system, and consequently for each target $\ell$ with $d \in \mathcal{D}_\ell$ and each bin $v$, the augmented system with $x_{v,\iota(\ell)} = a$ is consistent if and only if $a = x^*_{v,\iota(\ell)}$.
+\end{itemize}
+Thus $\hat x_{v,\ell,d} = v_{p_v}(A) L_{\ell,d}(p_v) \bmod d$ at occupied bins and $0$ at empty bins, so $w_{v,\ell} \equiv p_v^{v_{p_v}(A)} \pmod \ell$ for all $\ell \in \{\ell_1, \dots, \ell_s\}$ at occupied bins and $w_{v,\ell} \equiv 1 \pmod \ell$ at empty bins.
+Since $1 < p_v^{v_{p_v}(A)} \le A \le N < M_{\mathrm{crt}}$, CRT yields $W_v = p_v^{v_{p_v}(A)}$ at each occupied bin and $W_v = 1$ at each empty bin.
+Taking the largest $j \in \{1, \dots, n\}$ for which $W_v$ is an exact $j$-th power recovers $(p_v, v_{p_v}(A))$ exactly; restoring $\mathcal{S}_{\mathrm{small}}$, validating, and sorting produces $\widehat{\Fac} = \Fac(N)$, on which $F(\Fac(N), y) = 0$.
+Thus $D_\pi = I \land \widetilde{\Psi}$ binds.
+
+Finally, in the ideal setup $\pi_{\mathrm{ideal}}$, conditional on any outcome of steps (1)--(4) realizing $\mathcal{E}_{\mathrm{arith}}$, step (5) draws $(k, B)$ independently and makes $C_{\pi_{\mathrm{ideal}}}$ hide and $I$ bind with probability $> \frac{1}{4(H'+1)} \ge \frac{1}{8(H_{\max}+1)}$ by Lemma~\ref{lem:dual-rails}(ii).
+Hence
+\[
+  \Pr_{\pi_{\mathrm{ideal}}}\bigl[C_{\pi_{\mathrm{ideal}}} \text{ hides and } D_{\pi_{\mathrm{ideal}}} \text{ binds}\bigr]
+  > \frac{24}{25} \cdot \frac{1}{8(H_{\max}+1)} = \frac{3}{25(H_{\max}+1)}.
+\]
+Coupling the actual capped setup $\pi$ with $\pi_{\mathrm{ideal}}$ (they agree identically whenever no rejection cap is exceeded, an event of failure probability at most $\delta \le \frac{1}{100(H_{\max}+1)}$) yields
+\begin{align*}
+  \Pr_\pi\bigl[\pi \text{ is admissible, } C_\pi \text{ hides, and } D_\pi \text{ binds}\bigr]
+  &> \frac{3}{25(H_{\max}+1)} - \frac{1}{100(H_{\max}+1)} \\
+  &= \frac{11}{100(H_{\max}+1)} > \frac{1}{10(H_{\max}+1)}. \qedhere
+\end{align*}
+\end{proof}
+
+%======================================================================
+\section{Sequential-Challenge Protocol and Super-Perfect Simulation}
+%======================================================================
+
+We now construct the interactive proof system using the two-mode pair $(C_\pi, D_\pi)$ of Proposition~\ref{prop:CD-pair}, prove its completeness and information-theoretic soundness, and construct a strict fair-coin PPT simulator with no failure symbol.
+
+\subsection{The core protocol \texorpdfstring{$(P_0, V_0)$}{(P0, V0)}}
+If small-prime stripping in Step~1 of Proposition~\ref{prop:CD-pair} yields $A = 1$, $V_0$ decides $(N, y) \in L_F$ deterministically with no interaction (and $P_0$ sends no messages).
+Assume henceforth that $A > 1$.
+Let $\gamma = \frac{1}{10(H_{\max} + 1)}$ be the deterministic inverse-polynomial gap from Proposition~\ref{prop:CD-pair}(iii).
+Fix the public parameters:
+\begin{align*}
+  t &= \bigl\lceil 2(n + 2) / \gamma \bigr\rceil, &
+  K &= 2n^2 + n + \bigl\lceil \log_2(4t) \bigr\rceil + 1, &
+  L &= n + \bigl\lceil \log_2(4t) \bigr\rceil + 1.
+\end{align*}
+Note that $t, K, L$ are all polynomial in $n$.
+Invoke Proposition~\ref{prop:CD-pair} with target abort bound $\delta := 2^{-\lceil \log_2(8 t \cdot 2^n + 100(H_{\max}+1)) \rceil} \le \min\bigl(\frac{2^{-n-3}}{t}, \frac{1}{100(H_{\max}+1)}\bigr)$, and choose uniform worst-case polynomial caps for $V_0$'s round-mask samplers so that in each round $i$ the $K + 1$ masks $(w, v_1, \dots, v_K)$ are presampled before Step~1 with abort probability at most $\frac{2^{-n-3}}{t}$.
+Across all $t$ rounds, the total sampler abort probability is therefore at most $2^{-n-2}$ for $V_0$ and at most $2^{-n-2}$ for $P_0$ (for each fixed admissible $\pi$, $p_{\mathrm{abort}}(D_\pi)$ may depend on $\pi$, is bounded by $\delta$, and is independent of the committed bit $b$).
+
+Throughout the protocol, both parties enforce deterministic polynomial length bounds on incoming messages before parsing; if at any step the prover sends a missing, malformed, oversized, or out-of-turn message (for example, $z_\kappa \notin \{0,1\}$ in Step~2(b)), $V_0$ immediately rejects and halts.
+The core protocol $(P_0, V_0)$ consists of $t$ sequential rounds.
+In each round $i = 1, \dots, t$:
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=*, align=left]
+  \item \emph{Setup and challenge commitment.}
+  $V_0$ runs the honest setup of Proposition~\ref{prop:CD-pair} to generate a fresh setup $\pi$ and presamples the $K + 1$ uniform unit masks $(w, v_1, \dots, v_K) \in G^{K+1}$ (aborting and rejecting immediately if any sampler fails), compiles $(C_\pi, D_\pi)$, picks a uniform bit $e \in \{0,1\}$ and uniform $s \in \{0,1\}^\ell$ (where $C_\pi$ has the form \eqref{eq:coset-tag} in a group $G = G_\pi^{M_\pi}$ with generators $a = (m, g_1, \dots, g_\ell)$ and opening vector $x = (e, s) \in \{0,1\}^{\ell+1}$), computes $c = C_\pi(e; s, w) = a^x w^2$, and sends $(\pi, c)$ to $P_0$.
+  (Here $a^v := \prod_{j=0}^\ell a_j^{v_j}$.)
+  $P_0$ checks that $\pi$ is syntactically admissible and $c \in G$; if not, $P_0$ immediately terminates the entire protocol without sending further messages (and $V_0$ rejects).
+
+  \item \emph{Sequential verifier-knowledge proof.}
+  For $\kappa = 1, \dots, K$ sequentially:
+  \begin{enumerate}[label=(\alph*)]
+    \item $V_0$ draws a fresh uniform bit vector $r_\kappa \in \{0,1\}^{\ell+1}$, sets $h_\kappa = a^{r_\kappa} v_\kappa^2$ using the presampled unit $v_\kappa \in G$, and sends $h_\kappa$ to $P_0$.
+    \item $P_0$ checks $h_\kappa \in G$ (if not, $P_0$ terminates the entire protocol), draws a fair challenge bit $z_\kappa \in \{0,1\}$, and sends $z_\kappa$ to $V_0$.
+    \item $V_0$ sends $(\tilde r_\kappa, \tilde v_\kappa) = (r_\kappa, v_\kappa)$ if $z_\kappa = 0$, or
+    \[
+      (\tilde r_\kappa, \tilde v_\kappa) = \Bigl(r_\kappa \oplus x,\; v_\kappa w \prod_{j : r_{\kappa,j} = x_j = 1} a_j\Bigr)
+    \]
+    if $z_\kappa = 1$.
+    \item $P_0$ checks that $\tilde r_\kappa \in \{0,1\}^{\ell+1}$, $\tilde v_\kappa \in G$, and $a^{\tilde r_\kappa} \tilde v_\kappa^2 = h_\kappa c^{z_\kappa}$.
+    If any check fails, $P_0$ immediately terminates the entire protocol without sending any further message.
+  \end{enumerate}
+
+  \item \emph{Prover commitment.}
+  If all $K$ checks pass, $P_0$ determines a bit $b_* \in \{0,1\}$ as follows: if $C_\pi$ binds and $c$ has a unique valid opening bit $e' \in \{0,1\}$, set $b_* = e'$; otherwise (if $C_\pi$ hides, or if $C_\pi$ binds and $c$ lies outside both images $C_\pi(0, \cdot)$ and $C_\pi(1, \cdot)$), set $b_* = 0$.
+  $P_0$ runs $\mathrm{Samp}_{D_\pi}$ on bit $b_*$.
+  If the sampler aborts, $P_0$ sends $\ABORT$ and terminates the entire protocol (and $V_0$ rejects); otherwise $P_0$ saves the opening $\omega$ and sends the commitment $d_{\mathrm{resp}} = \mathrm{Com}_{D_\pi}(b_*, \omega)$ to $V_0$.
+
+  \item \emph{Challenge reveal and prover opening.}
+  $V_0$ sends $(e, s, w)$ to $P_0$.
+  $P_0$ checks $e \in \{0,1\}$, $s \in \{0,1\}^\ell$, $w \in G$, and $C_\pi(e; s, w) = c$.
+  If the check fails, $P_0$ immediately terminates the entire protocol without sending any further message.
+  If it passes:
+  \begin{itemize}
+    \item if $e = b_*$, $P_0$ sends $\omega$;
+    \item if $e \ne b_*$, then if $D_\pi$ hides (as holds whenever $(N, y) \in L_F$ and $C_\pi$ hides, by Proposition~\ref{prop:CD-pair}(ii)), $P_0$ sends $\Phi_{D_\pi}(\omega)$ (the switched opening for bit $1$); otherwise (off $L_F$) $P_0$ terminates the entire protocol without sending any message.
+  \end{itemize}
+  $V_0$ checks that the received opening belongs to $\Omega_{D_\pi}$ and validly opens $d_{\mathrm{resp}}$ to $e$, rejecting immediately if not.
+\end{enumerate}
+$V_0$ accepts if and only if all $t$ rounds pass.
+
+\begin{lemma}[Completeness and soundness of $(P_0, V_0)$]\label{lem:core-soundness}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $(N, y) \in L_F$, $\Pr[\langle P_0, V_0 \rangle(N, y) = 1] \ge 1 - 2^{-n-1}$.
+  \item For every $(N, y) \notin L_F$ and every (unbounded) cheating prover $P^*$, $\Pr[\langle P^*, V_0 \rangle(N, y) = 1] \le 2^{-n}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), on $(N, y) \in L_F$, conditional on neither $V_0$'s nor $P_0$'s bounded rejection samplers aborting (which fails with total probability at most $2^{-n-2} + 2^{-n-2} = 2^{-n-1}$), every honest setup $\pi$ is syntactically admissible and satisfies ``$C_\pi$ binds or $D_\pi$ hides'' by Proposition~\ref{prop:CD-pair}(ii).
+The honest verifier's $c = C_\pi(e; s, w)$ always passes all $K$ knowledge checks and reveals validly to $e$.
+If $C_\pi$ binds, then $b_* = e$ and $\omega$ opens $d_{\mathrm{resp}}$ to $e$; if $C_\pi$ hides, then $D_\pi$ hides, so $\omega$ (if $e=0$) or $\Phi_{D_\pi}(\omega)$ (if $e=1$) validly opens $d_{\mathrm{resp}}$ to $e$.
+Thus $V_0$ accepts with probability at least $1 - 2^{-n-1}$.
+
+For (ii), fix $(N, y) \notin L_F$ and any (without loss of generality deterministic) unbounded prover $P^*$.
+In round $i$, conditional on all prior rounds, Proposition~\ref{prop:CD-pair}(iii) guarantees that with probability at least $\gamma$, $\pi$ is admissible, $C_\pi$ hides, and $D_\pi$ binds.
+Condition on such a good setup $\pi$ and on $V_0$'s presampled unit masks $(w, v_1, \dots, v_K)$ not aborting (which is independent of $e$ and adaptive messages, and aborting only causes rejection).
+We verify by induction on $\kappa = 0, 1, \dots, K$ that the distribution of the transcript $(\pi, c, h_1, z_1, \tilde r_1, \tilde v_1, \dots, h_\kappa, z_\kappa, \tilde r_\kappa, \tilde v_\kappa)$ is identical for $e = 0$ and $e = 1$:
+\begin{itemize}
+  \item At $\kappa = 0$, because $C_\pi$ hides, the bijection \eqref{eq:coset-bijection} shows that $c = C_\pi(e; s, w)$ has the same distribution for $e = 0$ and $e = 1$.
+  \item Given the transcript up to step $\kappa - 1$ (and any opening $(x, w)$ of $c$), $h_\kappa = a^{r_\kappa} v_\kappa^2$ is uniform in the subgroup $G^2 \langle a \rangle$, independent of $(x, w)$ and all previous steps.
+  Since $P^*$ is deterministic, its Step~2(b) message is fixed by the transcript through $h_\kappa$; if it is not a bit $z_\kappa \in \{0,1\}$, $V_0$ immediately rejects.
+  If $z_\kappa = 0$, $(\tilde r_\kappa, \tilde v_\kappa)$ is uniform in the fiber $\{(r, v) : a^r v^2 = h_\kappa\}$.
+  If $z_\kappa = 1$, the map $(r, v) \mapsto (r \oplus x, v w \prod_{r_j = x_j = 1} a_j)$ is a bijection from the fiber over $h_\kappa$ to the fiber $\{(r', v') : a^{r'} (v')^2 = h_\kappa c\}$ (because $(r_j \oplus x_j) + 2 \mathbf{1}_{r_j = x_j = 1} = r_j + x_j$), so $(\tilde r_\kappa, \tilde v_\kappa)$ is uniform in the fiber over $h_\kappa c$, independently of $(x, w)$.
+\end{itemize}
+Thus, after Step~2, $P^*$'s view is independent of the fair bit $e$.
+When $P^*$ sends $d_{\mathrm{resp}}$ in Step~3, because $D_\pi$ binds, at most one bit $e \in \{0,1\}$ admits a valid opening of $d_{\mathrm{resp}}$.
+Hence $P^*$ passes round $i$ with probability at most $1/2$ conditional on a good setup, and at most $1 - \gamma/2$ unconditionally given the prior rounds.
+Multiplying the conditional round-acceptance bounds $1 - \gamma/2$ across rounds $i = 1, \dots, t$ yields $\Pr[\langle P^*, V_0 \rangle(N, y) = 1] \le (1 - \gamma/2)^t \le e^{-\gamma t / 2} \le e^{-n-2} < 2^{-n}$.
+\end{proof}
+
+\subsection{Deterministic joint quadratic signs from known prime factors}
+On an exponentially rare branch of the strict simulator below, the simulator will hold the prime factorization of $N$ and will need to compute the honest prover's bit $b_*$ in Step~3 in \emph{strict worst-case polynomial time}—without randomized polynomial factorization over finite fields or square-root extraction.
+The following deterministic linear-algebra algorithm suffices.
+
+\begin{lemma}[Deterministic joint sign rows in finite \'etale algebras]\label{lem:det-signs}
+There is a deterministic polynomial-time algorithm that, given an odd prime $p$, an explicit finite \'etale $\FF_p$-algebra $A_p$ of rank $r$ (a product of finite fields $\prod_P \FF_{p^{d_P}}$), and a list of units $w_1, \dots, w_m \in A_p^\times$, outputs the exact set of distinct joint quadratic sign vectors
+\[
+  \Bigl\{\bigl(\bit(w_1/P), \dots, \bit(w_m/P)\bigr) \in \FF_2^m \;:\; P \text{ a field factor of } A_p\Bigr\}
+\]
+in strict bit time polynomial in $(r, m, \log p)$.
+\end{lemma}
+
+\begin{proof}
+Let $B = \{e_1, \dots, e_r\}$ be the given $\FF_p$-basis of $A_p$.
+Compute the $r \times r$ matrix $F$ of the $\FF_p$-linear Frobenius map $x \mapsto x^p$ on $A_p$ by raising each basis element $e_i$ to the $p$-th power via repeated squaring ($O(r \log p)$ multiplications in $A_p$).
+Initialize the remaining idempotent $e_{\mathrm{rem}} \leftarrow 1_{A_p}$.
+
+For $d = 1, 2, \dots, r$ sequentially:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Compute $F^d(e_i) - e_i = e_i^{p^d} - e_i$ for each $1 \le i \le r$.
+  \item By linear algebra over $\FF_p$, find a basis of the subspace
+  \[
+    J_d = \bigl\{x \in e_{\mathrm{rem}} A_p \;:\; x (e_i^{p^d} - e_i) = 0 \text{ for all } 1 \le i \le r\bigr\}.
+  \]
+  \item If $J_d = \{0\}$, set $e_d = 0$; otherwise solve the $\FF_p$-linear system $e_d \in J_d$ and $e_d y = y$ for every basis vector $y$ of $J_d$ to obtain the unique identity idempotent $e_d$ of $J_d$.
+  Update $e_{\mathrm{rem}} \leftarrow e_{\mathrm{rem}} - e_d$.
+\end{enumerate}
+
+We verify by induction on $d$ that $e_{\mathrm{rem}}$ is the sum of the primitive idempotents over all factors $P$ with $d_P \ge d$, and $e_d$ is the sum of the primitive idempotents over all factors $P$ with $d_P = d$.
+At a field factor $\FF_{p^{d_P}}$ with $d_P \ge d$, the map $x \mapsto x^{p^d} - x$ vanishes identically iff $d_P \mid d$, i.e., iff $d_P = d$.
+Because the projections of $e_1, \dots, e_r$ span $\FF_{p^{d_P}}$, when $d_P > d$ at least one $e_i^{p^d} - e_i$ has nonzero projection in $\FF_{p^{d_P}}$, forcing the $P$-coordinate of every $x \in J_d$ to vanish; when $d_P = d$, every $e_i^{p^d} - e_i$ vanishes at $P$, placing no constraint on the $P$-coordinate of $x \in e_{\mathrm{rem}} A_p$.
+Thus $J_d$ is precisely the direct sum of all field factors of exact degree $d$, and $e_d$ is its identity idempotent.
+
+Next, for each unit $w_j$ ($j = 1, \dots, m$), compute and cache $u_j := w_j^{(p-1)/2} \in A_p$ once by repeated squaring ($O(\log p)$ multiplications).
+For each $d \in \{1, \dots, r\}$ with $e_d \ne 0$, maintain a list $\mathcal{I}_d$ of nonzero pairwise orthogonal idempotents summing to $e_d$, initialized to $\mathcal{I}_d = \{e_d\}$.
+For each unit $w_j$ ($j = 1, \dots, m$):
+\begin{itemize}
+  \item Compute
+  \[
+    s_{j,d} := e_d \prod_{t=0}^{d-1} F^t(u_j) = e_d \cdot w_j^{(p^d - 1)/2} \in e_d A_p.
+  \]
+  On every degree-$d$ field factor $\FF_{p^d}$ of $e_d A_p$, $s_{j,d}$ equals $+1$ if $w_j$ is square there and $-1$ if $w_j$ is nonsquare there.
+  \item Replace each idempotent $\varepsilon \in \mathcal{I}_d$ by the two products $\varepsilon \cdot \frac{1 + s_{j,d}}{2}$ and $\varepsilon \cdot \frac{1 - s_{j,d}}{2}$ (since $p$ is odd, $2$ is invertible in $\FF_p$), discarding zero elements and recording the corresponding sign bit ($0$ for $+$, $1$ for $-$) alongside each surviving idempotent.
+\end{itemize}
+Because all surviving idempotents in $\mathcal{I}_d$ are nonzero and pairwise orthogonal inside $A_p$, we have $|\mathcal{I}_d| \le \rank(A_p) = r$ at every step, and since the distinct populated degrees $d$ with $e_d \ne 0$ satisfy $\sum_{e_d \ne 0} d \le r$, each unit $w_j$ requires $O(\log p + r)$ algebra multiplications in total across all degrees $d$.
+After processing $w_1, \dots, w_m$, the sign vectors attached to the surviving idempotents across all $d \in \{1, \dots, r\}$ are precisely the distinct joint sign vectors of $(w_1, \dots, w_m)$ across all field factors of $A_p$.
+All operations are $\FF_p$-linear algebra and $O(\log p + r)$ algebra multiplications per unit, running in deterministic time $\mathrm{poly}(r, m, \log p)$.
+\end{proof}
+
+\begin{corollary}[Deterministic witness label $b_*$]\label{cor:det-label}
+Given the prime factorization of $N$, an admissible setup $\pi$, and any unit $c \in G = G_\pi^{M_\pi}$, the honest prover's bit $b_* \in \{0,1\}$ in Step~3 of $(P_0, V_0)$ is computable in deterministic time polynomial in $n$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:etale-units}(i), $G / G^2 \cong \prod_{q=1}^{M_\pi} \prod_{i=1}^{M_\pi} \prod_{p \mid A} (E_i/pE_i)^\times / ((E_i/pE_i)^\times)^2$.
+For each outer coordinate $q \in \{1, \dots, M_\pi\}$, each inner algebra $E_i$ ($1 \le i \le M_\pi$), and each odd prime $p \mid A$, apply Lemma~\ref{lem:det-signs} to $A_p = E_i / p E_i$ and the polynomial list of units consisting of the $(q, i)$-components of the generators $a = (m, g_1, \dots, g_\ell)$ and of $c$.
+Collecting all distinct complete sign rows $(r_{a_0}, \dots, r_{a_\ell}, r_c) \in \FF_2^{\ell+2}$ across all $(q, i, p)$ (duplicate complete sign rows impose identical linear equations and do not change the solution set) yields a binary matrix $M_{\mathrm{sign}}$ and target vector $y_c$ such that $c$ has an opening to bit $e \in \{0,1\}$ in $C_\pi$ if and only if $M_{\mathrm{sign}} (e, s)^\top = y_c$ has a solution $s \in \FF_2^\ell$.
+Solving this polynomial-size $\FF_2$-linear system for $e = 0$ and $e = 1$ via Gaussian elimination determines whether $C_\pi$ binds (iff $M_{\mathrm{sign}} (1, s)^\top = 0$ has no solution) and whether $c$ has a unique valid opening bit $e'$, yielding $b_*$ in deterministic polynomial time.
+\end{proof}
+
+\subsection{Strict-time exact simulation with verifier-independent failure}
+Recall that $K = 2n^2 + n + \lceil \log_2(4t) \rceil + 1 > 2n^2$.
+Define the unique canonical $K$-bit factor word $w_N \in \{0,1\}^K$ by
+\[
+  w_N = \Fac(N) \,\|\, 0^{K - 2n^2}.
+\]
+Crucially, there is a deterministic polynomial-time recognizer $\mathrm{Rec}_N : \{0,1\}^K \to \{0,1\}$ such that $\mathrm{Rec}_N(W) = 1$ if and only if $W = w_N$: parse the first $2n^2$ bits as $n$ pairs $(p_i, e_i)$ of $n$-bit integers and check that the last $K - 2n^2$ bits are all $0$, that all $(0,0)$ pairs appear only at the end, that all nonzero pairs satisfy $p_1 < \cdots < p_k$, $1 \le e_i \le n$, each $p_i$ is prime (via AKS \cite{AKS04}), and $\prod_{i=1}^k p_i^{e_i} = N$.
+Uniqueness of prime factorization ensures that $w_N$ is the \emph{unique} string in $\{0,1\}^K$ accepted by $\mathrm{Rec}_N$.
+
+\begin{theorem}[Strict-time exact simulation of $(P_0, V_0)$]\label{thm:strict-sim}
+Suppose $(N, y)$ satisfies $A > 1$ after small-prime stripping, and set
+\[
+  q = (1 - 2^{-K})^t (1 - 2^{-L})^t.
+\]
+Then $q \ge 1 - 2^{-n-1}$, and for every strict PPT verifier $V^*$ there is a strict fair-coin PPT simulator $S_0^*$ such that for every $(N, y) \in L_F$ (with $A > 1$) and every auxiliary input $z \in \{0,1\}^*$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\Pr[S_0^*(N, y, z) = \bot] = 1 - q$ (independent of $V^*$ and $z$);
+  \item conditioned on $S_0^*(N, y, z) \ne \bot$, the output of $S_0^*(N, y, z)$ is distributed identically to
+  \[
+    \View_{V^*}\langle P_0, V^*(z) \rangle(N, y).
+  \]
+\end{enumerate}
+Moreover, $S_0^*$ runs in strict worst-case polynomial time on all inputs.
+\end{theorem}
+
+\begin{proof}
+First note that by Bernoulli's inequality and the choices of $K$ and $L$,
+\[
+  1 - q \le t(2^{-K} + 2^{-L}) \le t \cdot \left(\frac{2^{-n}}{4t} + \frac{2^{-n}}{4t}\right) = 2^{-n-1}.
+\]
+Fix $(N, y) \in L_F$ with $A > 1$, auxiliary input $z$, and a random tape $\rho$ of $V^*$ (which makes $V^*$ completely deterministic).
+It suffices to prove that for \emph{every fixed} $(z, \rho)$, $S_0^*$ (given $(N, y, z)$ and running $V^*$ on tape $\rho$) outputs $\bot$ with probability $1 - q$, and outputs each real full view $\gamma$ on tape $\rho$ with probability exactly $q \cdot \Pr[\View_{V^*}\langle P_0, V^*(z; \rho) \rangle(N, y) = \gamma]$; averaging over uniform $\rho$ then gives (i) and (ii).
+
+We describe $S_0^*$ on a fixed verifier tape $\rho$, maintaining the current live state $\mathrm{st}$ of $V^*$ (which includes its transcript so far) and a Boolean flag $\mathrm{alive}$ (initially true; if $V^*$ has already halted before round $1$, set $\mathrm{alive} \leftarrow \mathrm{false}$).
+Whenever $V^*$ halts at any point, no further prover message is delivered to or recorded by $V^*$.
+In each scheduled round $i = 1, \dots, t$:
+
+\smallskip
+\noindent\emph{Case 0: Interaction already terminated ($\mathrm{alive} = \mathrm{false}$).}
+Perform one dummy $K$-bit fair-coin draw (if $0^K$, output $\bot$ and halt) and one dummy $L$-bit fair-coin draw (if $0^L$, output $\bot$ and halt), then proceed to round $i + 1$.
+
+\smallskip
+\noindent\emph{Stage A (Certificate simulation, with survival factor $1 - 2^{-K}$).}
+When $\mathrm{alive} = \mathrm{true}$, obtain the verifier's Step~1 message $(\pi, c)$ from $\mathrm{st}$.
+If $V^*$ halts or $(\pi, c)$ fails syntactic admissibility or $c \notin G$, update $\mathrm{st}$ with the real terminal behavior, set $\mathrm{alive} \leftarrow \mathrm{false}$, perform the dummy $K$-bit and $L$-bit failure draws (outputting $\bot$ if either is all-zero), and proceed to round $i + 1$.
+
+Otherwise $(\pi, c)$ is admissible.
+Save the pre-certificate state $\mathrm{st}_0 = \mathrm{st}$.
+Perform a \emph{single-spine lookahead} of depth at most $K$ on copies of $\mathrm{st}_0$:
+\begin{itemize}
+  \item Set $\mathrm{cur} \leftarrow \mathrm{st}_0$.
+  For $\kappa = 1, \dots, K$:
+  read the next first message $h_\kappa$ from $\mathrm{cur}$.
+  If $V^*$ halts or $h_\kappa \notin G$, stop the lookahead with status \texttt{dead} at level $\kappa$.
+  Otherwise fork two copies of $\mathrm{cur}$ and feed challenge $z_\kappa = 0$ to one and $z_\kappa = 1$ to the other, obtaining the verifier's Step~2(c) answers (if any) and resulting verifier states $\mathrm{next}_\kappa^{(0)}, \mathrm{next}_\kappa^{(1)}$ (if $V^*$ halts without sending a valid answer on branch $z_\kappa$, that branch fails verification while $\mathrm{next}_\kappa^{(z_\kappa)}$ preserves the exact terminal transcript).
+  Check the Step~2(d) verification condition for each branch:
+  \begin{itemize}
+    \item If \emph{both} pass: compute an opening of $c$ from the two responses by taking
+    \[
+      x_{\mathrm{ext}} = \tilde r_\kappa^{(0)} \oplus \tilde r_\kappa^{(1)}, \qquad
+      w_{\mathrm{ext}} = \tilde v_\kappa^{(1)} (\tilde v_\kappa^{(0)})^{-1} \prod_{j : \tilde r_{\kappa,j}^{(0)} = 1,\, \tilde r_{\kappa,j}^{(1)} = 0} a_j^{-1},
+    \]
+    verify that $a^{x_{\mathrm{ext}}} w_{\mathrm{ext}}^2 = c$ (indeed, $\tilde r_{\kappa,j}^{(1)} - \tilde r_{\kappa,j}^{(0)} = x_{\mathrm{ext},j} - 2 \mathbf{1}_{\tilde r_{\kappa,j}^{(0)}=1, \tilde r_{\kappa,j}^{(1)}=0}$, so $a^{x_{\mathrm{ext}}} w_{\mathrm{ext}}^2 = (h_\kappa c) h_\kappa^{-1} = c$), record its leading bit $e_0 = x_{\mathrm{ext},0} \in \{0,1\}$, and stop the lookahead with status \texttt{extracted}.
+    \item If \emph{neither} passes: stop the lookahead with status \texttt{dead} at level $\kappa$.
+    \item If \emph{exactly one} bit $z_\kappa^* \in \{0,1\}$ passes: save the rejecting continuation $(\mathrm{rej}_\kappa := \mathrm{next}_\kappa^{(1 - z_\kappa^*)})$, set $\mathrm{cur} \leftarrow \mathrm{next}_\kappa^{(z_\kappa^*)}$, and continue to $\kappa + 1$.
+  \end{itemize}
+  \item If all $K$ levels had a unique passing child, save the unique fully passing state $\mathrm{pass} := \mathrm{cur}$ and stop with status \texttt{singleton}.
+\end{itemize}
+Notice this lookahead performs at most $2K$ challenge tests ($O(K)$ verifier activations), strictly polynomial time.
+We now branch on the lookahead status:
+
+\begin{itemize}
+  \item \emph{Status \texttt{extracted} or \texttt{dead}:}
+  Perform one independent dummy $K$-bit fair-coin draw (if $0^K$, output $\bot$ and halt).
+  Otherwise, execute Step~2 normally from the saved state $\mathrm{st}_0$ using fresh fair challenges $z_1, \dots, z_K \in \{0,1\}$.
+  If the resulting transcript fails at some level, update $\mathrm{st}$ to that terminal state and set $\mathrm{alive} \leftarrow \mathrm{false}$.
+  If all $K$ levels pass, then necessarily the status was \texttt{extracted} (as in status \texttt{dead}, the unique live prefix terminated before reaching level $K$, so no challenge vector $z \in \{0,1\}^K$ can pass all $K$ levels), and we retain the already-extracted bit $e_0$ and update $\mathrm{st}$ to the resulting passing state.
+
+  \item \emph{Status \texttt{singleton}:}
+  Draw two independent uniform $K$-bit strings $W, U \in \{0,1\}^K$.
+  If $U = 0^K$, output $\bot$ and halt.
+  Otherwise ($U \ne 0^K$, probability $1 - 2^{-K}$):
+  \begin{itemize}
+    \item If $\mathrm{Rec}_N(W) = 1$ (which happens iff $W = w_N$, with probability exactly $2^{-K}$), $W$ gives the complete prime factorization of $N$.
+    Compute $e_0 := b_*$ deterministically from $W, \pi, c$ via Corollary~\ref{cor:det-label}, and set $\mathrm{st} \leftarrow \mathrm{pass}$ (keeping $\mathrm{alive} = \mathrm{true}$).
+    \item If $\mathrm{Rec}_N(W) = 0$ (probability $1 - 2^{-K}$), let $j \in \{1, \dots, K\}$ be the index of the first $1$-bit of $U$.
+    Set $\mathrm{st} \leftarrow \mathrm{rej}_j$ (the saved exact real state after receiving $(z_1^*, \dots, z_{j-1}^*, 1 - z_j^*)$) and set $\mathrm{alive} \leftarrow \mathrm{false}$.
+  \end{itemize}
+\end{itemize}
+
+We verify the exact distribution of Stage~A on fixed $(\mathrm{st}_0, z, \rho)$.
+In statuses \texttt{extracted} and \texttt{dead}, survival has probability $1 - 2^{-K}$, and conditional on survival Stage~A literally runs the real Step~2 transition kernel.
+In status \texttt{singleton}, in the real protocol there are exactly $K + 1$ possible outcomes of Step~2 on fixed $(\mathrm{st}_0, z, \rho)$: the unique passing state $\mathrm{pass}$ (real probability $2^{-K}$), and for each $1 \le j \le K$ the rejecting state $\mathrm{rej}_j$ (real probability $2^{-j}$, occurring when $z_1 = z_1^*, \dots, z_{j-1} = z_{j-1}^*, z_j = 1 - z_j^*$).
+In our simulator, $U$ is independent of $W$; conditional on $U \ne 0^K$ (probability $1 - 2^{-K}$), $U$ is uniform on $\{0,1\}^K \setminus \{0^K\}$, so its first $1$-bit lies at position $j$ with probability $\frac{2^{K-j}}{2^K - 1} = \frac{2^{-j}}{1 - 2^{-K}}$.
+Therefore, conditional on surviving Stage~A (probability $1 - 2^{-K}$):
+\begin{itemize}
+  \item $\mathrm{pass}$ is reached with probability $\Pr[W = w_N] = 2^{-K}$, and its label $e_0 = b_*$ equals the honest prover's Step~3 bit;
+  \item each $\mathrm{rej}_j$ is reached with probability
+  \[
+    \Pr[W \ne w_N] \cdot \Pr[\text{first } 1\text{-bit of } U \text{ is } j \mid U \ne 0^K]
+    = (1 - 2^{-K}) \cdot \frac{2^{-j}}{1 - 2^{-K}} = 2^{-j},
+  \]
+  reproducing the exact complete verifier state and transcript of first rejection at level $j$.
+\end{itemize}
+Furthermore, whenever Stage~A reaches a passing state ($\mathrm{alive} = \mathrm{true}$), our saved bit $e_0$ satisfies the following invariant: \emph{if $C_\pi$ binds, then $e_0 = b_*$} (the honest prover's Step~3 bit).
+Indeed, in status \texttt{extracted}, $e_0$ is the bit of an actual valid opening $(x_{\mathrm{ext}}, w_{\mathrm{ext}})$ of $c$, which is necessarily the unique valid opening bit $b_*$ when $C_\pi$ binds; in status \texttt{singleton}, $e_0$ was computed directly as $b_*$ via Corollary~\ref{cor:det-label} (including when $c$ has no opening, where $b_* = 0$).
+
+\smallskip
+\noindent\emph{Stage B (Response continuation, with survival factor $1 - 2^{-L}$).}
+If Stage~A ended with $\mathrm{alive} = \mathrm{false}$, perform one dummy $L$-bit fair-coin draw (if $0^L$, output $\bot$ and halt) and advance to round $i + 1$.
+Otherwise $\mathrm{alive} = \mathrm{true}$ at a passing checkpoint state $\mathrm{st}_1$ with saved bit $e_0 \in \{0,1\}$.
+Run up to $L$ independent trials from copies of $\mathrm{st}_1$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Pick a fair bit $b \in \{0,1\}$ and run the exact honest sampler $\mathrm{Samp}_{D_\pi}$ on bit $b$.
+  \item If $\mathrm{Samp}_{D_\pi}$ outputs $\ABORT$: assign this trial the label $\ell_{\mathrm{tr}} := e_0$.
+  If $\ell_{\mathrm{tr}} = b$, retain this trial: feed $\ABORT$ to $\mathrm{st}_1$, update $\mathrm{st}$ to the resulting verifier state, set $\mathrm{alive} \leftarrow \mathrm{false}$, and stop the loop.
+  \item Otherwise $\mathrm{Samp}_{D_\pi}$ outputs $(d_{\mathrm{resp}}, \omega)$.
+  Feed $d_{\mathrm{resp}}$ to a copy of $\mathrm{st}_1$ and obtain the verifier's Step~4 message (if any).
+  \begin{itemize}
+    \item If the verifier sends a valid opening $(e, s, w)$ of $c$ to bit $e \in \{0,1\}$, set $\ell_{\mathrm{tr}} := e$.
+    If $\ell_{\mathrm{tr}} = b$, retain this trial: feed $\omega$ to this verifier copy, update $\mathrm{st}$ to the resulting state (setting $\mathrm{alive} \leftarrow \mathrm{false}$ if $V^*$ halts after receiving $\omega$, and keeping $\mathrm{alive} = \mathrm{true}$ otherwise), and stop the loop.
+    \item If the verifier halts or sends an invalid opening of $c$, set $\ell_{\mathrm{tr}} := e_0$.
+    If $\ell_{\mathrm{tr}} = b$, retain this trial: update $\mathrm{st}$ to this verifier copy (with no further prover message), set $\mathrm{alive} \leftarrow \mathrm{false}$, and stop the loop.
+  \end{itemize}
+\end{enumerate}
+If none of the $L$ trials is retained, output $\bot$ and halt.
+
+We verify the exact distribution of Stage~B on fixed $(\mathrm{st}_1, e_0, z, \rho)$.
+Let $p_{\mathrm{ab}} = p_{\mathrm{abort}}(D_\pi)$ be the sampler abort probability (independent of $b$).
+Because $(N, y) \in L_F$ and $\pi$ is admissible, Proposition~\ref{prop:CD-pair}(ii) guarantees that either $C_\pi$ binds or $D_\pi$ hides.
+Consider any single trial:
+\begin{itemize}
+  \item \emph{Case 1: $C_\pi$ binds.}
+  Then $e_0 = b_*$, and because $C_\pi$ binds, the verifier can \emph{never} send a valid opening of $c$ to bit $1 - e_0$ (if $c$ has a unique opening bit $b_*$, only $e = b_*$ can be valid; if $c$ has no opening, no reveal can be valid and $\ell_{\mathrm{tr}} = e_0 = 0 = b_*$ always).
+  Thus $\ell_{\mathrm{tr}} = e_0 = b_*$ on \emph{every} outcome of the trial (abort, valid reveal, invalid reveal, or halt).
+  Consequently, a trial is retained if and only if $b = b_*$ (probability $1/2$).
+  Conditional on $b = b_*$, the simulator sends $\mathrm{Samp}_{D_\pi}(b_*)$ and opens with $\omega$ on a valid reveal (which necessarily has $e = b_*$), reproducing the \emph{exact} real Steps~3--4 transition kernel on $\mathrm{st}_1$ (including sampler aborts, invalid reveals, and selective verifier aborts).
+  Hence every measurable event $E$ of the real transition occurs and is retained in one trial with probability $\frac{1}{2} \Pr_{\mathrm{real}}[E \mid \mathrm{st}_1]$.
+
+  \item \emph{Case 2: $C_\pi$ hides, so $D_\pi$ hides.}
+  The honest prover runs $\mathrm{Samp}_{D_\pi}(0)$, sends $d_{\mathrm{resp}} = \mathrm{Com}_{D_\pi}(0, \omega)$ (or $\ABORT$ with probability $p_{\mathrm{ab}}$), and on a valid reveal to $e \in \{0,1\}$ returns $\omega$ (if $e=0$) or $\Phi_{D_\pi}(\omega)$ (if $e=1$).
+  In one simulator trial:
+  \begin{itemize}
+    \item The $\ABORT$ event occurs with probability $p_{\mathrm{ab}}$ (independent of $b$) and is retained iff $b = e_0$ (probability $1/2$), yielding retained mass $\frac{1}{2} p_{\mathrm{ab}}$, matching $\frac{1}{2}$ of the real abort mass.
+    \item Conditional on no sampler abort, because $D_\pi$ hides with switching bijection $\Phi_{D_\pi}$, the commitment $d_{\mathrm{resp}} = \mathrm{Com}_{D_\pi}(b, \omega)$ has the \emph{exact same} distribution for $b = 0$ and $b = 1$, and for each fixed $d_{\mathrm{resp}}$ the verifier (which is deterministic given $\mathrm{st}_1, z, \rho$) produces a deterministic Step~4 action.
+    If that action is a valid reveal to $e = 0$ (resp., $e = 1$), the trial is retained iff $b = 0$ (resp., $b = 1$), probability $1/2$; and conditional on $d_{\mathrm{resp}}$ and $b = e$, $\omega$ is uniformly distributed in the fiber of valid $e$-openings of $d_{\mathrm{resp}}$, which is identical to the distribution of $\Phi_{D_\pi}^e(\omega_0)$ sent by the honest prover.
+    If that action is a halt or invalid reveal, the trial is retained iff $b = e_0$, again with probability $1/2$ independently of $d_{\mathrm{resp}}$.
+  \end{itemize}
+  Thus in Case~2 as well, every real outcome $E$ of Steps~3--4 on $\mathrm{st}_1$ occurs and is retained in one trial with probability $\frac{1}{2} \Pr_{\mathrm{real}}[E \mid \mathrm{st}_1]$, and the trial fails to retain with probability exactly $1/2$.
+\end{itemize}
+In both cases, $L$ independent trials fail to retain with probability exactly $2^{-L}$ (independent of $\mathrm{st}_1, e_0, z, \rho$), and conditional on at least one trial succeeding (probability $1 - 2^{-L}$), the first retained trial distributes $\mathrm{st}$ according to the \emph{exact} real Steps~3--4 transition kernel on $\mathrm{st}_1$.
+
+\smallskip
+\noindent\emph{Composition over $t$ rounds.}
+Iterating Stages~A and~B for $i = 1, \dots, t$ multiplies the exact real transition kernel of round $i$ by the constant $(1 - 2^{-K})(1 - 2^{-L})$ at every state (including terminated states via Case~0).
+After round $t$, $S_0^*$ outputs the final view stored in $\mathrm{st}$.
+For every fixed $(z, \rho)$, $S_0^*$ survives all $t$ rounds with probability $q = (1 - 2^{-K})^t (1 - 2^{-L})^t$, and conditional on surviving outputs the exact real distribution of $\View_{V^*}\langle P_0, V^*(z; \rho) \rangle(N, y)$.
+Finally, every step of $S_0^*$ (at most $2K$ lookahead challenge tests, one AKS recognition check, one call to Corollary~\ref{cor:det-label}, and at most $L$ continuation trials per round) runs in strict worst-case polynomial time on \emph{every} input $(N, y)$, whether in $L_F$ or not.
+\end{proof}
+
+\subsection{Eliminating the failure symbol: proof of Theorem~\ref{thm:main}}
+We now apply the verifier-independent failure elimination principle of Goldreich and Teichner \cite[Theorem~1 and Construction~3.1]{GT14} using an explicit fair-coin dyadic experiment, completing the proof of Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Define the final interactive proof system $(P, V)$ on common input $(N, y)$ as follows:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item If $A = 1$ after small-prime stripping, $V$ decides $(N, y) \in L_F$ deterministically with no interaction (and $P$ sends no messages).
+  \item Otherwise, $P$ performs $t$ independent draws of $K$ fair coins and $t$ independent draws of $L$ fair coins.
+  If every one of the $2t$ bit blocks is nonzero (which occurs with exact probability $q = (1 - 2^{-K})^t (1 - 2^{-L})^t$), $P$ sends $\GO$ to $V$ and the two parties execute $(P_0, V_0)$ on $(N, y)$.
+  Otherwise (with probability $1 - q$), $P$ sends $\STOP$ to $V$ and sends no further messages, and $V$ immediately rejects.
+  (If $V$ receives any initial message other than $\GO$ or $\STOP$, or an oversized/missing message, $V$ immediately rejects.)
+\end{enumerate}
+
+\smallskip
+\noindent\emph{Completeness.}
+On $(N, y) \in L_F$, if $A = 1$ then $V$ accepts with probability $1$.
+Otherwise, by Lemma~\ref{lem:core-soundness}(i) and Theorem~\ref{thm:strict-sim},
+\[
+  \Pr[\langle P, V \rangle(N, y) = 1] = q \cdot \Pr[\langle P_0, V_0 \rangle(N, y) = 1]
+  \ge (1 - 2^{-n-1})(1 - 2^{-n-1}) > 1 - 2^{-n}.
+\]
+
+\smallskip
+\noindent\emph{Soundness.}
+On $(N, y) \notin L_F$, if $A = 1$ then $V$ rejects with probability $1$.
+Otherwise, sending any initial message other than $\GO$ (including $\STOP$) causes $V$ to reject immediately, so any cheating prover $P^*$ maximizes its acceptance probability by always sending $\GO$ and playing optimally against $V_0$.
+By Lemma~\ref{lem:core-soundness}(ii), $\Pr[\langle P^*, V \rangle(N, y) = 1] \le 2^{-n}$.
+
+\smallskip
+\noindent\emph{Super-perfect zero knowledge.}
+Let $V^*$ be any strict PPT malicious verifier with auxiliary input $z \in \{0,1\}^*$.
+If $A = 1$, $S^*(N, y, z)$ simply runs $V^*(N, y, z)$ with a silent prover and outputs its view.
+Otherwise, given $(N, y, z)$, the simulator $S^*$ samples a uniform random tape $\rho$ for $V^*$ (of length bounded by $V^*$'s polynomial time bound) and advances $V^*(N, y, z; \rho)$ up to the point where it awaits the prover's initial message.
+If $V^*$ has already halted before receiving the initial message, $S^*$ outputs its actual view directly without recording $\GO$ or $\STOP$ (matching the real interaction identically).
+Otherwise, $S^*$ saves this pre-$\GO$ state $\mathrm{st}_{\mathrm{init}}$; starting from a copy of $\mathrm{st}_{\mathrm{init}}$, it delivers and records the initial prover message $\GO$ in $V^*$'s view state to obtain the post-$\GO$ state $\mathrm{st}_{\GO}$ (if $V^*$ immediately halts upon receiving $\GO$, $\mathrm{st}_{\GO}$ already records $\GO$ and has $\mathrm{alive} = \mathrm{false}$).
+It then executes the strict simulator $S_0^*$ of Theorem~\ref{thm:strict-sim} initialized directly at $\mathrm{st}_{\GO}$ (so that $\GO$ remains recorded at the head of the prover-message sequence in $\mathrm{st}$):
+\begin{itemize}
+  \item If $S_0^*$ outputs a view $\gamma \ne \bot$, then $S^*$ outputs $\gamma$ (which contains $\GO$ followed by the simulated $P_0$-messages).
+  \item If $S_0^*$ outputs $\bot$, then $S^*$ restores the saved pre-$\GO$ state $\mathrm{st}_{\mathrm{init}}$, delivers and records the initial message $\STOP$ to $V^*$, runs $V^*$ to completion on tape $\rho$ with no further prover messages, and outputs the resulting view.
+\end{itemize}
+Clearly $S^*$ uses only fair coin tosses, runs in strict worst-case polynomial time, and never outputs $\bot$.
+Fix any $(N, y) \in L_F$, any $z \in \{0,1\}^*$, and any tape $\rho$.
+By the proof of Theorem~\ref{thm:strict-sim} applied to $V^*$'s continuation from $\mathrm{st}_{\GO}$, on tape $\rho$:
+\begin{itemize}
+  \item $S_0^*$ does not output $\bot$ with probability exactly $q$, and conditional on not outputting $\bot$ outputs the exact distribution of $\View_{V^*}\langle P, V^*(z; \rho) \rangle(N, y)$ conditioned on the prover sending $\GO$ (including the recorded initial token $\GO$ even if $V^*$ halts immediately after receiving it);
+  \item $S_0^*$ outputs $\bot$ with probability exactly $1 - q$, in which case $S^*$ produces the exact deterministic view of $V^*(z; \rho)$ receiving $\STOP$ (even if $V^*$'s behavior after $\GO$ and after $\STOP$ are completely unrelated).
+\end{itemize}
+Since the honest prover $P$ sends $\GO$ with probability $q$ and $\STOP$ with probability $1 - q$ independently of $\rho$, $S^*(N, y, z)$ is distributed identically to $\View_{V^*}\langle P, V^*(z) \rangle(N, y)$ on every fixed tape $\rho$, and hence unconditionally.
+\end{proof}
+
+\begin{remark}[Efficient honest prover given $\Fac(N)$]
+In the standard model of interactive proof systems, the honest prover $P$ is computationally unbounded.
+We note that in our protocol $(P, V)$, an honest prover given only the prime factorization $\Fac(N)$ as auxiliary witness can also be implemented in expected polynomial time: computing $b_*$ in Step~3 is deterministic polynomial time (Corollary~\ref{cor:det-label}), determining the binding/hiding status of every leaf and controlled linear system over $\ZZ/h^f$ reduces to binary Gaussian elimination and Smith normal form over $\ZZ/h^f$, and realizing the square-coset switching bijection \eqref{eq:coset-bijection} on hiding tags requires only factoring the finite \'etale $\FF_p$-algebras $E_i/pE_i$ into finite fields, computing square roots in finite fields, and Hensel lifting modulo $p^e$.
+Crucially, the simulator $S^*$ never performs any of those randomized algebraic steps and runs in strict worst-case polynomial time.
+\end{remark}
+
+%======================================================================
+\section{Concluding Remarks}
+%======================================================================
+
+Theorem~\ref{thm:main} places all $\mathsf{P}$-uniform $\NC^1$ predicates of the complete prime factorization of an unrestricted integer $N \ge 2$ unconditionally in super-perfect zero knowledge, with exponentially small completeness and soundness errors.
+Three natural questions remain open:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Perfect completeness:} Can the decision version of integer factoring be given a \emph{super-perfect} zero-knowledge proof with \emph{perfect completeness} (simultaneously no simulator failure symbol $\bot$ and zero completeness error)?
+  In our protocol, completeness error arises both from capped fair-coin rejection sampling of units and from the $\GO/\STOP$ step removing $\bot$.
+  \item \emph{Round complexity:} Our protocol uses $O(t K) = \mathrm{poly}(n)$ rounds due to sequentializing the verifier-knowledge challenge and repeating over $t = O(n H_{\max})$ setups.
+  Does factoring admit a constant-round (or public-coin) perfect zero-knowledge proof?
+  \item \emph{Structure of $\PZK$:} Does $\PZK$ coincide with $\SZK$, or at least enjoy unconditional closure under complement and Boolean combinations of languages?
+\end{enumerate}
+
+%======================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AKS04}
+M.~Agrawal, N.~Kayal, and N.~Saxena,
+\emph{PRIMES is in P},
+Ann. of Math. (2) \textbf{160} (2004), no.~2, 781--793.
+
+\bibitem{AH91}
+W.~Aiello and J.~H\aa stad,
+\emph{Statistical zero-knowledge languages can be recognized in two rounds},
+J. Comput. System Sci. \textbf{42} (1991), no.~3, 327--345.
+
+\bibitem{For89}
+L.~Fortnow,
+\emph{The complexity of perfect zero-knowledge},
+in \emph{Randomness and Computation}, Adv. Comput. Res., vol.~5, S.~Micali (ed.), JAI Press, Greenwich, CT, 1989, pp.~327--343.
+
+\bibitem{Gol01}
+O.~Goldreich,
+\emph{Foundations of Cryptography: Basic Tools},
+Cambridge University Press, Cambridge, 2001.
+
+\bibitem{GG00}
+O.~Goldreich and S.~Goldwasser,
+\emph{On the limits of nonapproximability of lattice problems},
+J. Comput. System Sci. \textbf{60} (2000), no.~3, 540--563.
+
+\bibitem{GK93}
+O.~Goldreich and E.~Kushilevitz,
+\emph{A perfect zero-knowledge proof system for a problem equivalent to the discrete logarithm},
+J. Cryptology \textbf{6} (1993), no.~2, 97--116.
+
+\bibitem{GMW91}
+O.~Goldreich, S.~Micali, and A.~Wigderson,
+\emph{Proofs that yield nothing but their validity or all languages in NP have zero-knowledge proof systems},
+J. ACM \textbf{38} (1991), no.~3, 691--729.
+
+\bibitem{GO94}
+O.~Goldreich and Y.~Oren,
+\emph{Definitions and properties of zero-knowledge proof systems},
+J. Cryptology \textbf{7} (1994), no.~1, 1--32.
+
+\bibitem{GSV98}
+O.~Goldreich, A.~Sahai, and S.~Vadhan,
+\emph{Honest verifier statistical zero-knowledge equals general statistical zero-knowledge},
+in \emph{Proceedings of the 30th Annual ACM Symposium on Theory of Computing (STOC)}, ACM, New York, 1998, pp.~399--408.
+
+\bibitem{GT14}
+O.~Goldreich and L.~Teichner,
+\emph{Super-perfect zero-knowledge proofs},
+Electronic Colloquium on Computational Complexity (ECCC), Report TR14-097, 2014 (Revision~1, January 2016).
+
+\bibitem{GMR89}
+S.~Goldwasser, S.~Micali, and C.~Rackoff,
+\emph{The knowledge complexity of interactive proof systems},
+SIAM J. Comput. \textbf{18} (1989), no.~1, 186--208.
+
+\bibitem{HILL99}
+J.~H\aa stad, R.~Impagliazzo, L.~A.~Levin, and M.~Luby,
+\emph{A pseudorandom generator from any one-way function},
+SIAM J. Comput. \textbf{28} (1999), no.~4, 1364--1396.
+
+\bibitem{HAB02}
+W.~Hesse, E.~Allender, and D.~A.~Mix Barrington,
+\emph{Uniform constant-depth threshold circuits for division and iterated multiplication},
+J. Comput. System Sci. \textbf{65} (2002), no.~4, 695--716.
+
+\bibitem{LO77}
+J.~C.~Lagarias and A.~M.~Odlyzko,
+\emph{Effective versions of the Chebotarev density theorem},
+in \emph{Algebraic Number Fields: $L$-functions and Galois Properties (Proc. Sympos., Univ. Durham, 1975)}, A.~Fr\"ohlich (ed.), Academic Press, London, 1977, pp.~409--464.
+
+\bibitem{LS19}
+H.~W.~Lenstra, Jr. and A.~Silverberg,
+\emph{Testing isomorphism of lattices over CM-orders},
+SIAM J. Comput. \textbf{48} (2019), no.~4, 1300--1334.
+
+\bibitem{MV03}
+D.~Micciancio and S.~Vadhan,
+\emph{Statistical zero-knowledge proofs with efficient provers: lattice problems and more},
+in \emph{Advances in Cryptology---CRYPTO 2003}, Lecture Notes in Comput. Sci., vol.~2729, Springer, Berlin, 2003, pp.~282--298.
+
+\bibitem{Nai82}
+M.~Nair,
+\emph{On Chebyshev-type inequalities for primes},
+Amer. Math. Monthly \textbf{89} (1982), no.~2, 126--129.
+
+\bibitem{Nao91}
+M.~Naor,
+\emph{Bit commitment using pseudorandomness},
+J. Cryptology \textbf{4} (1991), 151--158.
+
+\bibitem{Oka00}
+T.~Okamoto,
+\emph{On relationships between statistical zero-knowledge proofs},
+J. Comput. System Sci. \textbf{60} (2000), no.~1, 47--108.
+
+\bibitem{Pra75}
+V.~R.~Pratt,
+\emph{Every prime has a succinct certificate},
+SIAM J. Comput. \textbf{4} (1975), no.~3, 214--220.
+
+\bibitem{SV03}
+A.~Sahai and S.~Vadhan,
+\emph{A complete problem for statistical zero knowledge},
+J. ACM \textbf{50} (2003), no.~2, 196--249.
+
+\bibitem{Sho97}
+P.~W.~Shor,
+\emph{Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer},
+SIAM J. Comput. \textbf{26} (1997), no.~5, 1484--1509.
+
+\bibitem{Sta74}
+H.~M.~Stark,
+\emph{Some effective cases of the Brauer--Siegel theorem},
+Invent. Math. \textbf{23} (1974), 135--152.
+
+\bibitem{TW87}
+M.~Tompa and H.~Woll,
+\emph{Random self-reducibility and zero knowledge interactive proofs of possession of information},
+in \emph{Proceedings of the 28th Annual Symposium on Foundations of Computer Science (FOCS)}, IEEE Computer Society Press, Los Alamitos, CA, 1987, pp.~472--482.
+
+\end{thebibliography}
+
+\end{document}

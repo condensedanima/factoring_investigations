@@ -1,0 +1,49 @@
+# How far the auxiliary-only Legendre pivot goes
+
+A pivot at a factored auxiliary can find an independent root on some balanced semiprimes. In the shortest-vector version every path stops after at most two nontrivial pivots, even with free factorizations and all CRT choices. I have no lower bound on the chance that one of these pivots factors an unselected input.
+
+## Two paths with explicit small integers
+
+For odd squarefree $N=pq$, put $X=\sqrt N$, take the least even $m>X+1$, and set $a=m^2-N$, $m'=m+2$, $c=m'^2-N$. Factor $a$. At each prime power dividing $a$, choose either sign of $m$ to form a centered root $h_i^2\equiv N\pmod a$. Put $b_i=(h_i^2-N)/a$. Check gcds first. Since $2X<a\le6X+9$ and $|h_i|\le a/2$, all of $a,c,|b_1|,|b_2|$ have at most half the input bit length plus a constant.
+
+The simple four-edge closure gives no factor. With $\theta^2=N$, $\alpha_i=h_i+\theta$ has norm $ab_i$ and $\beta_i=\alpha_i(m'+\theta)/(m+\theta)$ has norm $b_i c$. Write $\rho$ for evaluation at $\theta=0\bmod N$. Both path roots $h_i\rho(\beta_i)/b_i$ of $ac$ are $mm'\bmod N$. For any two other rational witnesses of norms $b_i c$, the quotient $\beta_1\alpha_2/(\beta_2\alpha_1)$ has norm one. Write it as $(U+V\theta)/(U-V\theta)$ with coprime $U,V$ (take the direction of one plus the quotient, or $U=0$ for $-1$). Its residue is the ratio of the path roots. The scalar part $(U^2+NV^2)/(U^2-NV^2)$ is $-1$ at exactly the primes of $N$ dividing $U$, after cancellation. The mixed-sign gcd is already $\gcd(U,N)$ when the parameter is chosen explicitly. This does not constrain an independently constructed Legendre pivot to return the planted root.
+
+## Pivoting without the planted root
+
+Start with $D=b_i c=t^2d$, $d$ signed squarefree, $w=t$, so $w^2=D/d\bmod N$. Obtain the factorization of $D$ by merging those of $|b_i|,c$. For any CRT root $r^2=N\bmod |d|$, choose $x\equiv ry\pmod {|d|}$ and set
+
+$$e=(x^2-Ny^2)/d=h z^2,\qquad w'=w x/(hz)\pmod N.$$
+
+Here $h$ is the signed squarefree kernel. A nonunit is gcd-tested. Then $(w')^2=D/h$. A positive square quotient gives a root of $D$; two paths ending at the same signed $h$ give a root of the ratio of their starting coefficients. None of these choices needs a root of $D\bmod N$. Compare to the original row roots $h_i m'/m$ only after generating the paths.
+
+For Gauss reduction minimize $x^2+Ny^2$ in the slope lattice, of scaled determinant $|d|X$. With $\gamma=2/\sqrt3$, the binary Hermite bound gives $|e|\le\gamma X$ at the first step. Below $|d|<X$, the horizontal $(|d|,0)$ is strictly shorter than every vector with $y\ne0$, for **every** auxiliary CRT choice. It returns $e=d$. In the only remaining band $X<|d|\le\gamma X$, the horizontal competitor forces $|y|\le1$. At a nonhorizontal minimum $|x|\le|d|/2<X$, whence $|e|=(N-x^2)/|d|<X$. Removing square factors only decreases this bound. Thus the first step costs a half-length factorization and at most one further nonhorizontal step is possible per branch. Taking constantly many roots per level gives constant recursive fan-out here. Exhausting all roots can instead cost $2^{\omega(|d|)}$ choices per vertex.
+
+For the classical scalar pivot use $y=1$, $|x|=|r|\le |d|/2$. Below $|d|<2X/\sqrt5$ every raw quotient has $|e|\ge N/|d|-|d|/4>|d|$. Square stripping can make exceptions. At the initial $|d|\asymp N$ the scalar bound $|e|\le N/|d|+|d|/4$ does not even give a fixed fractional bit reduction. Literal squares are cheap to detect regardless of size; factoring other quotients at this scale is not a half-length call.
+
+There is a fixed-input count for the exceptions in any band $\kappa X\le|d|\le C X$ with fixed $0<\kappa<C$. Among all integer labels in the band, at most $O_{\kappa,C}(\sqrt{XH}\log^2(2X))$ have **any** centered scalar pivot with unit $|h|\le H\le X$. Only $O_{\kappa,C}(X\log^6(2X))$ ordered pairs of labels have scalar pivots with matching unit kernels, even ignoring their signs. Indeed $|e|=|h|z^2\ll X$ and $||r|-X|\le C|h|z^2$. For fixed $|h|,z$, the congruence $r^2=N\bmod |h|z^2$ permits $O_C(2^{\omega(h)}2^{\omega(z)})$ values in that interval when $hz$ is a unit. Each gives at most two signed $d$. Summing over $z$ gives $O(2^{\omega(h)}\sqrt{X/|h|}\log(2X))$ labels per kernel. Sum over $|h|\le H$ for the first bound; square and sum for the second, using $4^{\omega(j)}\le\tau_4(j)$ and $\sum_{j\le C'X}\tau_4(j)/j\ll\log^4(2X)$. These count labels, not the probability for an input-dependent pair. They do not exclude a walk deliberately targeting exceptional labels or increasing its kernel before descending again.
+
+## Finite outcomes
+
+[Standalone control](../checks/four_edge_reciprocal_pivot.py): `python3 checks/four_edge_reciprocal_pivot.py`. The 24 balanced prime pairs come from a seeded uniform sample without replacement *within each pair* in $[2000,4000)$. Nineteen had two different initial $b_i$; the six rational-closure tests on each gave the predicted gcd in all 114 cases. The separate pivot search used every initial $b_i$, every CRT orientation up to conjugation, and every Gauss minimum up to global sign. Twenty inputs reached a positive square; four gave a verified proper divisor. Eight inputs had a cross-branch match, three of which split, all on inputs already admitting a square-base split. These frequencies are not an asymptotic estimate.
+
+At $N=9{,}883{,}801$, $m=3146$, $h_i=3161$, $b_i=8$, $c=26103$, the reduced starting coefficient is $d=52206$. A centered scalar pivot, also a Gauss minimum, gives $11849^2-N=52206\cdot 50^2$. The new root $2\cdot11849/50$ and the row root $3161\cdot3148/3146$ give the divisor $2969$. At $N=11{,}706{,}151$, the full list is $b_i=-475,1,266,3269$. Even granting complete factorization of every quotient, the control exhausted the union of scalar pivots and Gauss pivots at every strictly decreasing absolute squarefree kernel. It compared *all* leaves, including nondecreasing last edges, across and within branches. Some paths reached a square; none produced different projective signs. That failure concerns these centered, monotone pivots, not other representatives or nonmonotone walks.
+
+## An independent bounded-denominator solve
+
+The [second control](../checks/bounded_reciprocal_conic.py) searches the equation directly, not by a shortest-vector pivot. Choose an even $m=\sqrt N+O(B+1)$, $m>\sqrt N+1$, set $a=m^2-N$, $m'=m+2$, $c=m'^2-N$. For each $r\le B$ dividing $a$ with $(r,a/r)=1$, take the centered $h$ equal to $m\bmod(a/r)$ and $-m\bmod r$. Write $h=m+k a/r$, $b=(h^2-N)/a$, $M=bc$. No factorization is needed to try this small divisor. For this $M$ enumerate $1\le s\le B$, $0\le y\le3B$ with $(s,y)=1$, and square-test $Ny^2+Ms^2=x^2$. Only after constructing the solutions, compare $x/s\bmod N$ to the known row root. The comparison below is on units; a nonunit can be gcd-tested separately.
+
+This search has a positive control **for each row**. With $\theta^2=N$, the element $(km+r+k\theta)(m'-\theta)/r$ has norm $M$. Its numerator coordinates are
+$$X_0=k(a+2m)+r(m+2),\qquad Y_0=2k-r.$$
+Here $|k|<r$ since $|h|\le a/2$ and $a>2m-1$. Thus after primitive normalization this solution is inside the box and gives the known projective root. The solver never uses $X_0,Y_0$ to generate a solution. At $N=9883801$, one also has the independent solution $(x,y,s)=(11849,1,25)$ for $M=8\cdot26103$.
+
+**Density bound for the specified algorithm.** Fix $X<p,q\le2X$ and $B\le(\log X)^C$ for constant $C$. Across *all* the above $m,r,s,y$, only $X^{3/2+o(1)}$ ordered balanced pairs can give a mixed root in this box. This is not a bound for full conic solvers or for the large-coordinate Gauss pivots.
+
+Indeed,
+$$ (rx-sX_0)(rx+sX_0)=pqK,\qquad K=(ry)^2-s^2(2k-r)^2.$$
+If $K=0$ the roots agree up to sign. Otherwise $K$ has polylogarithmic magnitude. Mixed signs put $p,q$ on opposite factors. Interchanging $p,q$ if needed, write $rx+sX_0=jp$, $rx-sX_0=lq$, so $jl=K$. All parameters $r,k,s,y,j,l$ have $X^{o(1)}$ possibilities. For fixed parameters and $p$, if $k\ne0$ the identity $jp-lq=2sX_0$ becomes
+$$ (2skp-l)q=2skm^2+2s(2k+r)m+4sr-jp.$$
+The modulus $|2skp-l|$ is between $X$ and $X^{1+o(1)}$ for large $X$. The discriminant of the right-hand quadratic in $m$ is congruent to $4r^2y^2$ modulo it, since $jl=K$. Completing the square gives at most $X^{1/2+o(1)}$ possible $m=O(X)$: a square congruence modulo $L$ has at most $2^{\omega(L)+1}\sqrt L$ roots by prime powers, and the multiplier $4sk$ in the linear substitution costs at most $4|sk|$. Each $m$ determines $q$. If $k=0$, put $t=\sqrt{q/p}$. Then $|lt^2+2srt-j|\le(\log X)^{O(1)}/p$ because $m+2=\sqrt{pq}+O(B+1)$. Its discriminant is $4r^2y^2\ge0$ and $l\ne0$, so $t$ is within $X^{-1/2+o(1)}$ of one of its two roots (including a repeated root). This leaves at most $X^{1/2+o(1)}$ integers $q=pt^2$ in the shell. Summing over $p$ proves the bound. There are $\asymp X^2/\log^2 X$ ordered prime pairs in the shell.
+
+The search can therefore return an independent root, but increasing its fixed polynomial bound in the input bit length cannot give positive density on balanced semiprimes. The missed step is selecting *larger* coordinates without enumerating them or transporting the original root.
+
+With $B=32$ and the first two admissible even values of $m$, the bounded solver split $11706151$ as well: at the second shift $m=3426$ it used $r=7$, $M=126902994$, and $191189^2-N\cdot55^2=M\cdot3^2$, returning $3797$. This is a different search from the failed monotone test at the first shift. On the three fresh sets of 16 balanced inputs with 12-, 20-, and 28-bit prime factors, the same fixed box split 6, 1, and 0 inputs respectively. Every retained row had a primitive solution in the box; on the largest set all 71 solutions had the known projective sign. The finite counts do not estimate an asymptotic probability for the unrestricted Gauss pivot.

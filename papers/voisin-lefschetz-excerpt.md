@@ -1,0 +1,5 @@
+# Voisin: weak Lefschetz for hyperplane sections
+
+Claire Voisin, *Hodge Theory and Complex Algebraic Geometry II*, chapter 1, §1.2.2, Theorem 1.23, pp. 32–34. [Cambridge excerpt](https://assets.cambridge.org/97805218/02833/sample/9780521802833ws.pdf) · [local PDF](voisin-lefschetz-excerpt.pdf).
+
+For an $n$-dimensional complex projective variety $M$ and a hyperplane section $D$, with $U=M\setminus D$ smooth of dimension $n$, Theorem 1.23 states that $H^j(M;\mathbb Z)\to H^j(D;\mathbb Z)$ is an isomorphism for $j<n-1$ and injective for $j=n-1$. For the mod-two assertion used in [[rank-two-quantum-turan]] use the **proof**, not tensoring an arbitrary integral injection: equation (1.9) identifies relative cohomology with $H_{2n-j}(U)$ by compact supports and duality. Smooth affine $U$ has a CW model of real dimension at most $n$ by the Morse index bound in the preceding subsection. These arguments work with $\mathbb F_2$ and give relative vanishing for $j\le n-1$. The theorem is applied to complex smooth sections, not to the fixed locus of an antiholomorphic involution.

@@ -1,0 +1,7 @@
+# Which random row sums can be computed?
+
+Ivan Damgård and Gudmund Skovbjerg Frandsen, [*Efficient Algorithms for gcd and Cubic Residuosity in the Ring of Eisenstein Integers*](https://www.brics.dk/RS/03/8/BRICS-RS-03-8.pdf), [local PDF](damgard-frandsen-cubic.pdf). Section 4, Algorithm 2 and Theorem 3 give a quadratic-bit algorithm for the multiplicative cubic symbol. The denominator is not divisible by $1-\omega$; the algorithm accounts for primary associates and the supplementary unit factors. No factorization of the denominator is required. The output at a composite ideal is a product, not a list of local prime symbols.
+
+Koen de Boer and Carlo Pagano, [*Calculating the Power Residue Symbol and Ibeta*](https://doi.org/10.1145/3087604.3087637), [CWI copy](https://ir.cwi.nl/pub/26658/SSAC1113.pdf). The abstract and §1 distinguish their deterministic polynomial-time computation of ibeta from the **heuristic** expected polynomial bound for the general power-residue-symbol algorithm, which samples near-primes. Only the latter algorithm bears on growing-degree calibrations.
+
+In [[random-frobenius-power-symbol-calibration]] the global product is precisely the desired *right side* of a linear system. The unknown columns must still be read with singleton probes; none of these symbol algorithms carries that out. The cubic construction does not depend on the heuristic general-degree runtime.

@@ -1,0 +1,5 @@
+# Sparse shift equivalence in characteristic zero
+
+[Bläser, Dutta, Dutta and Jindal, *Shift Equivalence Testing for Sparse Polynomials*, arXiv:2610.27168](https://arxiv.org/abs/2610.27168) ([PDF](sparse-set-blaser-dutta-dutta-jindal.pdf)). Theorems 1.2–1.3 give a deterministic solver with explicit sparse inputs, polynomial in the logarithm of the degree, over the rationals. Their structural arithmetic extends to characteristic zero or characteristic greater than the degree; height bounds concern rational inputs. Lemma 3.2 controls the support of each separately shifted monomial after truncation when the two polynomials agree above the truncation threshold. Its application does not require the full polynomials to agree.
+
+Section 5 distinguishes two questions: formal shift equivalence in small characteristic, and deterministic identity testing given evaluation access only to the *difference* at two unknown centers. Interpolating two separate sparse oracles does not answer the second question. See [[sparse-shifts-all-finite-fields]] and [[composed-shifted-sparse-hitting-set]]. Neither input model supplies the rotation labels for modular order finding.

@@ -1,0 +1,5 @@
+# AKS and exact roots when the public modulus is a multiple of the candidate
+
+[Agrawal, Kayal and Saxena, *PRIMES is in P*](aks-primes-in-p.pdf), Annals of Mathematics 160 (2004), 781–793. Section 4, Theorem 4.1 and Lemmas 4.3–4.7: after removing proper powers and small factors, use a small $r$ with order greater than $\log^2 x$ and test $(X+a)^x=X^x+a\pmod{x,X^r-1}$ for the prescribed range of $a$. Lemma 4.3 bounds $r$ polynomially. For the circuit in [[public-divisor-primality-formula]] polynomial powering is done initially modulo a *public multiple* of $x$; arbitrary moduli do not allow this lift.
+
+[Hunter, Bouyer, Markey, Ouaknine and Worrell, *Computing Rational Radical Sums in Uniform TC⁰*](hunter-et-al-rational-radicals.pdf), FSTTCS 2010, Lemma 3, p. 311: for a logarithmic-bit positive exponent and an $n$-bit integer, exact integer root or failure is in uniform TC⁰. It suffices for prime-power decomposition of a validated slot and for excluding proper powers in AKS. The [binary arithmetic result](hesse-allender-barrington-division.md) only asserts division and iterated multiplication, not general binary modular powering in uniform TC⁰.

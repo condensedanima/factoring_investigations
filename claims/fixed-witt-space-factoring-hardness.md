@@ -1,0 +1,35 @@
+---
+id: fixed-witt-space-factoring-hardness
+title: Factoring hardness of rational isotropic planes in every fixed near-split quadratic space
+kind: theorem
+status: proved
+quantifier: "every fixed nondegenerate rational quadratic space V of dimension n >= 3, and every j >= 1 with Witt index at least j and 0 <= n-2j <= 2; complete factorization of every positive integer"
+assumes: []
+depends_on: [prescribed-square-prime-pair-compression]
+superseded_by: null
+tags: [factoring, rational-quadrics, Witt-index, fixed-isometry-class, randomized-reductions]
+---
+
+Fix the rational isometry class $V$ itself, not merely its dimension, signature and determinant squareclass. Given any Gram matrix promised to describe $V$, let an oracle return **any** rational basis of a totally isotropic $j$-plane. If $n=\dim V\ge3$, $j\ge1$, and $0\le n-2j\le2$, this search problem is at least as hard as complete integer factoring under expected-polynomial-time randomized reductions. No distributional or height guarantee on the oracle's chosen point is needed, apart from the cost of reading its output. In particular finding one point on rational coordinate copies of any fixed isotropic nonsingular quaternary form is factoring-hard, including *every nonsquare determinant squareclass*. The statement is about rational isometry, not an integral matrix of constant determinant. The isotropic binary plane by itself is easy by rational square root.
+
+**A soluble conic concealing a root.** Remove primes dividing the fixed constants below and $2$ by division. Handle primes and perfect powers separately. On the remaining odd $N$ use just the first (prime-pair) stage of [[prescribed-square-prime-pair-compression]] with $t=1$. It either splits $N$ or produces $k\in\{1,2\}$, two distinct primes $P_i\equiv3\bmod8$ with $(-kN/P_i)=1$, and a private uniform root $v$ of $M=P_1P_2\bmod N$ conditional on the public $(k,P_1,P_2)$. Cost is expected polynomial for **every** odd modulus: the two prime residues, conditioned on a uniform square coset, are independent within that coset, so Jensen bounds joint acceptance below by the square of the marginal $\gg1/\log N$. The marginal uses the prime theorem only at the fixed modulus 8. The algorithm never needs the factors of $N$.
+
+The form $T=\langle1,kN,-M\rangle$ is rationally isotropic. At odd $p\mid N$, $M$ is a square unit by Hensel; at either $P_i$, $-kN$ is a square unit. At 2, $M\equiv1\pmod8$ is a square unit. At all remaining finite primes use nonsingular ternary isotropy over the odd residue field and lift. The real form is indefinite. Hasse–Minkowski gives the assertion; no local root of $M$ is passed to the point oracle. In particular $T\simeq H\perp\langle kNM\rangle$ over $\mathbb Q$, by splitting a hyperbolic plane $H$ and taking determinants modulo squares.
+
+**Every fixed residual binary form.** Fix any nonzero signed integer $D$ prime to the surviving $N$ and any nonzero rational $a$. Form
+\[
+ Q_D=T\perp\langle-DkMN\rangle.
+\]
+Its determinant is $D(kMN)^2$ and $a kMN\,Q_D\simeq H\perp a\langle1,-D\rangle$. Thus the latter fixed isometry class can be used without giving a simplifying change of basis. All nonsingular binary remnants are of this shape by rational diagonalization and moving rational squares into the coordinates; $D=1$ includes $H\perp H$. Clear denominators of a returned point, divide by the common integer content, and write its coordinates as $X,Y,Z,W$. They satisfy
+\[
+ X^2+kNY^2=M Z^2+DkMN W^2.
+\]
+A proper gcd with $N$ splits $N$ at once. If $Z$ is a unit, $X/Z$ is a root of $M$; comparing it with $v$ yields a proper gcd with probability $1-2^{1-\omega(N)}$. Otherwise if no gcd has split, $N\mid Z$. Then $N\mid X^2$; testing $\gcd(X,N)$ now either splits or proves $N\mid X$. This step does **not** assume $N$ squarefree. Divide by $N$ and reduce again, giving $Y^2\equiv D M W^2\pmod N$. If $W$ is not a unit, the gcd checks on $W,Y$ split or all four coordinates are divisible by $N$, contrary to primitive normalization. Thus $Y/(Wv)$ is a root of the **fixed** $D\bmod N$. It is uniform on that root fiber conditional on the data and the oracle answer: division by the private uniform $v$ is a bijection between root fibers. If this second exit occurs, save the root and make an independent challenge (do not disclose the root). A second such exit gives an independent uniform root of $D$; any direct exit still gives the original comparison. For odd prime powers there are precisely two unit square roots of 1. Comparing two independent roots therefore splits with the same probability as above for arbitrary odd $N$ with at least two distinct prime factors. Repeat and recurse on verified divisors. This includes repeated prime factors without a squarefree oracle or squarefree decomposition.
+
+**Ternary and padding.** For a fixed $H\perp\langle a\rangle$ use $a kMN T$, of that isometry class. A primitive zero of $T$ always gives the direct exit unless a proper gcd was already found: if $N\mid Z,X$, division by $N$ forces $N\mid Y^2$, and the gcd test on $Y$ finishes. If $n-2j=1$, pad this ternary with $j-1$ known hyperbolic planes. If $n-2j=2$, pad the quaternary $Q_D$ (scaled as above) with $j-1$ such planes. If $n-2j=0$ and $n\ge4$, use $D=1$ and $j-2$ known planes; the resulting space is split. In this last case a returned $j$-plane contains a $(j-1)$-plane, so the same extraction works.
+
+Precisely, for $V=H^e\perp V_0$ with $e$ planted planes, choose a known Lagrangian $L$ of $H^e$ and take any $(e+1)$-dimensional subspace $U$ of the isotropic answer. Put $c=\dim(U\cap L)$. Pairing with $L$ has rank at most $e-c$ on $U$, since $U$ pairs to zero with $U\cap L$. Thus $\dim(U\cap L^\perp)\ge c+1$. On $L^\perp=L\oplus V_0$ the projection to $V_0$ has kernel $L$ and preserves the quadratic value. Its image on $U\cap L^\perp$ contains a nonzero isotropic vector. All these operations are rational linear algebra of fixed dimension. This proves the claim for arbitrary output planes, including ones containing known planted lines.
+
+**Comparison.** [Castel, introduction, pp. 213–214](https://msp.org/obs/2013/1-1/obs-v1-n1-p11-p.pdf) records the ternary and square-determinant quaternary factoring connections. That statement alone does not give a reduction for an arbitrary fixed nonsplit quaternary space. The starting instance for $D=2$ was the [two-field simultaneous norm problem](../log/2026-12-06-joint-ray-norm-packets.md#dropping-the-unit-condition-a-rational-quadric-of-fixed-discriminant-square-class); replacing its ideal-class existence argument by local conic solubility allows arbitrary $D$ and non-squarefree $N$. A constructive isotropic-vector algorithm for dimension at least five does **not** by itself return a plane meeting these parameters. Example: asking for a line in dimension five and asking for a plane in the same space are different computational problems.
+
+[Executable masked challenges, extraction and finite controls](../checks/fixed_witt_factoring.py).

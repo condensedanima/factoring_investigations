@@ -54,9 +54,7 @@ one at the origin). Let `n=d+1`, let `I` be the exact index, and put
 $$D=I\cdot\max(\text{bound},1)^{n(n-1)/2}.$$
 
 This is the determinant of the scaled lattice. fpylll's proved LLL is run
-with `delta=0.99`, `eta=0.51` and enough MPFR precision. The Gram--Schmidt
-ratios of such a basis are at least `delta - eta^2 = 0.4899`, conservatively
-`489/1000`. The LLL bound used for the certificate is therefore
+with `delta=0.99`, `eta=0.51` and enough MPFR precision. The [proved-mode guarantee](https://github.com/fplll/fplll#options-for-lll-reduction) is `delta'=0.98`, `eta'=0.52`. The squared Gram–Schmidt ratios are at least `0.98 - 0.52^2 = 0.7096`, greater than both `1/2` (used in the masked-sampler theorem) and `489/1000` (used in this looser exact certificate). The certificate consequently uses
 
 $$\|v\|_2\le (1000/489)^{(n-1)/4}D^{1/n}.$$
 

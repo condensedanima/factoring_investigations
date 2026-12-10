@@ -1,0 +1,3 @@
+# McLennan: A Geometric Vietoris–Begle Theorem
+
+[arXiv:1909.11347](https://arxiv.org/abs/1909.11347) · [PDF](vietoris-begle-semialgebraic-source.pdf). §4, first paragraph, states the classical cohomological Vietoris–Begle theorem: a closed continuous surjection of paracompact Hausdorff spaces whose fibers have zero reduced cohomology in degrees below $s$ induces cohomology isomorphisms below $s$ and injection at $s$. The pullback goes from target cohomology to source cohomology. The spaces in [[all-ranks-quantum-turan]] and their fibers are compact triangulable, so the Čech or Alexander–Spanier groups agree with singular groups. Only the classical mapping theorem is used there, not McLennan’s geometric homotopy equivalence or the dual homological statement.

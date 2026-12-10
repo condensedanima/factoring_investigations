@@ -1,0 +1,5 @@
+# Li and Poon: quantum error correction and generalized numerical ranges
+
+[arXiv:0812.4772](https://arxiv.org/abs/0812.4772) · [PDF](li-poon-error-correction.pdf), SHA-256 `30778ab472f94bc527306a74fa74ff9cf474d17987b44e98be14d75be9024c96`.
+
+Proposition 2.4: for $m$ self-adjoint matrices on a complex Hilbert space of dimension $n\ge(k-1)(m+1)^2$, $k>1$, there is a common rank-$k$ scalar compression. The proof chooses vectors pairwise orthogonal for each matrix, partitions their expectation vectors by the affine Tverberg theorem, and combines disjoint groups using square roots of convex weights. It credits Knill–Laflamme–Viola, Theorems 3 and 4. The compressed matrices are scalar multiples of the **positive definite** identity. This gives neither a rational subspace nor a zero. [[indefinite-compression-quadratic-hasse]] works over the reals, enforces independence of the covectors, adds a transverse direction with opposite sign, and recursively constructs a rational frame for a rational subspace of the pencil.

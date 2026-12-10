@@ -1,0 +1,37 @@
+---
+id: compact-checksum-random-window
+title: Random window origins reduce a hidden-prime checksum to logarithmically many pads and a polynomial-degree root equation
+kind: theorem
+status: proved
+quantifier: "all distinct primes p,q>=5, all Jacobi-negative selectors, all fixed scores on a single checksum, and every 0<epsilon<=1 at the stated widths"
+assumes: []
+depends_on: [scalar-hidden-prime-checksum, additive-window-fourier-factor-extraction]
+superseded_by: null
+tags: [factoring, statistical-prediction, additive-Fourier, polynomial-elimination, sampling]
+---
+
+Use the scalar construction [[scalar-hidden-prime-checksum]] on $N=rs$, with $r$ the selected prime and $s$ the other. Draw just two shared $\gamma$'s and $t=\lceil\log_2(16/\epsilon^2)\rceil$ independent pads. Publish their squares and orientation tags, collectively $K$, and the scalar $c=x+\sum k_i\pmod N$. No primes are needed. There are $O(\log(1/\epsilon)+1)$ pads: **constant for a fixed prediction target and $O(\log\log N)$ for inverse-polynomial advantage**. This does *not* give the previous per-message statistical hiding guarantee.
+
+For a fixed bounded score $0\le T(K,c)\le1$, let $F(x)=\mathbb E T(K,x+\sum k_i)$. Let $D_H F(b)$ be its mean on $b+[0,H)$ minus its mean on $b+[H,2H)$ in $\mathbb Z/N$. Draw $b$ uniformly on $\mathbb Z/N$; the scorer does **not** see $b$ or the window bit. If $\|D_H F\|_2\ge\epsilon$ and $r/R\le H\le r/2$, the score splits $N$ in randomized polynomial time in $\log N,R,1/\epsilon$ and its evaluation cost. The RMS criterion can itself be measured without the factors: for each random $b$, multiply two independent estimates of the signed difference, then average. Knowing $b$ to generate and score the *experiment* is different from giving $b$ to the test. Uniformity over inputs requires such a score on a noticeable fraction of selectors on each input. A fixed score for each $(N,D,H)$ may be trained in advance, and its test coins are fresh.
+
+**Averaged nuisance energy.** For each side packet let $T_K(c)$ be the conditional mean score as a function of the public checksum coordinate. In normalized Fourier conventions,
+\[
+ \widehat F(j)=\mathbb E_K\Big[\widehat{T_K}(j)\,\mathbb E(e_N(j\textstyle\sum_i k_i)\mid K)\Big].
+\]
+For $s\nmid j$, its additive character is nontrivial at the inactive prime $s$. Even after disclosing the selected-prime coordinates of the pads, their inactive signs are independent and fair conditional on $K$ by [[scalar-hidden-prime-checksum]]. Given the unsigned inactive pad values $z_i$, the corresponding characteristic function has magnitude $\prod_i|\cos(2\pi h z_i/s)|$ for some nonzero $h\bmod s$. Their squares are independent uniform unit squares, so the expected squared magnitude is at most $\rho_s^t$, $\rho_s=(s-2)/(2(s-1))<1/2$. Conditional averaging over the otherwise undisclosed selected data cannot increase this bound. Cauchy–Schwarz **before** summing over frequencies, followed by Parseval for the score in its checksum coordinate, gives
+\[
+ \sum_{s\nmid j}|\widehat F(j)|^2\le\rho_s^t\sum_j \mathbb E_K|\widehat {T_K}(j)|^2\le2^{-t}.
+\]
+There is no factor $N$ in this bound. The signed interval multiplier has magnitude at most 2, so these frequencies contribute at most $4\cdot2^{-t}$ to the squared RMS gap. On the remaining nonzero frequencies $j=as$, the multiplier is at most $r/(H|a|_r)$. Terms with $|a|_r>J=\lceil2R/\epsilon\rceil$ therefore contribute at most $\epsilon^2/4$. At most $2J$ remaining terms account for at least half the squared gap. Some $as$ has $|\widehat F(as)|\ge\epsilon/(4\sqrt J)$. Apply the known-clock AGS learner as in [[additive-window-fourier-factor-extraction]] to the actual chosen-plaintext score; test the gcd of each returned index. $\gcd(as,N)=s$. Small bounded implementation errors can be made uniformly below a fixed fraction of the coefficient threshold.
+
+**Positive and negative calibration.** With the factors, on the event at least one shared $\gamma$ is a nonresidue at $r$ (probability $3/4$) the two tags orient every selected root. Output $(1+\cos(2\pi(x\bmod r)/r))/2$ using the decoded residue; otherwise output $1/2$. Thus $F(x)=1/2+(3/8)\cos(2\pi x/r)$. For $r/8\le H\le r/2$ its RMS difference is at least $3/(8\sqrt2\pi)$: the first-harmonic multiplier has magnitude $2\sin^2(\pi H/r)/(H\sin(\pi/r))\ge1/\pi$. Balanced semiprimes with both primes $\ge31$ can use the single public $H=\lfloor\sqrt N/4\rfloor$. Otherwise one can try dyadic widths. No discrete logarithm is needed by this factor-aware score. Conversely, at any fixed $x$, average over $d$ uniform among multiples of $r$. The mean TV between the full transcript laws for $x$ and $x+d$ is at least $1-2^t/s$: conditioned on the side packet the inactive checksum has at most $2^t$ possible values, and a uniform translate covers any given value with probability at most $2^t/s$. Thus substituting the old pointwise-TV proof for the mean-square argument would be wrong.
+
+**A public algebraic object of polynomial degree.** Set $P_0(Y)=Y$. For each public square $B_i=k_i^2$ compute
+\[
+ P_i(Y)=P_{i-1}(Y+Z)P_{i-1}(Y-Z)\quad\text{in }(\mathbb Z/N)[Y,Z]/(Z^2-B_i).
+\]
+The product has no $Z$ term and is monic of degree $2^i$. It is the polynomial of all signed sums. In particular $P_t(c-X)$ vanishes at the actual $X=x$, without needing a square root to *form* it. Its degree is at most $32/\epsilon^2$ and the entire calculation uses polynomially many ordinary ring operations at that bound. At linear pad count the same elimination is exponential. The polynomial has competing roots: its construction does not identify the selected residue. The remaining factoring-specific problem is an efficient score on **one** such transcript with the stated RMS gap. This is an alternative to the prime-field-DL consequence of [[balanced-power-windows-imply-prime-dlog]], not a solution of the scoring problem.
+
+[Exact leakage, root-elimination and positive RMS controls](../checks/compact_checksum_windows.py).
+
+Two tempting uses of the polynomial can be excluded. If the test sees squares, $\gamma$'s and the sign-invariant $a$'s but **no orientation masks** $W$, both primes retain independent fair signs. The same Parseval argument now bounds the energy at *all* nonzero frequencies by $2^{-t}$. Hence the RMS difference is at most $2^{1-t/2}$, even for unbounded tests of the entire signed-sum polynomial together with $c$. With the masks present, another natural candidate is a single Jacobi score $(A_K(c)/N)$ with arbitrary packet-dependent polynomial coefficients and degree $d<r$. For every nonzero selected frequency the local sum at $r$ is a quadratic-character sum twisted by a nontrivial *linear* additive phase; its normalized magnitude is $O((d+1)/\sqrt r)$. Indeed remove even multiplicities (at most $d$ exceptional zeros); if a squarefree part remains apply [Katz, Theorem 1.1](https://web.math.princeton.edu/~nmk/charsum15.pdf) with additive polynomial linear and quadratic character on the squarefree part, and otherwise the nonzero additive frequency sums to zero before the deletions. An identically zero reduction gives score zero. The other CRT component costs at most one. The sum of squared selected window multipliers is $2r/H$ including the zero multiplier at frequency zero, by Parseval for the signed interval. Therefore this candidate has squared RMS gap at most $4\cdot2^{-t}+O((d+1)^2/H)$. Neither taking the signed-sum resultant by itself nor applying a single low-degree Jacobi sign using the tags supplies the missing test.

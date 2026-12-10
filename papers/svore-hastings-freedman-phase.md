@@ -1,0 +1,5 @@
+# Random versus structured measurements in phase estimation
+
+Krysta M. Svore, Matthew B. Hastings and Michael Freedman, [*Faster Phase Estimation*](https://arxiv.org/abs/1304.0741), [PDF](svore-hastings-freedman-phase.pdf). Section II, Fig. 1 and Eqs. (6)–(7) give a binary control measurement with mean $\cos(2\pi t\theta+\phi)$ on an eigenstate. The measurement preserves that eigenstate. On the starting point of a permutation cycle, the whole record is a mixture over **one shared** eigenphase, not fresh independent phases.
+
+Section III, Algorithm 1 and Theorem 1 select random powers from $1,\dots,r-1$ and random angles. Given the known grid of $r$ possible phases, the maximum-likelihood error for a fixed phase is bounded by $r c^k$, $c<1$, for $k$ readouts. Scanning the grid takes $O(kr)$ arithmetic operations. Sections IV–V use structured measurements to get efficient postprocessing; the random experiment is not a polynomial-time unknown-order decoder. [[random-power-phase-threshold]] concerns the transcript *before* a decoder and allows a public power range independent of the unknown order.

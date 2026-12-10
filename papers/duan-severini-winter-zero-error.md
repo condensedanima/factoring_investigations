@@ -1,0 +1,5 @@
+# Duan, Severini and Winter: Zero-error communication via quantum channels, noncommutative graphs, and a quantum Lovász number
+
+[Primary paper](https://arxiv.org/abs/1002.2514) · [PDF](duan-severini-winter-zero-error.pdf).
+
+Equation (2) in §II defines the confusability operator system $S=\mathrm{span}\{E_i^*E_j\}$. Immediately after (2) the authors identify the system of a tensor-product channel with $S_1\otimes S_2$. Lemma 1 identifies $S$ with the observables measurable by the environment, so $S$ is independent of the chosen Kraus representation. In §III, just after (3), a quantum code is a subspace with $PSP=\mathbb CP$ and $\alpha_q(S)$ is its largest dimension. This is the *unassisted quantum* independence number. The regularization in [[dimension-zero-error-quantum-capacity]] is not a statement about classical messages or the entanglement-assisted Lovász bound.

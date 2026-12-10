@@ -1,0 +1,3 @@
+# Cohn and Heninger, Ideal forms of Coppersmith’s theorem and Guruswami–Sudan list decoding
+
+[Author preprint](https://arxiv.org/abs/1008.1284) · [local PDF](cohn-heninger-ideal-coppersmith.pdf). Theorem 1.1 states the univariate *unknown divisor* form: for monic degree $d$, normalized factor size at least $\beta$, the polynomial-time radius is $N^{\beta^2/d}$. In [[reciprocal-quadratic-factor-search]] apply it to modulus $N^3$ and divisor $q^3$; the small variable is a translated candidate for the factor $q$. A positive constant fraction of the endpoint can be covered by a constant number of cells. This particular reciprocal argument uses the equality $pq=N$ and does not list arbitrary mixed Fourier frequencies.
