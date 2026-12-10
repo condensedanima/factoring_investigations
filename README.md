@@ -6,16 +6,16 @@ The original reason this project was started was due to constant vagueposting an
 
 ## Methods
 
-This investigation was done using various models orchestrated by the [omp](omp.sh) coding agent. The model most used as the main agent was GPT 6.2 Astra on pro subscription, although i also switched it around a bit. Other models used were Gemini 4 Neon (through api, primarily as significance checker subagent and a bit as main agent), GLM 5.4, and Deepseek 4.1 flash.
+This investigation was done using various models orchestrated by the [omp](https://omp.sh) coding agent. The model most used as the main agent was GPT 6.2 Astra on pro subscription, although i also switched it around a bit. Other models used were Gemini 4 Neon (through api, primarily as significance checker subagent and a bit as main agent), GLM 5.4, and Deepseek 4.1 flash.
 
 ### Subagents 
 
-The subagent prompts I used (besides the omp defaults) are available in [.omp/agents]. The result-significance subagent is the most important one, since one of the huge problems you encounter when trying to do research with llms, especially Astra, is that it will often return trivial or completely orthogonal results and pretend they're significant (on the other hand, it seems to be quite good at only returning correct results, not that that should stop you from using a reviewer subagent). My solution to this is to use /goal and tell it to always ask the significance subagent about if the result is interesting, and to continue working otherwise.
+The subagent prompts I used (besides the omp defaults) are available in [.omp/agents](.omp/agents). The result-significance subagent is the most important one, since one of the huge problems you encounter when trying to do research with llms, especially Astra, is that it will often return trivial or completely orthogonal results and pretend they're significant (on the other hand, it seems to be quite good at only returning correct results, not that that should stop you from using a reviewer subagent). My solution to this is to use /goal and tell it to always ask the significance subagent about if the result is interesting, and to continue working otherwise.
 I believe the details of adv-scout and brainstorm-strategist are much less important. You could just change the default scout agent to use Astra to parallelize work instead of this, but I preferred this method to increase model diversity and to try to get past any blind spots that one model might have. I'm unsure how much of an effect this had.
 
 ### Workflow
 
-The workflow I instructed agents to follow is available in [./AGENTS.md]. This was primarily developed by Gemini after the auditing what worked and what didn't in some previous problems I investigated. The main idea of using zk and qmd to store logs and results was a result of a previous project in which we were wasting tokens and slowing recall of previous results by storing all results in a monolithic notes.tex with many thousands of lines (of course, even this is better than just storing everything in model context). The rest is just some basic rules to facilitate parallel subagents and some names for common operations I might tell it to do.
+The workflow I instructed agents to follow is available in [./AGENTS.md](./AGENTS.md). This was primarily developed by Gemini after the auditing what worked and what didn't in some previous problems I investigated. The main idea of using zk and qmd to store logs and results was a result of a previous project in which we were wasting tokens and slowing recall of previous results by storing all results in a monolithic notes.tex with many thousands of lines (of course, even this is better than just storing everything in model context). The rest is just some basic rules to facilitate parallel subagents and some names for common operations I might tell it to do.
 
 ## Results
 
