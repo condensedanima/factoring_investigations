@@ -1,7 +1,9 @@
 # factoring_investigations
 
-This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof (./exposition/factoring-pzk.pdf). This paper will also soon be submitted to hexagon. 
+This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof (./exposition/factoring-pzk.pdf). This paper will also soon be submitted to hexagon.
+
 The primary reason for sharing this repo is to give a full example of how you can get somewhat significant results via AI, and how agentic loops can be used to get around some of the problems one might encounter if just prompting on your favorite llm website. I also want to share any partial results i may have had so others can avoid wasting their tokens repeating this work and instead extend it further. 
+
 The original reason this project was started was due to constant vagueposting and rumors going around on all of our cryptography being broken. I hope the people in know can be more transparent as to exactly what they achieved (and how! twitter posts and lean dumps are not exactly an informative way of sharing math) rather than leaving the rest of us in the dark. In the meantime, I hope we can pour together our resources to uncover what exactly was broken and what remains safe.
 
 ## Methods
@@ -11,6 +13,7 @@ This investigation was done using various models orchestrated by the [omp](https
 ### Subagents 
 
 The subagent prompts I used (besides the omp defaults) are available in [.omp/agents](.omp/agents). The result-significance subagent is the most important one, since one of the huge problems you encounter when trying to do research with llms, especially Astra, is that it will often return trivial or completely orthogonal results and pretend they're significant (on the other hand, it seems to be quite good at only returning correct results, not that that should stop you from using a reviewer subagent). My solution to this is to use /goal and tell it to always ask the significance subagent about if the result is interesting, and to continue working otherwise.
+
 I believe the details of adv-scout and brainstorm-strategist are much less important. You could just change the default scout agent to use Astra to parallelize work instead of this, but I preferred this method to increase model diversity and to try to get past any blind spots that one model might have. I'm unsure how much of an effect this had.
 
 ### Workflow
