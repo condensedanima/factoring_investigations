@@ -1,6 +1,6 @@
 # factoring_investigations
 
-This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof (./exposition/factoring-pzk.pdf). This paper will also soon be submitted to hexagon.
+This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof [exposition/factoring-pzk.pdf](exposition/factoring-pzk.pdf)
 
 The primary reason for sharing this repo is to give a full example of how you can get somewhat significant results via AI, and how agentic loops can be used to get around some of the problems one might encounter if just prompting on your favorite llm website. I also want to share any partial results i may have had so others can avoid wasting their tokens repeating this work and instead extend it further. 
 
