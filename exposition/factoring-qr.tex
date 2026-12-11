@@ -1,0 +1,680 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,textwidth=6.22in,textheight=9.08in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{26,65,103}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Factoring by square tests in Z-algebras}]{hyperref}
+\raggedbottom
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\QR}{\operatorname{QR}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\sq}[1]{#1^\times/({#1^\times})^2}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\head}[1]{\par\medskip\noindent\textit{#1.}\enspace\ignorespaces}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Factoring by square tests in $\Z$-algebras\par}
+  \medskip
+  \textit{An expository companion to Integer Factorization in Super-Perfect Zero Knowledge}
+\end{center}
+\medskip
+
+\noindent
+Fix an odd integer $A>1$ and an integer $a$ coprime to $A$. We can ask whether
+$a$ is a square modulo $A$. Suppose we can also choose a monic polynomial
+$f\in\Z[X]$ and ask the same question after adjoining a root of $f$:
+\begin{equation}\label{eq:question}
+    \text{Does there exist } b\in\Z[X]\quad\text{such that}\quad
+    b(X)^2\equiv a\pmod{A,\,f(X)}\,?
+\end{equation}
+This is quadratic residuosity in the $\Z$-algebra $\OO=\Z[X]/(f)$ modulo
+$A$. The element being tested is still an ordinary integer. One bit comes
+back, with no square root and no indication of where a root might have failed
+to exist.
+
+\begin{theorem}
+Complete integer factorization reduces in randomized polynomial time to a
+single nonadaptive batch of questions \eqref{eq:question}. The polynomials
+can all be irreducible over $\Q$, of positive degree, with discriminant prime
+to $A$. All questions use the same modulus $A$, obtained from the input $N$
+by removing small prime factors with their full multiplicities. The algorithm
+returns the complete factorization with probability at least $99/100$ and
+otherwise reports failure.
+\end{theorem}
+
+The input $N\ge2$ is binary, and $f$ is given by its full coefficient list.
+Degree one gives ordinary quadratic residuosity. We use growing degrees.
+
+Write $R=\Z/A$ and $\QR_E(a)=1$ if $a$ is a square in $E$. In
+\eqref{eq:question}, $E=\OO/A\OO$. We will work with finite free commutative
+$R$-algebras $E$ given by multiplication tables. They will be \emph{\'etale}:
+for every $p\mid A$, $E/pE$ is a product of finite fields. For a polynomial
+this amounts to the discriminant condition. Section~\ref{sec:batch} converts
+our tables to polynomials.
+
+A nonsquare in $\F_p$ becomes a square in $\F_{p^m}$ precisely when $m$ is
+even. For example, if $a$ is a nonsquare modulo $p$, it becomes a square
+modulo $(p,f)$ precisely when \emph{every} irreducible factor of $f\bmod p$
+has even degree. How can such a parity test tell us anything about a cubic
+character? In a product of three fields there are three independent signs.
+A cyclic permutation of the fields acts on those signs with order three.
+We will use this action to recover a line over $\F_3$, and then do the same
+over larger rings of odd order.
+
+\section{A known sum of unknown vectors}\label{sec:sum}
+
+Write $A=\prod_{p\mid A}p^{e_p}$. For now, suppose that each distinct prime
+has a name, so that we can refer to the same prime in different calculations
+without knowing its value. The names will be short strings of signs.
+
+Consider the map
+\[
+  F(x)=\bigl(\log_3(x\bmod 7),\ \log_2(x\bmod 13)\bigr)\pmod 3
+       \quad\text{in }\F_3^2
+\]
+on integers prime to $7\cdot13$. Both bases are primitive roots. For $A=253$
+we can calculate $F(A)=(0,2)$ directly. Suppose we have learned that there
+are two primes, named $-$ and $+$, and that their vectors span the respective
+lines $\gen{(1,1)}$ and $\gen{(1,2)}$. Each line contains two possible nonzero
+vectors. Yet the decomposition
+\begin{equation}\label{eq:cubic-sum}
+     (0,2)=1\cdot(1,1)+2\cdot(1,2)=(1,1)+(2,1)\quad\text{in }\F_3^2
+\end{equation}
+is unique. Since $F$ takes products to sums, the two summands must be the
+vectors of the corresponding \emph{prime powers}. We will obtain these very
+lines from six square tests in Section~\ref{sec:example}.
+
+\clearpage
+\subsection*{What the lines determine}
+Fix an odd prime power $d=h^b$ and put $S=\Z/d$. Each of our coordinates
+$L_i$ is a discrete logarithm reduced modulo $d$, at a prime called its
+conductor. The conductor is coprime to $A$. On integers prime to it,
+$L_i(xy)=L_i(x)+L_i(y)$ in $S$. With $m$ such characters write
+\begin{equation}\label{eq:sum}
+   F(x)=(L_i(x))_{i=1}^m,\qquad
+   F(A)=\sum_{p\mid A} e_p F(p)\quad\text{in } S^m.
+\end{equation}
+We choose the characters so that the columns $F(p)$ are linearly independent
+modulo $h$. This is a condition on the unknown primes. Section~\ref{sec:rows}
+explains how to arrange it without knowing any of them.
+
+Suppose that, for each name, we can find the cyclic subgroup
+$H_p=\gen{F(p)}$. We call it a line: $F(p)$ has a unit coordinate, so that
+$H_p$ is a free rank-one summand of $S^m$. Choose any generator $u_p$ of
+this line. The matrix with columns $u_p$ still has full column rank modulo
+$h$. Row reduction modulo $h$ selects a square minor with unit determinant
+in $S$. Solving with this minor gives the unique coefficients in
+\[
+       F(A)=\sum_{p\mid A} c_p u_p.
+\]
+Uniqueness in \eqref{eq:sum} gives the identity we need:
+\begin{equation}\label{eq:power}
+       \boxed{\ c_p u_p=F(p^{e_p}).\ }
+\end{equation}
+The coefficient $c_p$ depends on the chosen generator. The vector $c_p u_p$
+does not. In particular, nothing has to be divided by $e_p$. If $d$ divides
+$e_p$, the zero summand is exactly right.
+
+\subsection*{Which coordinates recover an integer?}
+Section~\ref{sec:labels} will use the oddness of $d$. But the nonzero
+residues at an odd prime form a group of even order. Can we afford to lose
+the even part of a discrete logarithm?
+
+Take successive primes $\ell\ge7$ with $\ell\equiv3\pmod4$ until their
+product exceeds $N^2$. The largest, say $P$, is $O(n)$ for
+$n=\lceil\log_2(2N)\rceil$, by the prime number theorem in this fixed
+progression. We remove all primes up to at least $P$ from $N$ before forming
+$A$. Choose a primitive root $g_\ell$ at each target prime by enumeration.
+
+Write $\ell-1=2m_\ell$, with $m_\ell$ odd. For each full prime power
+$d=h^b\parallel m_\ell$ include, in the calculation for $d$, the coordinate
+\[
+                L_{\ell,d}(x)=\log_{g_\ell}(x\bmod\ell)\pmod d.
+\]
+For a fixed name put $W=p^{e_p}$. Applying \eqref{eq:power} and combining
+these coordinates by the Chinese remainder theorem gives
+$k=\log_{g_\ell}W\pmod{m_\ell}$. Its two lifts modulo $\ell-1$ correspond
+to opposite residues. They have the same square:
+\begin{equation}\label{eq:square}
+                 W^2\equiv g_\ell^{2k}\pmod\ell.
+\end{equation}
+A second application of the Chinese remainder theorem, now across the target
+primes, gives $W^2$ as an integer since $W^2\le N^2$. Its positive square
+root is $W$. The largest $e\le n$ for which $W$ is an exact $e$-th power is
+$e_p$, and the corresponding root is $p$. Integer binary search suffices.
+
+\clearpage
+\section{The subgroup visible to square tests}\label{sec:kernel}
+
+Consider first a single odd prime $p$. Let $T_p$ be an \'etale algebra over
+$\F_p$, and suppose a finite abelian group $G$ acts by automorphisms, simply
+transitively on the geometric points
+$\operatorname{Hom}_{\F_p}(T_p,\overline{\F}_p)$. Choose one point as origin
+and identify the points with $G$ by precomposition. Frobenius commutes with
+translations, so on these points it too is translation, by some $f_p\in G$.
+
+The field factors of $T_p$ correspond to the orbits of Frobenius: a field of
+degree $m$ has $m$ embeddings permuted in a single cycle. In our coordinates
+the orbits are the cosets of $\gen{f_p}$. Each field contributes one bit to
+the group of square classes. An isomorphism of finite fields carries squares
+to squares and nonsquares to nonsquares. Hence $G$ acts on the bits simply by
+permuting the cosets, and
+\begin{equation}\label{eq:kernel}
+  \boxed{\ \ker\bigl(G\longrightarrow
+     \operatorname{Aut}(\sq{T_p})\bigr)=\gen{f_p}.\ }
+\end{equation}
+For instance, let the points be $(i,j)\in\F_3^2$, with $i$ indexing the
+rows, and let $f_p=(1,1)$. The three field factors are the three diagonals,
+with indices taken modulo $3$. A choice of signs for the factors gives a
+sign at each point. Here is one such choice and its translates:
+\[
+\begin{array}{ccc}
+ \begin{pmatrix}-&+&+\\+&-&+\\+&+&-\end{pmatrix} &
+ \begin{pmatrix}-&+&+\\+&-&+\\+&+&-\end{pmatrix} &
+ \begin{pmatrix}+&-&+\\+&+&-\\-&+&+\end{pmatrix}\\[4pt]
+ \text{original}&\quad\text{pull back by }(1,1)\quad&
+ \text{pull back by }(1,0).
+\end{array}
+\]
+Translation along a diagonal preserves every sign pattern. Translation
+across diagonals permutes the three bits cyclically. The opposite Frobenius
+vector $(-1,-1)$ would give exactly the same diagonals.
+
+To test membership of $g$ in this kernel, choose a uniform unit $z$ of
+$T_p$ and test whether
+\begin{equation}\label{eq:difference}
+                       z\,g(z)\quad\text{is a square in }T_p.
+\end{equation}
+This compares the square classes of $z$ and $g(z)$, since each class is
+its own inverse. A member always passes. A nonmember moves one field factor
+to another; passing requires two independent fair signs to agree, so its
+probability is at most $1/2$. The test needs neither a basis of the group of
+square classes nor a list of the field factors.
+
+\head{Two coordinates at a time}
+For a character $L_i$ we will have an explicit \'etale $R$-algebra $T_i$ of
+rank $d$ with a cyclic action generated by $\tau_i$. At $p\mid A$ its $d$
+geometric points form a single regular orbit, and the $p$-power map on
+$T_i/pT_i$ is $\tau_i^{L_i(p)}$. The tensor product of all $m$ algebras
+would realize the vector $F(p)$ as Frobenius in $S^m$. Its rank $d^m$ is
+prohibitive.
+
+Instead take $T=T_s\otimes_R T_t$. Its geometric points are pairs, with
+regular group $S^2$ and Frobenius vector $(L_s(p),L_t(p))$. This holds also
+for two copies of the same algebra. For every $j\in S$ the test for
+$g=\tau_s\otimes\tau_t^j$ asks, up to the one-sided error above, whether
+\begin{equation}\label{eq:slope}
+                  (1,j)\in\gen{(L_s(p),L_t(p))}.
+\end{equation}
+If $L_s(p)$ is a nonunit, no $j$ works. Otherwise the unique answer is
+$j=L_t(p)/L_s(p)$. Thus the diagonal pair $s=t$ with $j=1$ identifies
+usable coordinates $s$. Choosing one of them and reading the answers for
+all $t$ gives the generator $u_p$ with $s$-coordinate $1$. We can try all
+ordered pairs in advance. Each tensor has rank only $d^2$.
+
+\clearpage
+\section{Asking a question at one prime}\label{sec:labels}
+
+Test \eqref{eq:difference} seems to require two privileges that our oracle
+does not grant. It tests an algebra element rather than a scalar, and it
+asks for the answer at a particular prime. Two uses of the same quadratic
+extension trick remove both requirements.
+
+For an odd finite field $k$ and $a\in k^\times$ nonsquare, adjoining a square
+root of a unit $c$ gives
+\[
+   k[X]/(X^2-c)\simeq
+   \begin{cases}
+       k\times k & c\text{ square},\\
+       k_{2} & c\text{ nonsquare},
+   \end{cases}
+\]
+where $k_2$ is the quadratic extension. In the first case $a$ remains
+nonsquare, in the second it becomes square. Throughout, $[\sqrt c]$ denotes
+this monic adjunction, including the split case. We may reason one field
+factor at a time even if $p^2\mid A$: the Chinese remainder theorem separates
+the prime powers, and a square root of a unit modulo $p$ lifts through every
+power of $p$ since its derivative is invertible.
+
+\head{Giving the primes names}
+Choose independent uniform $D_1,\ldots,D_r\in R^\times$, where
+$r=\lceil\log_2(1000n^2)\rceil$. For the analysis define $v(p)\in\F_2^r$
+by $(-1)^{v_j(p)}=\leg{D_j}{p}$. By the Chinese remainder theorem the
+vectors are independent and uniform for the distinct primes, regardless of
+their multiplicities. The probability that one vanishes or two coincide is
+at most $(n+\binom n2)2^{-r}\le 1/1000$.
+
+We do not calculate these vectors. We try every nonzero $v\in\F_2^r$.
+Choose any $i$ with $v_i=1$, put $a=D_i$, and form
+\begin{equation}\label{eq:selector}
+                  B_v=R\bigl[\sqrt{D_j a^{v_j}}:\ j\ne i\bigr].
+\end{equation}
+At a prime where $a$ is square there is no obstruction to its being a square
+in $B_v$. Where $a$ is nonsquare, all the radicands are squares exactly when
+$v(p)=v$. A single nonsquare radicand makes $a$ square in every field above
+$p$. Thus $\QR_{B_v}(a)=0$ precisely when the name $v$ occurs. We use the
+same $D_j$ for all character orders and all target primes.
+
+\head{Testing an arbitrary unit there}
+Let $T$ be one of the pair algebras from Section~\ref{sec:kernel}. Every
+field factor at $p$ has odd degree: its degree is the order of an element
+of $S^2$, and $d$ is odd. Thus at a prime named $v$, the scalar $a$ stays
+nonsquare in each field factor of $T/pT$. Given $b\in T^\times$, form
+\begin{equation}\label{eq:query}
+                  E=(B_v\otimes_R T)[\sqrt{a b}].
+\end{equation}
+In such a field factor $ab$ is nonsquare precisely when $b$ is square.
+Consequently
+\begin{equation}\label{eq:localized}
+       \QR_E(a)=1\quad\Longleftrightarrow\quad
+       b\text{ is square in }T/pT\text{ for every }p\text{ named }v.
+\end{equation}
+At all other primes $a$ was already square in $B_v$. For a name occurring
+once, taking $b=z\,g(z)$ now gives exactly the local comparison
+\eqref{eq:difference}. A uniform unit of $T$ supplies a uniform unit in each
+fibre: reduction onto the product of the residue algebras has nilpotent kernel
+and is surjective on units. The cost of choosing a name is a factor $2^r$ in
+the rank of \eqref{eq:query}, polynomial in $n$.
+
+The two adjunctions serve different purposes. In $B_v$ we want the
+nonsquare $a$ to survive at just one prime. Once there, we want it to
+survive at just those field factors on which $z$ and $g(z)$ have opposite
+signs. A single surviving obstruction makes the answer no.
+
+\clearpage
+\section{Six square tests at 253}\label{sec:example}
+
+Here is the calculation behind \eqref{eq:cubic-sum}. We use $253$ as the
+cofactor $A$, bypassing trial division and choosing small examples of the
+auxiliary characters. Use $D_1=-1$, $D_2=2$. The two names with first bit
+$1$ give $B_-=R[\sqrt{-2}]$ and $B_+=R[\sqrt{2}]$, with tested scalar
+$a=-1$ in both. The signs in the subscripts refer to the quadratic character
+of $2$. Both names occur; the third nonzero name does not.
+
+Take the cubic algebras for $7$ and $13$ in the following presentations:
+\[
+\begin{array}{lll}
+  x^3+x^2-2x-1=0, & \sigma(x)=1-x-x^2, &\text{conductor }7,\\
+  y^3+y^2-4y+1=0, & \tau(y)=2-2y-y^2, &\text{conductor }13.
+\end{array}
+\]
+For example, $x=\zeta_7+\zeta_7^{-1}$ and
+$y=\sum_{k\in\{\pm1,\pm5\}}\zeta_{13}^k$ give these equations.
+Raising the roots of unity to powers $3$ and $2$, respectively, gives the
+displayed automorphisms. This accounts for the bases of the logarithms in
+Section~\ref{sec:sum}.
+
+In their tensor product $T$ take $z=x-y$ and $g_j=\sigma\otimes\tau^j$.
+The six entries below are answers to the question whether $-1$ is a square
+in $(B_\pm\otimes_R T)[\sqrt{-z\,g_j(z)}]$.
+\[
+\begin{array}{c|ccc|c}
+    &j=0&j=1&j=2&\text{normalized direction}\\ \midrule
+   -&\text{no}&\text{yes}&\text{no}& (1,1)\\
+   +&\text{no}&\text{no}&\text{yes}& (1,2)
+\end{array}
+\]
+For a check, $253=11\cdot23$. Both primes see $-1$ as nonsquare. The $-$
+name selects $11$, the $+$ name $23$. Reduction of the displayed cubics
+gives $(x^p,y^p)=(\sigma x,\tau y)$ at $11$ and $(\sigma^2 x,\tau y)$ at
+$23$, as prescribed by the two logs. At either prime the tensor is a product
+of three copies of $\F_{p^3}$. Fix one root $x$ and let $y$ run over the
+three roots of the other cubic in this field. The three norms
+$(x-y)^{1+p+p^2}$ are
+\[
+        \{1,8,10\}\pmod{11},\qquad \{4,13,14\}\pmod{23}.
+\]
+Each list contains both squares and nonsquares, and no zero. The signs of
+the norms are the signs of $z$, since $(1+p+p^2)(p-1)=p^3-1$. A nontrivial
+cyclic permutation changes any such mixed triple. This is why one choice
+of $z$ suffices for all six comparisons here.
+
+The first coordinates of the summands in \eqref{eq:cubic-sum} give the
+logarithms modulo $3$ at $7$. Squaring as in \eqref{eq:square} gives
+$3^2\equiv2$ and $3^4\equiv4\pmod7$. For a complete small calculation take
+$7,19,31,43$ as targets. For each $d$ use all the target rows requiring it,
+with one extra conductor: $13,73,41,29$ for $d=3,9,5,7$, respectively. With
+the least positive primitive roots these lists have rank two modulo the
+respective primes. The resulting squared residues are
+\[
+\begin{array}{c|rrrr|r}
+   &7&19&31&43&\text{least CRT representative}\\ \midrule
+  -&2&7&28&35&121\\
+  +&4&16&2&13&529
+\end{array}
+\]
+The product of the four moduli exceeds $253^2$. Taking ordinary integer
+square roots returns $11$ and $23$.
+
+If we replace $11$ by $11^3$ in the input product, the six local answers
+stay the same. But the public sum becomes $(2,1)$, and the first cubic
+summand is now zero. This is the correct logarithm of $11^3$ in both
+coordinates. To recover the larger integer we would take more target primes.
+
+\clearpage
+\section{Choosing the characters}\label{sec:rows}
+
+The target characters alone need not give independent columns. For example,
+one target of order $d$ gives only one row, however many primes divide $A$.
+We are free to add rows because we can evaluate each new character on $A$.
+
+For $d=h^b$ as before, take a prime $t\equiv1\pmod d$ and a primitive $d$-th
+root $\xi\in\F_t^\times$. Define $L$ by
+\begin{equation}\label{eq:character}
+                      \xi^{L(x)}=x^{(t-1)/d}\pmod t.
+\end{equation}
+Evaluation costs one modular exponentiation and a search among $d$ powers.
+At a target $t=\ell$ choose $\xi=g_\ell^{(\ell-1)/d}$, giving exactly the
+coordinate of Section~\ref{sec:sum}. For every row we need the same choice
+of $\xi$ to specify both a numerical character and an algebra automorphism.
+
+We use two number-theoretic facts from \cite[Theorems 5.1 and 5.3]{PZK}.
+Their proofs are recalled in Section~\ref{sec:inputs} so that the dependence
+on the size of $t$ is explicit.
+
+\head{Realizing a character}
+To see the connection, first ignore the running time. On the $t$-th roots
+of unity, Frobenius at $p$ acts by raising to the power $p$. Passing from
+$\Q(\zeta_t)$ to the fixed field of $\ker L$ replaces the exponent $p$
+by its class in $\F_t^\times/\ker L\simeq S$, namely $L(p)$. The difficulty
+is to compute in the smaller field without constructing the larger one.
+
+In time polynomial in $d$ and $\log t$ one can construct an order of rank
+$d$ in the cyclic degree-$d$ subfield of $\Q(\zeta_t)$ and a generator
+$\tau$ of its Galois group preserving that order. At every prime $p\nmid dt$
+the order is locally maximal and unramified, and $p$-power Frobenius on its
+reduction is $\tau^{L(p)}$. The $d$ embeddings are permuted regularly by
+$\tau$. Reducing the table modulo $A$ gives the algebra used in
+Section~\ref{sec:kernel} whenever $\gcd(A,dt)=1$.
+
+\head{Separating a proposed relation}
+There is an effective absolute integer $C$ such that, with
+$B=C(d^8 n^2+d)$ and $X=2^B$, the following holds for $A>1$ coprime to $d$.
+For any fixed nonzero vector $(c_p)_{p\mid A}$ over $\F_h$, a uniform
+integer $t\in[X,2X)$ is a prime $1\bmod d$ satisfying
+\begin{equation}\label{eq:escape}
+                 \sum_{p\mid A} c_p L(p)\ne 0\pmod h
+\end{equation}
+with probability at least $1/(4dB)$. This works for every choice of $\xi$.
+Here $X>\max(A,d)$; all these conductors are coprime to $A$.
+
+\head{A list that works for every relation}
+Draw a $B$-bit offset from $X$ and keep the candidate only if it is prime
+and $1\bmod d$. Use deterministic polynomial-time primality testing
+\cite{AKS}. Draw a uniform $(B+1)$-bit integer $s$, discarding the trial
+unless $1\le s<t$ and $\xi=s^{(t-1)/d}$ has order $d$. The range check
+passes with probability at least $1/2$ since $t$ is odd. Conditional on it,
+$\xi$ is uniform in the subgroup of order $d$, so the order check passes
+with probability $1-1/h\ge2/3$. The chance of obtaining a row upsetting a
+fixed nonzero relation is at least $1/(12dB)$ per trial.
+
+Let $J$ be the number of different $d$ needed. For each, take
+\[
+          12dB\,\bigl\lceil\log_2(1000J h^n)\bigr\rceil
+\]
+independent trials. The probability of missing a fixed relation is at most
+$1/(1000J h^n)$. There are fewer than $h^n$ nonzero relations to consider
+for each $d$, since $A$ has at most $n$ distinct prime factors. A union bound
+gives simultaneous independence modulo $h$ for all lists except with
+probability $1/1000$ or less. The relations occur only in the proof. We
+neither enumerate them nor test the rank of a matrix of unknown entries.
+
+\clearpage
+\section{One batch, in polynomial time}\label{sec:batch}
+
+Choose the targets, $r$ and $P$ as above, and put $D=2^r P^2$. Remove the
+full powers of primes up to $4nD^2$ by trial division. This is a polynomial
+cutoff since $D=O(n^4)$. If $A=1$ we are done. Otherwise construct the
+characters and the naming units. Tensor products use product bases and each
+quadratic adjunction doubles the rank. Thus the largest table we use, in
+\eqref{eq:query}, has rank at most $2^r d^2\le D$. All radicands are units
+and $A$ is odd, so the tables are \'etale.
+
+Request the occupancy tests and all comparisons \eqref{eq:slope} for every
+nonzero name, present or absent, and every possible pivot. The number $Q$
+of comparisons is polynomial: $m^2 d$ per name and order $d$, where $m$ is
+the list length. Use $\lceil\log_2(1000Q)\rceil$ independent units $z$ per
+comparison, accepting membership only if all answers are yes. The chance
+of any error on singly occupied names is at most $1/1000$. The whole batch
+can be written down before the first answer arrives.
+
+\head{From a table to one polynomial}
+In a table $E$ of rank $m\le D$ take a uniform element $w$ and compute the
+characteristic polynomial $f$ of multiplication by $w$. At $p\mid A$ its
+roots are the $m$ geometric evaluations of $w$. For a fixed pair of distinct
+evaluations, equality is a nonzero linear equation in the coefficients of
+$w$ modulo $p$, with probability at most $1/p$. Thus
+\[
+       \Pr\bigl[\gcd(A,\operatorname{disc} f)\ne1\bigr]
+           \le \sum_{p\mid A}\binom m2/p < 1/4.
+\]
+A gcd checks success. For a successful $w$, the Vandermonde determinant at
+each $p$ shows that $1,w,\ldots,w^{m-1}$ form a basis modulo $p$, hence over
+$R$. We have $E\simeq R[X]/(f)$, preserving the scalar being tested.
+Keep $f$ monic and lift its other coefficients to integers, prescribing the
+constant term to be $2\bmod4$ and all remaining nonleading coefficients to
+be $0\bmod4$. This is possible since $A$ is odd. Eisenstein's criterion at
+$2$ gives irreducibility over $\Q$ without changing any answer.
+
+\head{Sampling and verification}
+A uniform element of any table in use is a nonunit with probability at most
+$\sum_{p\mid A}m/p<1/4$: at most $m$ field components at $p$ could vanish.
+Test the multiplication determinant for coprimality to $A$. Independent
+uniform coefficients modulo $A$ are obtained by drawing $\lceil\log_2 A\rceil$
+bits and rejecting integers at least $A$. All these searches succeed with
+probability at least $1/2$ per attempt. For $M$ calls to a search, cap it at
+$\lceil\log_2(3000M)\rceil$ attempts per call, using a polynomial upper bound
+for $M$. Apply this separately to the unit, power-basis and coefficient
+searches, counting the last after capping the outer two. Coupling with the
+uncapped draws costs at most $1/1000$ probability of failure in all.
+
+Together with the bounds for names, rank and comparisons, this gives total
+failure probability at most $4/1000$. On the complementary event the
+calculation of Section~\ref{sec:sum} returns all remaining prime powers.
+Discard unoccupied names and use the first available pivot for each remaining name.
+Restore the removed powers. Report failure if any step fails, any required
+ratio is ambiguous, or the list fails verification of primality, distinctness,
+positive exponents and exact product. Thus even a bad draw cannot produce a
+false factorization. This proves the theorem.
+
+The reverse computation is deterministic. Given the factors of $A$, at each
+$p\mid A$ where $a$ is nonsquare one must rule out odd-degree factors of
+$f\bmod p$. Compute $\gcd(f,X^{p^j}-X)$ over $\F_p$ for odd positive
+$j\le\deg f$, using modular powering. A nonconstant gcd occurs exactly when
+some factor has degree dividing such a $j$. At all other primes $a$ is
+already square, and lifting through prime powers is automatic. This decides
+\eqref{eq:question} without factoring $f$ over any of the residue fields.
+
+\clearpage
+\section{The two arithmetic inputs}\label{sec:inputs}
+
+Large conductors make independent columns easier to find, but writing down
+all powers of $\zeta_t$ then costs too much. We explain why the same range
+of $t$ works for both steps.
+
+\subsection*{One radical for each possible relation}
+
+Fix a nonzero relation in \eqref{eq:escape}, lift its coefficients to
+$0\le c_p<h$, and put
+\[
+       u=\prod_{p\mid A}p^{c_p},\qquad K=\Q(\zeta_d),\qquad
+       M=K(u^{1/h}).
+\]
+A valuation above a prime with $c_p\ne0$ is prime to $h$ on $u$, since
+$p\nmid d$ is unramified in $K$. Thus $[M:K]=h$. The extension $M/\Q$ is
+Galois. The $h-1$ nonidentity elements of $\Gal(M/K)$ form one conjugacy
+class, since cyclotomic conjugation acts by all nonzero powers modulo $h$.
+Its density is $(h-1)/(h\varphi(d))=1/d$.
+
+A prime $t\in[X,2X)$ is unramified since $t>\max(A,d)$. Its Frobenius lies
+in the class precisely when $t$ splits in $K$ but $Y^h-u$ has no root
+modulo $t$. The first condition says $t\equiv1\pmod d$. For such a prime,
+\[
+      u^{(t-1)/h}=\left(\xi^{d/h}\right)^{\sum_{p\mid A}c_p L(p)}
+      \quad\text{in }\F_t^\times.
+\]
+The second condition says that this is not $1$. Since $\xi^{d/h}$ has
+order $h$, this is precisely \eqref{eq:escape}, for every orientation $\xi$.
+
+Regardless of the number of primes, $[M:\Q]\le d^2$. Since $\log u\le hn\log 2$,
+the discriminant of $Y^h-u$ gives, for $\Delta=|\operatorname{disc} M|$,
+\[
+ \log\Delta\le h\varphi(d)\log d+
+ \varphi(d)\bigl(h\log h+(h-1)\log u\bigr)\le 3d^3 n.
+\]
+
+Lagarias and Odlyzko \cite[Theorem 1.3]{LO} bound the error in the class
+count up to $x$ from $\Li(x)/d$ unconditionally by
+\[
+    \frac{\Li(x^\beta)}{d}+
+    C_1 x\exp\!\left(-c_1\sqrt{\frac{\log x}{[M:\Q]}}\right)
+    \qquad (\log x\ge 10[M:\Q](\log\Delta)^2).
+\]
+The first term occurs only for a possible simple real exceptional zero of
+$\zeta_M$. In the abelian factorization over $K$, all nontrivial characters
+of $\Gal(M/K)$ are nonreal, so their Hecke $L$-functions occur in conjugate
+pairs. A simple real zero must come from $\zeta_K$. The same pairing in its
+Dirichlet factorization leaves a quadratic character of conductor $q\mid d$,
+since $\zeta_{\Q}$ has no zero between $0$ and $1$. Stark's bound for the
+corresponding quadratic field \cite[Theorem 1.4]{LO} gives
+$1-\beta\gg q^{-1/2}$ effectively; outside that field's exceptional region
+one already has $1-\beta>1/(4\log q)$.
+
+At $x=X,2X$ the size hypothesis holds for $C$ sufficiently large. Relative
+to $X/(d\log X)$ the two errors are then
+$O(\exp(-c_2 B/\sqrt d))$ and $O(dB\exp(-c_3\sqrt B/d))$, respectively,
+for absolute positive constants. With $B=C(d^8 n^2+d)$ both can be made
+uniformly smaller than $1/16$. Subtract the two counts and use
+$\Li(2X)-\Li(X)\ge X/(2\log X)$. This gives at least $X/(4dB)$ suitable
+primes, as asserted. Only the proof uses $u$ and $M$.
+
+\clearpage
+\subsection*{A small presentation for a large conductor}
+
+The order we want lies in the fixed field of $\ker L$ in $\Q(\zeta_t)$.
+For small $t$ one can simply sum the basis elements $\zeta_t^x$,
+$1\le x<t$, over the cosets of $\ker L$. For large $t$ we instead describe
+an eigenvector for the same action by its $d$-th power. The following
+construction is that of \cite[Theorem 5.1]{PZK}.
+
+Put $\zeta=\zeta_d$, $K=\Q(\zeta)$, $\chi(x)=\zeta^{L(x)}$. For the proof
+only, set
+\[
+       G=\sum_{x=1}^{t-1}\chi(x)^{-1}\zeta_t^x,\qquad \alpha=G^d.
+\]
+Replacing $\zeta_t$ by $\zeta_t^s$ multiplies $G$ by $\chi(s)$. Thus
+$\alpha\in\OO_K=\Z[\zeta]$ and adjoining $G$ to $K$ gives the compositum
+of $K$ with the desired field: the stabilizer of $G$ over $K$ is precisely
+$\ker L$. The advantage of $\alpha$ is that we can describe its ideal
+and its absolute value at every embedding without summing $t-1$ terms.
+
+\head{The ideal and the absolute values}
+For $1\le a<d$ prime to $d$, put $\mathfrak p_a=(t,\zeta-\xi^a)$.
+These are the primes of $K$ above $t$. We claim
+\begin{equation}\label{eq:gauss}
+       (\alpha)=\prod_a\mathfrak p_a^{a},\qquad
+       \alpha\bar\alpha=t^d.
+\end{equation}
+For the second identity, in the product $G\bar G$ write $x=sy$. The inner
+sum $\sum_{y\ne 0}\zeta_t^{(s-1)y}$ is $t-1$ at $s=1$ and $-1$ elsewhere.
+Since $\sum_s\chi(s)^{-1}=0$, this gives $G\bar G=t$.
+
+For the ideal, expand $\zeta_t^x=(1+\pi)^x$ at the prime above $\mathfrak p_a$,
+where $\pi=\zeta_t-1$ is a uniformizer with $v_\pi(t)=t-1$. Put
+$m=a(t-1)/d$. The choice of $\mathfrak p_a$ gives
+$\chi(x)\equiv \xi^{aL(x)}=x^m\bmod\mathfrak p_a$. Thus the coefficient
+of $\pi^k$ in $G$ reduces to
+\[
+      \sum_{x\in\F_t^\times}x^{-m}\binom{x}{k}
+        =\begin{cases}0&0\le k<m,\\-1/m!&k=m.\end{cases}
+\]
+Indeed only the constant power of $x$ contributes in this range. Earlier
+coefficients, being in $\mathfrak p_a$, have valuation at least $t-1>m$.
+Hence $v_\pi(G)=m$ and $v_{\mathfrak p_a}(\alpha)=dm/(t-1)=a$.
+The norm identity excludes all other primes.
+
+\head{Choosing the right associate}
+Lenstra and Silverberg \cite[Theorem 1.3]{LS} allow one to find a generator
+of an ideal $I$ in a CM-order with prescribed $w=v\bar v$, given
+$I\bar I=(w)$ and totally positive $w$, when such a generator exists.
+Here $I$ is the product in \eqref{eq:gauss} and $w=t^d$. Any answer differs
+from $\alpha$ by a unit of absolute value one at every embedding, hence by
+one of $\pm\zeta^j$. We select $\alpha$ by
+\[
+                  \alpha\equiv-1\pmod{(1-\zeta)^d}.
+\]
+In fact $-G\equiv1\pmod{1-\zeta}$. With $\lambda=1-\zeta$, raising to the
+$h$-th power sends $1+\lambda^i x$ into $1+\lambda^{hi}\OO_{K(\zeta_t)}$
+for integral $x$ and $1\le i\le d/h$, since $v_\lambda(h)=\varphi(d)$.
+Iterate $b$ times and contract to $\OO_K$. No nonidentity root of unity in
+$K$ is $1$ modulo $\lambda^d$: the negative signs are excluded modulo
+$\lambda$, and $v_\lambda(1-\zeta^j)=h^{v_h(j)}\le d/h$ for $0<j<d$.
+
+\clearpage
+\subsection*{Descending to the cyclic algebra}
+We now have the right field over $K$. We need the field of degree $d$ over
+$\Q$, together with the automorphism specifying the orientation of $L$.
+Form $K[Y]/(Y^d-\alpha)$, identifying $Y$ with $G$; the
+polynomial is Eisenstein at $\mathfrak p_1$. For each rational prime $s<d$
+other than $h$, let $\gamma_s$ send $\zeta$ to $\zeta^s$ and fix $\zeta_t$.
+To write this action on $Y$ we need $x_s=G^s/\gamma_s(G)$. This ratio is
+in $K$: replacing $\zeta_t$ by $\zeta_t^r$ multiplies both numerator and
+denominator by $\chi(r)^s$. At $\mathfrak p_a$ the valuation of
+$\gamma_s(\alpha)$ is the least positive residue of $as$ modulo $d$.
+Taking $d$-th powers and using \eqref{eq:gauss} therefore gives
+\[
+   (x_s)=\prod_a \mathfrak p_a^{\lfloor as/d\rfloor},\qquad
+   x_s\bar x_s=t^{s-1}.
+\]
+Use the same prescribed-norm algorithm. Among the associates the two tests
+\[
+      x_s^d\gamma_s(\alpha)=\alpha^s,\qquad
+      x_s\equiv\chi(s)^s\pmod{s}
+\]
+select the right one. The congruence follows by taking the $s$-th power in
+the defining sum modulo $s$ and reindexing; $\gamma_s(G)$ is a unit there.
+The first test leaves only $d$-th roots of unity as multipliers, and these
+remain distinct modulo primes above $s$.
+
+The desired field is now the common fixed space of the maps
+$\zeta\mapsto\zeta^s$, $Y\mapsto Y^s/x_s$: the small primes $s$ generate
+$(\Z/d)^\times$ by factoring representatives below $d$. Intersect it with
+$\Z[\zeta,Y]$ by integer linear algebra to get the order. The discriminant
+of the latter ambient order is supported on $dt$, by the discriminants of
+$K$ and $Y^d-\alpha$, so the intersection is locally maximal away from $dt$.
+The map $Y\mapsto\zeta Y$ fixing $K$ commutes with the descent maps and
+preserves the order. Call its restriction $\tau$. For $p\nmid dt$, the map
+fixing $K$ and sending $\zeta_t$ to $\zeta_t^p$ acts on $G$ by the multiplier
+$\chi(p)$. On the field inside $\Q(\zeta_t)$ its restriction is precisely
+Frobenius at $p$. Thus the action on our order modulo $p$ is $\tau^{L(p)}$.
+
+The orders we construct have rank at most $d\varphi(d)$. The ideal indices
+have bit length $O(d^2\log t)$, and $1/x_s=\bar x_s/t^{s-1}$ bounds the
+denominators in the descent matrices. Integer normal forms and the
+prescribed-norm algorithm therefore cost polynomial time in $d$ and $\log t$.
+In particular, the large cyclotomic field used to identify the action never
+has to be represented.
+
+\begin{thebibliography}{9}
+\bibitem{AKS} M. Agrawal, N. Kayal and N. Saxena,
+\emph{PRIMES is in P}, Ann. of Math. (2) \textbf{160} (2004), 781--793.
+\bibitem{PZK} \emph{Integer Factorization in Super-Perfect Zero Knowledge},
+companion manuscript, \S5.
+\bibitem{LO} J. C. Lagarias and A. M. Odlyzko,
+\emph{Effective versions of the Chebotarev density theorem}, in
+\emph{Algebraic Number Fields: $L$-Functions and Galois Properties},
+A. Fr\"ohlich, ed., Academic Press, 1977, pp.~409--464.
+\bibitem{LS} H. W. Lenstra, Jr. and A. Silverberg,
+\emph{Testing isomorphism of lattices over CM-orders},
+\href{https://arxiv.org/abs/1706.07373v3}{arXiv:1706.07373v3}.
+\end{thebibliography}
+\end{document}
