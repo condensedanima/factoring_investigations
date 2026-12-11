@@ -26,6 +26,8 @@ I didn't rely much on skills for this project. I did use [math-paper-skills](htt
 ### Prompts
 I've chosen not to share a full prompt log, but most of them weren't particularly complicated, they looked something like this:
 
+<img width="641" height="519" alt="screenshot-2026-12-11_16-40-42-tern" src="https://github.com/user-attachments/assets/d7e6d685-1bbc-4ce1-b413-790eb140c061" />
+
 ## Results
 
 Here is an index of possibly interesting results Gemini gave for your convenience:
