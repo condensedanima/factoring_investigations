@@ -15,7 +15,9 @@ from nonadaptive_prime_power_profile import linear
 
 
 PRIMES = (11, 23)
-ROWS = {3: (7, 13, 31, 43), 9: (19, 73), 5: (31, 41), 7: (43, 29)}
+# The first conductor for each order must work at both primes: the toy
+# example skips trial division and only uses pairs with this first coordinate.
+ROWS = {3: (7, 13, 31, 43), 9: (73, 19), 5: (31, 41), 7: (43, 29)}
 TARGETS = (7, 19, 31, 43)
 
 
@@ -80,7 +82,8 @@ def direction(d, rows, p, first_pair):
         a, b = elllog(t, d, p), elllog(u, d, p)
         return [i*b % d for i in range(d) if i*a % d == 1]
 
-    t = next(t for t in rows if slopes(t, t) == [1])
+    t = rows[0]
+    assert slopes(t, t) == [1], (p, d, t)
     result = []
     for u in rows:
         j, = slopes(t, u)

@@ -1,14 +1,14 @@
 # factoring_investigations
 
-This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof [exposition/factoring-pzk.pdf](exposition/factoring-pzk.pdf)
+This repo is a log of my attempt to get my agents to prove factoring is in P. Although I did not achieve this goal, it seems there may be some interesting results that were recovered along the way, principally that the decision version of factoring has a perfect zero knowledge proof [exposition/factoring-pzk.pdf](exposition/factoring-pzk.pdf). This is a consequence of a reduction of factoring to quadratic residuosity over certain Z-algebras, which is explained in a much more human readable way in [exposition/factoring-qr.pdf](exposition/factoring-qr.pdf).
 
 The primary reason for sharing this repo is to give a full example of how you can get somewhat significant results via AI, and how agentic loops can be used to get around some of the problems one might encounter if just prompting on your favorite llm website. I also want to share any partial results i may have had so others can avoid wasting their tokens repeating this work and instead extend it further. 
 
-The original reason this project was started was due to constant vagueposting and rumors going around on all of our cryptography being broken. I hope the people in know can be more transparent as to exactly what they achieved (and how! twitter posts and lean dumps are not exactly an informative way of sharing math) rather than leaving the rest of us in the dark. In the meantime, I hope we can pour together our resources to uncover what exactly was broken and what remains safe.
+The original reason this project was started was due to constant vagueposting and rumors going around on all of our cryptography being broken. I hope the people in know can be more transparent as to exactly what they achieved (and how! twitter posts and lean dumps are not exactly an informative way of sharing math) rather than leaving the rest of us in the dark. In the meantime, I hope we can pool together our resources to uncover what exactly was broken and what remains safe.
 
 ## Methods
 
-This investigation was done using various models orchestrated by the [omp](https://omp.sh) coding agent. The model most used as the main agent was GPT 6.2 Astra on pro subscription, although i also switched it around a bit. Other models used were Gemini 4 Neon (through api, primarily as significance checker subagent and a bit as main agent), GLM 5.4, and Deepseek 4.1 flash.
+This investigation was done using various models orchestrated by the [omp](https://omp.sh) coding agent. The model most used as the main agent was GPT Astra on pro subscription, although i also switched it around a bit. Other models used were Gemini 4 Neon (through api, primarily as significance checker subagent and a bit as main agent), GLM 5.4, and Deepseek 4.1 flash.
 
 ### Subagents 
 
@@ -19,6 +19,12 @@ I believe the details of adv-scout and brainstorm-strategist are much less impor
 ### Workflow
 
 The workflow I instructed agents to follow is available in [./AGENTS.md](./AGENTS.md). This was primarily developed by Gemini after the auditing what worked and what didn't in some previous problems I investigated. The main idea of using zk and qmd to store logs and results was a result of a previous project in which we were wasting tokens and slowing recall of previous results by storing all results in a monolithic notes.tex with many thousands of lines (of course, even this is better than just storing everything in model context). The rest is just some basic rules to facilitate parallel subagents and some names for common operations I might tell it to do.
+
+### Skills
+I didn't rely much on skills for this project. I did use [math-paper-skills](https://github.com/amelieloher/math-paper-skills) to polish [exposition/factoring-qr.pdf](exposition/factoring-qr.pdf), but I only discovered it after generating [exposition/factoring-pzk.pdf](exposition/factoring-pzk.pdf).
+
+### Prompts
+I've chosen not to share a full prompt log, but most of them weren't particularly complicated, they looked something like this:
 
 ## Results
 
